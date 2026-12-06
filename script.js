@@ -88,7 +88,7 @@ if (searchInput) {
 }
 
 // 5. KAS KELAS + PIN BENDAHARA (1234)
-const PIN_BENDAHARA = '181';
+const PIN_BENDAHARA = '1234';
 let dataKas = [];
 try { dataKas = JSON.parse(localStorage.getItem('kas_xte1') || '[]'); } catch (e) {}
 
