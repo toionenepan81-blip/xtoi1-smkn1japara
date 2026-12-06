@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X TE 1 - SMKN 1 Japara</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo" data-page="home" style="cursor: pointer;">⚡ X <span>TE 1</span></div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="javascript:void(0)" class="nav-item active" data-page="home">Beranda</a></li>
+            <li><a href="javascript:void(0)" class="nav-item" data-page="struktur">Struktur</a></li>
+            <li><a href="javascript:void(0)" class="nav-item" data-page="siswa">Daftar Siswa</a></li>
+            <li><a href="javascript:void(0)" class="nav-item" data-page="jadwal">Jadwal</a></li>
+            <li><a href="javascript:void(0)" class="nav-item" data-page="kas">Kas Kelas</a></li>
+            <li><a href="javascript:void(0)" class="nav-item" data-page="galeri">Galeri</a></li>
+        </ul>
+        <div class="menu-toggle" id="mobileMenu" style="font-size: 1.8rem; color: #00d2ff; cursor: pointer;">☰</div>
+    </nav>
+
+    <div id="page-home" class="page-view active">
+        <header class="hero">
+            <div class="hero-content">
+                <span class="badge">SMKN 1 JAPARA - Teknik Elektronika</span>
+                <h1>Portal Resmi <br><span>Kelas X TE 1</span></h1>
+                <p>Solidaritas tanpa batas, merangkai masa depan dengan inovasi dan teknologi.</p>
+                <div class="hero-buttons">
+                    <button type="button" class="btn-primary nav-jump" data-page="jadwal">Cek Jadwal</button>
+                    <button type="button" class="btn-secondary nav-jump" data-page="kas">Kelola Kas Kelas</button>
+                </div>
+            </div>
+        </header>
+        <div class="ticker-wrap">
+            <div class="ticker">
+                <div class="ticker-item">📢 Info: Praktik bengkel wajib membawa wearpack, multimeter, dan solder!</div>
+                <div class="ticker-item">💰 Pembayaran uang kas dilakukan setiap hari Jumat ke Bendahara.</div>
+            </div>
+        </div>
+    </div>
+
+    <    <!-- STRUKTUR KELAS DENGAN FOTO PROFIL -->
+        <!-- STRUKTUR KELAS -->
+    <div id="page-struktur" class="page-view">
+        <section class="section page-top">
+            <h2 class="section-title">Struktur <span>Kelas</span></h2>
+            <div class="struktur-grid">
+                <div class="card wali-kelas">
+                    <img src="wali.jpg" alt="Rukayah, S.Pd." class="foto-profil">
+                    <h3>Rukayah, S.Pd.</h3>
+                    <p class="role">Wali Kelas</p>
+                </div>
+                <div class="card">
+                    <img src="ketua.jpg" alt="Ramadan" class="foto-profil">
+                    <h3>Ramadan</h3>
+                    <p class="role">Ketua Kelas</p>
+                </div>
+                <div class="card">
+                    <img src="wakil.jpg" alt="Yafi Zubair Aditya" class="foto-profil">
+                    <h3>Yafi Zubair Aditya</h3>
+                    <p class="role">Wakil Ketua Kelas</p>
+                </div>
+                <div class="card">
+                    <img src="sekretaris1.jpg" alt="Rahmat Hidayat" class="foto-profil">
+                    <h3>Rahmat Hidayat</h3>
+                    <p class="role">Sekretaris 1</p>
+                </div>
+                <div class="card">
+                    <img src="sekretaris2.jpg" alt="Azkiya Sahrul Fitriyah" class="foto-profil">
+                    <h3>Azkiya Sahrul Fitriyah</h3>
+                    <p class="role">Sekretaris 2</p>
+                </div>
+                <div class="card">
+                    <img src="bendahara1.jpg" alt="Jessika Aulia Epina" class="foto-profil">
+                    <h3>Jessika Aulia Epina</h3>
+                    <p class="role">Bendahara 1</p>
+                </div>
+                <div class="card">
+                    <img src="bendahara2.jpg" alt="Adelia Putri Febriani" class="foto-profil">
+                    <h3>Adelia Putri Febriani</h3>
+                    <p class="role">Bendahara 2</p>
+                </div>
+                <div class="card">
+                    <img src="keamanan.jpg" alt="Nadien Sulistia" class="foto-profil">
+                    <h3>Nadien Sulistia</h3>
+                    <p class="role">Sekbid Keamanan</p>
+                </div>
+                <div class="card">
+                    <img src="kebersihan.jpg" alt="Tubagus Jaya Raspati" class="foto-profil">
+                    <h3>Tubagus Jaya Raspati</h3>
+                    <p class="role">Sekbid Kebersihan</p>
+                </div>
+                <div class="card">
+                    <img src="kerohanian.jpg" alt="Kaysa Azhar Randi" class="foto-profil">
+                    <h3>Kaysa Azhar Randi</h3>
+                    <p class="role">Sekbid Kerohanian</p>
+                </div>
+                <div class="card">
+                    <img src="olahraga.jpg" alt="Haikal Keanu Putra Irawan" class="foto-profil">
+                    <h3>Haikal Keanu Putra Irawan</h3>
+                    <p class="role">Sekbid Olahraga</p>
+                </div>
+                <div class="card">
+                    <img src="humas.jpg" alt="Lintang Widiyansyah" class="foto-profil">
+                    <h3>Lintang Widiyansyah</h3>
+                    <p class="role">Sekbid Humas</p>
+                </div>
+                <div class="card">
+                    <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 0.8rem;">
+                        <img src="perpus1.jpg" alt="David Dwi Bagaskara" class="foto-profil" style="margin: 0; width: 70px; height: 70px;">
+                        <img src="perpus2.jpg" alt="Abdul Roni Sihabudin" class="foto-profil" style="margin: 0; width: 70px; height: 70px;">
+                    </div>
+                    <h3>David Dwi Bagaskara & Abdul Roni Sihabudin</h3>
+                    <p class="role">Sekbid Perpustakaan</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="page-siswa" class="page-view">
+        <section class="section page-top">
+            <h2 class="section-title">Daftar <span>Siswa (35)</span></h2>
+            <div class="search-box">
+                <span style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%);">🔍</span>
+                <input type="text" id="searchSiswa" placeholder="Cari nama atau NIS siswa...">
+            </div>
+            <div class="table-container">
+                <table class="data-table" id="tabelSiswa">
+                    <thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>L/P</th></tr></thead>
+                    <tbody id="bodySiswa"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div id="page-jadwal" class="page-view">
+        <section class="section page-top">
+            <h2 class="section-title">Jadwal <span>Kelas</span></h2>
+            <div class="tab-buttons">
+                <button type="button" class="tab-btn active" data-tab="pelajaran">Jadwal Pelajaran</button>
+                <button type="button" class="tab-btn" data-tab="piket">Jadwal Piket</button>
+            </div>
+            <div id="pelajaran" class="tab-content active">
+                <div class="jadwal-grid" id="gridPelajaran"></div>
+            </div>
+            <div id="piket" class="tab-content">
+                <div class="jadwal-grid">
+                    <div class="jadwal-card"><h4>Senin</h4><ul><li>Faisal (Faizal Al-Farizi)</li><li>Luis (Luis Vidik Nurkhalik)</li><li>Ardi (Muhamad Ardiansyahbana)</li><li>Septian (Pikri Septian)</li><li>Alip (Alif Aliyudin)</li><li>Nadin (Nadien Sulistia)</li><li>Rafa (Muhamad Rafa Alfarizi)</li></ul></div>
+                    <div class="jadwal-card"><h4>Selasa</h4><ul><li>Mamat (Rahmat Hidayat)</li><li>Putra (Nazril Noviana Putra)</li><li>Firli (Muhamad Firli)</li><li>Lia (Adelia Putri Febriani)</li><li>Randi (Kaysa Azhar Randi)</li><li>Ajil (Nazila Zaher Saputra)</li><li>Zibril (Muhamad Zibril)</li></ul></div>
+                    <div class="jadwal-card"><h4>Rabu</h4><ul><li>Panji (Wisnu Panji Dinata)</li><li>Jaya (Mamur Jaya Hartono)</li><li>Aldo (Muhamad Aldo Pernando)</li><li>Ramadan</li><li>Rizki (Muhamad Fadillah Nurizki)</li><li>Aim (A'im Ibrohim)</li></ul></div>
+                    <div class="jadwal-card"><h4>Kamis</h4><ul><li>Kia (Azkiya Sahrul Fitriyah)</li><li>Bagus (Tubagus Jaya Raspati)</li><li>Yafi (Yafi Zubair Aditya)</li><li>Radit (Raditia Putra)</li><li>David (David Dwi Bagaskara)</li><li>Haikal (Haikal Keanu Putra Irawan)</li><li>Rama (Muhamad Ramadani)</li></ul></div>
+                    <div class="jadwal-card"><h4>Jumat</h4><ul><li>Aulia (Jessika Aulia Epina)</li><li>Jian (Jian Nur 'Alif)</li><li>Fikri (Fixri Maulana)</li><li>Aidil (Muhammad Aidil Fitra Alfachriza)</li><li>Lintang (Lintang Widiyansyah)</li><li>Kaka (Kaka Pratama Saputra)</li><li>Roni (Abdul Roni Sihabudin)</li></ul></div>
+                </div>
+                <div class="info-box" style="margin-top: 1.5rem; border-left: 4px solid var(--danger);">
+                    <h4 style="color: var(--danger); margin-bottom: 0.5rem;">⚠️ Catatan Sanksi Piket:</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.4rem;">Akan diberikan sanksi bagi yang tidak melaksanakan piket:</p>
+                    <ul style="padding-left: 1.2rem; font-size: 0.9rem; color: var(--text-light);">
+                        <li>Denda uang sebesar <strong>Rp 3.000</strong></li>
+                        <li>Push up sebanyak <strong>15 kali</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="page-kas" class="page-view">
+        <section class="section page-top">
+            <h2 class="section-title">Kas <span>Kelas X TE 1</span></h2>
+            <div class="kas-container">
+                <div class="info-box">
+                    <div class="kas-header">
+                        <h3>💳 Laporan Keuangan</h3>
+                        <button type="button" id="btnResetKas" class="btn-reset">🔄 Reset</button>
+                    </div>
+                    <div class="saldo-card">
+                        <span>Total Saldo Kas Saat Ini:</span>
+                        <h2 id="totalSaldo">Rp 0</h2>
+                        <small id="lastUpdate">Belum ada transaksi</small>
+                    </div>
+                    <div class="kas-form">
+                        <select id="jenisTransaksi">
+                            <option value="masuk">+ Pemasukan</option>
+                            <option value="keluar">- Pengeluaran</option>
+                        </select>
+                        <input type="number" id="nominalKas" placeholder="Nominal (contoh: 50000)">
+                        <input type="text" id="keteranganKas" placeholder="Keterangan">
+                        <input type="password" id="pinBendahara" placeholder="PIN Bendahara (Default: 1234)">
+                        <button type="button" id="btnSimpanKas" class="btn-primary">🔒 Simpan Transaksi</button>
+                    </div>
+                    <h4 class="riwayat-title">Riwayat Transaksi:</h4>
+                    <ul class="log-list" id="riwayatKas"></ul>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="page-galeri" class="page-view">
+        <section class="section page-top">
+            <h2 class="section-title">Galeri <span>Kegiatan</span></h2>
+            <div class="galeri-grid">
+                <div class="galeri-item"><img src="IMG-20261206-WA0010.jpg" alt="Praktik"><div class="overlay">Praktik Menggunakan Mikrokontroler</div></div>
+                <div class="galeri-item"><img src="IMG-20261206-WA0008.jpg" alt="Bengkel"><div class="overlay">Mengoperasikan PLC</div></div>
+                <div class="galeri-item"><img src="IMG-20261125-WA0035.jpg" alt="Kelas"><div class="overlay">Solidaritas X TE 1</div></div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="footer-content"><h3>X TE 1 - Teknik Elektronika</h3><p>SMK NEGERI 1 JAPARA - Kuningan</p></div>
+        <div class="footer-bottom"><p>&copy; 2026 Kelas X TE 1. Dibuat menggunakan Acode.</p></div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
