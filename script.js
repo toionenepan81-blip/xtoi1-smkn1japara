@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // =========================================================================
     const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.firebaseio.com';
     // GANTI DENGAN WEB API KEY DARI FIREBASE CONSOLE (Project Settings -> General -> Web API Key)
-    const FIREBASE_API_KEY = 'ISI_WEB_API_KEY_FIREBASE_ANDA_DI_SINI';
+    const FIREBASE_API_KEY = '257640080922';
 
     const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
     const TELEGRAM_CHAT_ID = '9005873173';
