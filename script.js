@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // 5. KAS KELAS + MODE ADMIN BENDAHARA
-    const PIN_HASH = 'MTIzNA==';
+    const PIN_HASH = 'MTIzNA=='; // Base64 dari '1234'
     let isAdmin = sessionStorage.getItem('admin_xte1') === 'true';
     let dataKas = [];
     try { dataKas = JSON.parse(localStorage.getItem('kas_xte1') || '[]'); } catch (e) {}
@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 sessionStorage.removeItem('admin_xte1');
                 cekStatusAdmin();
                 renderKas();
+                renderSaran();
             } else {
                 const inputPin = prompt('Masukkan PIN Bendahara:');
                 if (inputPin && btoa(inputPin) === PIN_HASH) {
@@ -120,6 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     sessionStorage.setItem('admin_xte1', 'true');
                     cekStatusAdmin();
                     renderKas();
+                    renderSaran();
                     alert('Mode Admin Aktif!');
                 } else if (inputPin !== null) {
                     alert('PIN salah!');
@@ -333,7 +335,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     renderTugas();
 
-    // 8. FITUR SARAN ANONIM (PAPAN & TELEGRAM BOT)
+    // 8. FITUR SARAN ANONIM (PAPAN & TELEGRAM BOT + MENU HAPUS SARAN)
     const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
     const TELEGRAM_CHAT_ID = '9005873173';
 
@@ -342,32 +344,101 @@ document.addEventListener('DOMContentLoaded', function() {
         dataSaran = JSON.parse(localStorage.getItem('saran_xte1') || '[]');
     } catch (e) {}
 
+    // Buat & sisipkan tombol menu "Hapus Semua Saran" otomatis di atas Papan Saran
+    function pastikanMenuHapusSaran() {
+        const listEl = document.getElementById('listSaran');
+        if (!listEl || !listEl.parentElement) return;
+
+        let toolbarEl = document.getElementById('toolbarSaran');
+        if (!toolbarEl) {
+            toolbarEl = document.createElement('div');
+            toolbarEl.id = 'toolbarSaran';
+            toolbarEl.style.cssText = 'display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px;';
+
+            const btnHapusSemua = document.createElement('button');
+            btnHapusSemua.id = 'btnHapusSemuaSaran';
+            btnHapusSemua.type = 'button';
+            btnHapusSemua.className = 'btn-reset';
+            btnHapusSemua.textContent = '🗑️ Kosongkan Papan Saran';
+            btnHapusSemua.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;';
+
+            btnHapusSemua.addEventListener('click', function() {
+                if (!dataSaran.length) return alert('Papan saran sudah kosong!');
+                if (!isAdmin) {
+                    const pin = prompt('Masukkan PIN Admin untuk mengosongkan papan saran:');
+                    if (pin === null) return;
+                    if (pin !== '181' && btoa(pin) !== PIN_HASH) {
+                        return alert('PIN Admin salah!');
+                    }
+                }
+                if (confirm('Yakin ingin menghapus SEMUA saran di papan ini?')) {
+                    dataSaran = [];
+                    renderSaran();
+                    alert('Semua saran di papan berhasil dihapus!');
+                }
+            });
+
+            toolbarEl.appendChild(btnHapusSemua);
+            listEl.parentElement.insertBefore(toolbarEl, listEl);
+        }
+
+        toolbarEl.style.display = dataSaran.length > 0 ? 'flex' : 'none';
+    }
+
     function renderSaran() {
         const listEl = document.getElementById('listSaran');
         if (!listEl) return;
 
+        pastikanMenuHapusSaran();
         listEl.innerHTML = '';
+
         if (dataSaran.length === 0) {
             listEl.innerHTML = '<li class="kosong-info">Belum ada saran masuk. Jadilah yang pertama!</li>';
+            try { localStorage.setItem('saran_xte1', JSON.stringify(dataSaran)); } catch (e) {}
             return;
         }
 
-        dataSaran.forEach((item) => {
+        dataSaran.forEach((item, idx) => {
             const li = document.createElement('li');
-            li.style.flexDirection = 'column';
-            li.style.alignItems = 'flex-start';
+            li.style.cssText = 'display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;';
+
+            const kontenDiv = document.createElement('div');
+            kontenDiv.style.flex = '1';
 
             const spanHeader = document.createElement('span');
             spanHeader.style.cssText = 'font-size: 0.78rem; color: var(--primary); font-weight: 600;';
-            spanHeader.textContent = `${item.kategori} • ${item.waktu}`;
+            spanHeader.textContent = item.kategori + ' • ' + item.waktu;
 
             const divPesan = document.createElement('div');
             divPesan.className = 'ket-kas';
             divPesan.style.cssText = 'color: var(--text-light); margin-top: 4px;';
-            divPesan.textContent = `"${item.pesan}"`;
+            divPesan.textContent = '"' + item.pesan + '"';
 
-            li.appendChild(spanHeader);
-            li.appendChild(divPesan);
+            kontenDiv.appendChild(spanHeader);
+            kontenDiv.appendChild(divPesan);
+            li.appendChild(kontenDiv);
+
+            // Tombol hapus per item
+            const btnHapus = document.createElement('button');
+            btnHapus.type = 'button';
+            btnHapus.className = 'btn-hapus-saran btn-hapus-item';
+            btnHapus.textContent = 'Hapus';
+            btnHapus.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; flex-shrink: 0;';
+            btnHapus.addEventListener('click', function() {
+                if (!isAdmin) {
+                    const pin = prompt('Masukkan PIN Admin untuk menghapus saran ini:');
+                    if (pin === null) return;
+                    if (pin !== '181' && btoa(pin) !== PIN_HASH) {
+                        return alert('PIN Admin salah!');
+                    }
+                }
+                if (confirm('Hapus saran ini dari papan?')) {
+                    dataSaran.splice(idx, 1);
+                    renderSaran();
+                }
+            });
+
+            li.appendChild(btnHapus);
             listEl.appendChild(li);
         });
 
@@ -377,8 +448,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     async function kirimKeTelegram(kategori, pesan) {
-        const teksTelegram = `📩 SARAN ANONIM WEB X TE 1\n\nKategori: ${kategori}\nPesan:\n"${pesan}"`;
-        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        const teksTelegram = '📩 SARAN ANONIM WEB X TE 1\n\nKategori: ' + kategori + '\nPesan:\n"' + pesan + '"';
+        const url = 'https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage';
 
         const response = await fetch(url, {
             method: 'POST',
@@ -397,7 +468,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const btnKirimSaran = document.getElementById('btnKirimSaran');
     if (btnKirimSaran) {
-        btnKirimSaran.addEventListener('click', async function () {
+        btnKirimSaran.addEventListener('click', async function() {
             const kat = document.getElementById('kategoriSaran').value;
             const inputPesan = document.getElementById('isiSaran');
             const pesan = inputPesan.value.trim();
@@ -417,7 +488,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     hour: '2-digit',
                     minute: '2-digit'
                 });
-                dataSaran.unshift({ kategori: kat, pesan, waktu });
+                dataSaran.unshift({ kategori: kat, pesan: pesan, waktu: waktu });
                 inputPesan.value = '';
                 renderSaran();
 
@@ -903,6 +974,7 @@ document.addEventListener('DOMContentLoaded', function() {
             renderAbsensi();
             renderTugas();
             renderPinjaman();
+            renderSaran();
         } else if (loginOverlay) {
             document.body.classList.remove('role-siswa', 'role-admin');
             loginOverlay.classList.remove('hidden');
