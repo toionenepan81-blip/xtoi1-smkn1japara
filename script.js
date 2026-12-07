@@ -555,46 +555,23 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    const btnKirimSaran = document.getElementById('btnKirimSaran');
-    if (btnKirimSaran) {
-        btnKirimSaran.addEventListener('click', async function () {
+        const btnKirimWaSaran = document.getElementById('btnKirimWaSaran');
+    if (btnKirimWaSaran) {
+        btnKirimWaSaran.addEventListener('click', function() {
             const kat = document.getElementById('kategoriSaran').value;
             const inputPesan = document.getElementById('isiSaran');
             const pesan = inputPesan.value.trim();
 
             if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
 
-            const teksAsli = btnKirimSaran.textContent;
-            btnKirimSaran.disabled = true;
-            btnKirimSaran.textContent = 'Mengirim...';
+            // Ganti dengan nomor WhatsApp Ketua Kelas (awali dengan 62, tanpa tanda + atau 0)
+            const nomorWaKetua = '6285643830478'; 
 
-            try {
-                const waktu = new Date().toLocaleDateString('id-ID', {
-                    day: '2-digit',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
+            const teksWa = `*SARAN KELAS WEB X TE 1*\n\n` +
+                           `*Kategori:* ${kat}\n` +
+                           `*Pesan:*\n"${pesan}"`;
 
-                await fbPost('saran', { kategori: kat, pesan: pesan, waktu: waktu });
-
-                try {
-                    await kirimKeTelegram(kat, pesan);
-                } catch (tgErr) {
-                    console.warn('Peringatan Telegram:', tgErr);
-                }
-
-                inputPesan.value = '';
-                await muatSaranOnline();
-
-                alert('Saran anonim berhasil diposting ke papan online & terkirim ke Ketua Kelas!');
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Gagal mengirim saran: ' + error.message);
-            } finally {
-                btnKirimSaran.disabled = false;
-                btnKirimSaran.textContent = teksAsli;
-            }
+            window.open(`https://wa.me{nomorWaKetua}?text=${encodeURIComponent(teksWa)}`, '_blank');
         });
     }
 
