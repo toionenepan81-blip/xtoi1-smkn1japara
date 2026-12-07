@@ -3,12 +3,26 @@ document.addEventListener('DOMContentLoaded', function() {
     // =========================================================================
     // KONFIGURASI DATABASE ONLINE (FIREBASE REALTIME DATABASE) & TELEGRAM
     // =========================================================================
-    const FB_HOST = 'web-xte1-default-rtdb';
-    const FB_DOMAIN = 'firebaseio.com';
-    const FIREBASE_DB_URL = 'https://' + 'web-xte1-default-rtdb' + '.firebaseio.com';
+    const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.firebaseio.com';
 
     const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
     const TELEGRAM_CHAT_ID = '9005873173';
+
+    // =========================================================================
+    // SISTEM KEAMANAN PIN PENGURUS TERPUSAT (SHA-256)
+    // =========================================================================
+    // Hash SHA-256 default untuk PIN '010203'
+    const PIN_ADMIN_HASH = 'b79ea17b7c5ca8fe9cccd8cdba6e8f8ed0b3c948f9f709ed0f47d2fd47fcba82';
+
+    async function verifikasiPin(inputPin) {
+        if (!inputPin) return false;
+        const encoder = new TextEncoder();
+        const data = encoder.encode(inputPin.trim());
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        return hashHex === PIN_ADMIN_HASH;
+    }
 
     async function fbGet(path) {
         const res = await fetch(FIREBASE_DB_URL + '/' + path + '.json');
@@ -124,7 +138,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // 5. KAS KELAS + MODE ADMIN BENDAHARA (DATABASE ONLINE FIREBASE)
-    const PIN_HASH = 'MTIzNA=='; // Base64 dari '010203'
     let isAdmin = sessionStorage.getItem('admin_xte1') === 'true';
     let dataKas = [];
 
@@ -140,15 +153,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const btnToggleAdmin = document.getElementById('btnToggleAdmin');
     if (btnToggleAdmin) {
-        btnToggleAdmin.addEventListener('click', function() {
+        btnToggleAdmin.addEventListener('click', async function() {
             if (isAdmin) {
                 isAdmin = false;
                 sessionStorage.removeItem('admin_xte1');
                 cekStatusAdmin();
                 renderKas();
             } else {
-                const inputPin = prompt('Masukkan PIN Bendahara:');
-                if (inputPin && btoa(inputPin) === PIN_HASH) {
+                const inputPin = prompt('Masukkan PIN Admin:');
+                if (await verifikasiPin(inputPin)) {
                     isAdmin = true;
                     sessionStorage.setItem('admin_xte1', 'true');
                     cekStatusAdmin();
@@ -314,7 +327,6 @@ document.addEventListener('DOMContentLoaded', function() {
     renderHariIni();
 
     // 7. FITUR DAFTAR TUGAS & PR + LINK GOOGLE DRIVE (DATABASE ONLINE FIREBASE)
-    const PIN_PENGURUS = '181';
     let dataTugas = [];
 
     async function muatTugasOnline() {
@@ -417,7 +429,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     muatTugasOnline();
 
-    // 8. FITUR SARAN ANONIM (DATABASE ONLINE FIREBASE + TELEGRAM BOT + MENU HAPUS)
+    // 8. FITUR SARAN ANONIM (DATABASE ONLINE FIREBASE + TELEGRAM BOT + WHATSAPP + MENU HAPUS)
     let dataSaran = [];
 
     async function muatSaranOnline() {
@@ -451,7 +463,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btnHapusSemua.addEventListener('click', async function() {
                 if (!isAdmin) {
                     const pin = prompt('Masukkan PIN Admin untuk menghapus seluruh papan saran:');
-                    if (pin !== '181' && (!pin || btoa(pin) !== 'MTIzNA==')) {
+                    if (!(await verifikasiPin(pin))) {
                         if (pin !== null) alert('PIN Admin salah!');
                         return;
                     }
@@ -515,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btnHapusSatu.addEventListener('click', async function() {
                 if (!isAdmin) {
                     const pin = prompt('Masukkan PIN Admin untuk menghapus saran ini:');
-                    if (pin !== '181' && (!pin || btoa(pin) !== 'MTIzNA==')) {
+                    if (!(await verifikasiPin(pin))) {
                         if (pin !== null) alert('PIN Admin salah!');
                         return;
                     }
@@ -555,7 +567,50 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-        const btnKirimWaSaran = document.getElementById('btnKirimWaSaran');
+    const btnKirimSaran = document.getElementById('btnKirimSaran');
+    if (btnKirimSaran) {
+        btnKirimSaran.addEventListener('click', async function () {
+            const kat = document.getElementById('kategoriSaran').value;
+            const inputPesan = document.getElementById('isiSaran');
+            const pesan = inputPesan.value.trim();
+
+            if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
+
+            const teksAsli = btnKirimSaran.textContent;
+            btnKirimSaran.disabled = true;
+            btnKirimSaran.textContent = 'Mengirim...';
+
+            try {
+                const waktu = new Date().toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                await fbPost('saran', { kategori: kat, pesan: pesan, waktu: waktu });
+
+                try {
+                    await kirimKeTelegram(kat, pesan);
+                } catch (tgErr) {
+                    console.warn('Peringatan Telegram:', tgErr);
+                }
+
+                inputPesan.value = '';
+                await muatSaranOnline();
+
+                alert('Saran anonim berhasil diposting ke papan online & terkirim ke Ketua Kelas!');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal mengirim saran: ' + error.message);
+            } finally {
+                btnKirimSaran.disabled = false;
+                btnKirimSaran.textContent = teksAsli;
+            }
+        });
+    }
+
+    const btnKirimWaSaran = document.getElementById('btnKirimWaSaran');
     if (btnKirimWaSaran) {
         btnKirimWaSaran.addEventListener('click', function() {
             const kat = document.getElementById('kategoriSaran').value;
@@ -564,15 +619,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
 
-            // Ganti dengan nomor WhatsApp Ketua Kelas (awali dengan 62, tanpa tanda + atau 0)
-            const nomorWaKetua = '6285643830478'; 
+            // Ganti nomor di bawah ini dengan nomor WhatsApp Ketua Kelas (awali dengan 62)
+            const nomorWaKetua = '6281234567890';
 
             const teksWa = `*SARAN KELAS WEB X TE 1*\n\n` +
                            `*Kategori:* ${kat}\n` +
                            `*Pesan:*\n"${pesan}"`;
 
-            window.open(`https://wa.me{nomorWaKetua}?text=${encodeURIComponent(teksWa)}`, '_blank');
-            inputPesan.value = '';
+            window.open(`https://wa.me/${nomorWaKetua}?text=${encodeURIComponent(teksWa)}`, '_blank');
         });
     }
 
@@ -788,22 +842,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const btnToggleSekretaris = document.getElementById('btnToggleSekretaris');
     if (btnToggleSekretaris) {
-        btnToggleSekretaris.addEventListener('click', function() {
+        btnToggleSekretaris.addEventListener('click', async function() {
             if (isSekretaris) {
                 isSekretaris = false;
                 sessionStorage.removeItem('sekretaris_xte1');
                 cekStatusSekretaris();
                 renderAbsensi();
             } else {
-                const inputPin = prompt('Masukkan PIN Sekretaris:');
-                if (inputPin === PIN_PENGURUS) {
+                const inputPin = prompt('Masukkan PIN Pengurus:');
+                if (await verifikasiPin(inputPin)) {
                     isSekretaris = true;
                     sessionStorage.setItem('sekretaris_xte1', 'true');
                     cekStatusSekretaris();
                     renderAbsensi();
                     alert('Mode Sekretaris Aktif!');
                 } else if (inputPin !== null) {
-                    alert('PIN Sekretaris salah!');
+                    alert('PIN salah!');
                 }
             }
         });
@@ -1103,12 +1157,12 @@ document.addEventListener('DOMContentLoaded', function() {
     // Proses Login Admin
     const formLoginAdmin = document.getElementById('formLoginAdmin');
     if (formLoginAdmin) {
-        formLoginAdmin.addEventListener('submit', function(e) {
+        formLoginAdmin.addEventListener('submit', async function(e) {
             e.preventDefault();
             const user = document.getElementById('inputUserAdmin').value.trim().toLowerCase();
             const pin = document.getElementById('inputPinAdmin').value.trim();
 
-            if (user === 'admin' && (pin === '010203' || btoa(pin) === 'MTIzNA==')) {
+            if (user === 'admin' && await verifikasiPin(pin)) {
                 sessionStorage.setItem('user_login_xte1', JSON.stringify({
                     role: 'admin',
                     nama: 'Admin'
