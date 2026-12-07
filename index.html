@@ -32,18 +32,19 @@
             <small class="login-hint">*Gunakan NIS masing-masing yang terdaftar di kelas</small>
         </form>
 
-        <!-- Form Login Admin -->
-        <form id="formLoginAdmin" class="login-form">
-            <div class="input-group">
-                <label>Username Admin</label>
-                <input type="text" id="inputUserAdmin" placeholder="Masukkan username (admin)" required>
-            </div>
-            <div class="input-group">
-                <label>PIN Pengurus / Bendahara</label>
-                <input type="password" id="inputPinAdmin" placeholder="Masukkan PIN (******)" required>
-            </div>
-            <button type="submit" class="btn-primary w-100">Masuk sebagai Admin</button>
-        </form>
+                    <!-- Form Login Admin / Pengurus (Firebase Auth) -->
+            <form id="formLoginAdmin" class="login-form">
+                <div class="input-group">
+                    <label for="inputUserAdmin">Email Pengurus</label>
+                    <input type="email" id="inputUserAdmin" placeholder="Contoh: admin@xte1.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="inputPinAdmin">Password</label>
+                    <input type="password" id="inputPinAdmin" placeholder="Masukkan password pengurus" required>
+                </div>
+                <button type="submit" class="btn-primary w-100">🔐 Masuk Pengurus</button>
+                <small class="login-hint">Khusus pengurus kelas terdaftar (Ketua, Sekretaris, Bendahara).</small>
+            </form>
     </div>
 </div>
 
