@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // SISTEM KEAMANAN PIN PENGURUS TERPUSAT (SHA-256)
     // =========================================================================
     // Hash SHA-256 dari PIN standar: '010203'
-    const PIN_ADMIN_HASH = '1216c558c4483c54822e186f3404f8786e180541164c7c92a7531c8754471072';
+    const PIN_ADMIN_HASH = 'b79ea17b7c5ca8fe9cccd8cdba6e8f8ed0b3c948f9f709ed0f47d2fd47fcba82';
 
     async function verifikasiPin(inputPin) {
         if (!inputPin) return false;
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function() {
         ["05","262725258","AZKIYA SAHRUL FITRIYAH","P"], ["06","262725259","DAVID DWI BAGASKARA","L"],
         ["07","262725260","FAIZAL AL-FARIZI","L"], ["08","262725261","FIXRI MAULANA","L"],
         ["09","262725262","HAIKAL KEANU PUTRA IRAWAN","L"], ["10","262725263","JESSIKA AULIA EPINA","P"],
-        ["11","262725264","JIAN NUR 'ALIF","L"], ["12","262725265","KAKA PRATAMA SAPUTRA","L"],
+        ["11","262725264","JIAN NUR 'ALIF","L"], ["12","262725265","KAKAPRATAMA SAPUTRA","L"],
         ["13","262725266","KAYSA AZHAR RANDI","L"], ["14","262725267","LINTANG WIDIYANSYAH","L"],
         ["15","262725268","LUIS VIDIK NURKHALIK","L"], ["16","262725269","MAMUR JAYA HARTONO","L"],
         ["17","262725270","MUHAMAD ALDO PERNANDO","L"], ["18","262725271","MUHAMAD ARDIANSYAHBANA","L"],
