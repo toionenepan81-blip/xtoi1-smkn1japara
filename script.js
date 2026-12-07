@@ -5,18 +5,41 @@ document.addEventListener('DOMContentLoaded', function() {
     // =========================================================================
     const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.firebaseio.com';
     // GANTI DENGAN WEB API KEY DARI FIREBASE CONSOLE (Project Settings -> General -> Web API Key)
-    const FIREBASE_API_KEY = 'AIzaSyAXURScWjUXx_e_No5qjG9rSSOZGHshmKE';
+    const FIREBASE_API_KEY = 'ISI_WEB_API_KEY_FIREBASE_ANDA_DI_SINI';
 
-    const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
-    const TELEGRAM_CHAT_ID = '9005873173';
+    // GANTI DENGAN URL CLOUDFLARE WORKER ANDA (Untuk menyembunyikan Token Bot Telegram)
+    const WORKER_TELEGRAM_URL = 'https://saran-xte1.username-anda.workers.dev';
 
-    // Fungsi Login ke Firebase Authentication (Email/Password)
+    // =========================================================================
+    // FUNGSI HELPER FIREBASE AUTHENTICATION & REALTIME DATABASE
+    // =========================================================================
+    function getAuthToken() {
+        return sessionStorage.getItem('fb_id_token') || '';
+    }
+
+    async function refreshFirebaseToken() {
+        const refreshToken = sessionStorage.getItem('fb_refresh_token');
+        if (!refreshToken || !FIREBASE_API_KEY || FIREBASE_API_KEY.includes('ISI_WEB_API_KEY')) return null;
+
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refreshToken)}`
+        });
+        const data = await res.json();
+        if (res.ok && data.id_token) {
+            sessionStorage.setItem('fb_id_token', data.id_token);
+            sessionStorage.setItem('fb_refresh_token', data.refresh_token);
+            return data.id_token;
+        }
+        return null;
+    }
+
     async function loginFirebaseAuth(email, password) {
         if (!FIREBASE_API_KEY || FIREBASE_API_KEY.includes('ISI_WEB_API_KEY')) {
-            throw new Error('FIREBASE_API_KEY belum diisi di file script.js!');
+            throw new Error('Web API Key Firebase belum diisi di script.js!');
         }
-        const url = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`;
-        const res = await fetch(url, {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -27,90 +50,64 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         const data = await res.json();
         if (!res.ok) {
-            const msg = data.error?.message || 'Login Firebase gagal';
+            const msg = data.error && data.error.message ? data.error.message : 'Login gagal';
+            if (msg.includes('INVALID_LOGIN_CREDENTIALS') || msg.includes('INVALID_PASSWORD') || msg.includes('EMAIL_NOT_FOUND')) {
+                throw new Error('Email atau Password pengurus salah!');
+            }
             throw new Error(msg);
         }
         sessionStorage.setItem('fb_id_token', data.idToken);
         sessionStorage.setItem('fb_refresh_token', data.refreshToken);
-        sessionStorage.setItem('fb_token_expiry', (Date.now() + parseInt(data.expiresIn) * 1000).toString());
-        return data.idToken;
+        return data;
     }
 
-    // Mengambil Token Auth aktif (otomatis refresh jika mendekati kedaluwarsa)
-    async function getValidAuthToken() {
-        let token = sessionStorage.getItem('fb_id_token');
-        const refreshToken = sessionStorage.getItem('fb_refresh_token');
-        const expiry = parseInt(sessionStorage.getItem('fb_token_expiry') || '0');
+    async function fbRequest(path, options = {}, requireAuth = false) {
+        let token = getAuthToken();
+        if (requireAuth && !token) {
+            throw new Error('Sesi pengurus tidak valid. Silakan login ulang!');
+        }
 
-        if (!token) return null;
+        const buildUrl = (t) => `${FIREBASE_DB_URL}/${path}.json${t ? '?auth=' + encodeURIComponent(t) : ''}`;
+        let res = await fetch(buildUrl(requireAuth ? token : ''), options);
 
-        if (Date.now() > expiry - 60000 && refreshToken) {
-            try {
-                const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refreshToken)}`
-                });
-                const data = await res.json();
-                if (res.ok && data.id_token) {
-                    token = data.id_token;
-                    sessionStorage.setItem('fb_id_token', token);
-                    sessionStorage.setItem('fb_refresh_token', data.refresh_token);
-                    sessionStorage.setItem('fb_token_expiry', (Date.now() + parseInt(data.expires_in) * 1000).toString());
-                }
-            } catch (e) {
-                console.error('Gagal memperbarui token Firebase:', e);
+        if (res.status === 401 && requireAuth) {
+            const newToken = await refreshFirebaseToken();
+            if (newToken) {
+                res = await fetch(buildUrl(newToken), options);
             }
         }
-        return token;
-    }
 
-    async function buildDbUrl(path, useAuth = false) {
-        let url = `${FIREBASE_DB_URL}/${path}.json`;
-        if (useAuth) {
-            const token = await getValidAuthToken();
-            if (!token) throw new Error('Sesi login pengurus tidak ditemukan atau sudah habis. Silakan login ulang.');
-            url += `?auth=${encodeURIComponent(token)}`;
+        if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+                throw new Error('Akses ditolak oleh server (Permission Denied). Pastikan Anda login sebagai pengurus!');
+            }
+            throw new Error('Gagal memproses data di Firebase (' + res.status + ')');
         }
-        return url;
+        return await res.json();
     }
 
     async function fbGet(path) {
-        const url = await buildDbUrl(path, false);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Gagal membaca data dari Firebase (' + res.status + ')');
-        return await res.json();
+        return await fbRequest(path, { method: 'GET' }, false);
     }
 
-    async function fbPost(path, data, useAuth = true) {
-        const url = await buildDbUrl(path, useAuth);
-        const res = await fetch(url, {
+    async function fbPost(path, data, requireAuth = true) {
+        return await fbRequest(path, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
-        });
-        if (!res.ok) throw new Error('Gagal menyimpan data ke Firebase (' + res.status + ')');
-        return await res.json();
+        }, requireAuth);
     }
 
-    async function fbPut(path, data, useAuth = true) {
-        const url = await buildDbUrl(path, useAuth);
-        const res = await fetch(url, {
+    async function fbPut(path, data, requireAuth = true) {
+        return await fbRequest(path, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
-        });
-        if (!res.ok) throw new Error('Gagal memperbarui data ke Firebase (' + res.status + ')');
-        return await res.json();
+        }, requireAuth);
     }
 
-    async function fbDelete(path, useAuth = true) {
-        const url = await buildDbUrl(path, useAuth);
-        const res = await fetch(url, {
-            method: 'DELETE'
-        });
-        if (!res.ok) throw new Error('Gagal menghapus data dari Firebase (' + res.status + ')');
-        return await res.json();
+    async function fbDelete(path, requireAuth = true) {
+        return await fbRequest(path, { method: 'DELETE' }, requireAuth);
     }
 
     // 1. DATA 35 SISWA X TE 1 SMKN 1 JAPARA
@@ -202,8 +199,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 5. KAS KELAS + MODE ADMIN BENDAHARA (FIREBASE AUTHENTICATION)
-    let isAdmin = Boolean(sessionStorage.getItem('fb_id_token'));
+    // 5. KAS KELAS + MODE ADMIN BENDAHARA (FIREBASE AUTH & REALTIME DB)
+    let isAdmin = sessionStorage.getItem('admin_xte1') === 'true' && !!getAuthToken();
     let dataKas = [];
 
     function cekStatusAdmin() {
@@ -212,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function() {
             el.style.display = isAdmin ? (el.classList.contains('kas-form') ? 'flex' : 'inline-block') : 'none';
         });
         if (btnToggle) {
-            btnToggle.textContent = isAdmin ? '🔓 Keluar Admin' : '🔒 Mode Admin';
+            btnToggle.textContent = isAdmin ? '🔓 Keluar Admin' : '🔒 Login Pengurus';
         }
     }
 
@@ -221,35 +218,27 @@ document.addEventListener('DOMContentLoaded', function() {
         btnToggleAdmin.addEventListener('click', async function() {
             if (isAdmin) {
                 isAdmin = false;
-                isSekretaris = false;
-                sessionStorage.removeItem('fb_id_token');
-                sessionStorage.removeItem('fb_refresh_token');
-                sessionStorage.removeItem('fb_token_expiry');
+                sessionStorage.removeItem('admin_xte1');
                 cekStatusAdmin();
-                cekStatusSekretaris();
                 renderKas();
-                renderAbsensi();
-                renderTugas();
-                renderPinjaman();
             } else {
-                const emailInput = prompt('Masukkan Email Pengurus:');
-                if (!emailInput) return;
-                const passInput = prompt('Masukkan Password Pengurus:');
-                if (!passInput) return;
+                const email = prompt('Masukkan Email Pengurus:');
+                if (!email) return;
+                const pass = prompt('Masukkan Password Pengurus:');
+                if (!pass) return;
 
                 try {
-                    await loginFirebaseAuth(emailInput.trim(), passInput.trim());
+                    await loginFirebaseAuth(email.trim(), pass.trim());
                     isAdmin = true;
-                    isSekretaris = true;
+                    sessionStorage.setItem('admin_xte1', 'true');
                     cekStatusAdmin();
-                    cekStatusSekretaris();
                     renderKas();
-                    renderAbsensi();
                     renderTugas();
                     renderPinjaman();
-                    alert('Mode Admin Aktif (Terautentikasi Firebase)!');
+                    renderSaran();
+                    alert('Mode Admin Aktif!');
                 } catch (err) {
-                    alert('Login gagal: ' + err.message);
+                    alert(err.message);
                 }
             }
         });
@@ -407,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     renderHariIni();
 
-    // 7. FITUR DAFTAR TUGAS & PR + LINK GOOGLE DRIVE (FIREBASE AUTHENTICATION)
+    // 7. FITUR DAFTAR TUGAS & PR + LINK GOOGLE DRIVE (DATABASE ONLINE FIREBASE)
     let dataTugas = [];
 
     async function muatTugasOnline() {
@@ -478,7 +467,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnTambahTugas = document.getElementById('btnTambahTugas');
     if (btnTambahTugas) {
         btnTambahTugas.addEventListener('click', async function() {
-            if (!isAdmin) return alert('Hanya Pengurus terautentikasi yang dapat menambah tugas!');
+            if (!isAdmin) return alert('Hanya pengurus yang dapat menambah tugas!');
             const mapel = document.getElementById('mapelTugas').value.trim();
             const desc = document.getElementById('deskripsiTugas').value.trim();
             const deadline = document.getElementById('deadlineTugas').value;
@@ -508,7 +497,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     muatTugasOnline();
 
-    // 8. FITUR SARAN ANONIM (DATABASE ONLINE FIREBASE + TELEGRAM + WHATSAPP)
+    // 8. FITUR SARAN ANONIM (FIREBASE + CLOUDFLARE WORKER TELEGRAM + WHATSAPP)
     let dataSaran = [];
 
     async function muatSaranOnline() {
@@ -540,7 +529,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btnHapusSemua.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;';
 
             btnHapusSemua.addEventListener('click', async function() {
-                if (!isAdmin) return alert('Hanya Pengurus terautentikasi yang dapat menghapus saran!');
+                if (!isAdmin) return alert('Hanya pengurus yang login yang dapat mengosongkan papan saran!');
                 if (confirm('Yakin ingin menghapus seluruh saran di papan secara online?')) {
                     try {
                         await fbDelete('saran', true);
@@ -564,7 +553,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const toolbar = pastikanMenuHapusSaran(listEl);
         if (toolbar) {
-            toolbar.style.display = (isAdmin && dataSaran.length > 0) ? 'flex' : 'none';
+            toolbar.style.display = (dataSaran.length > 0 && isAdmin) ? 'flex' : 'none';
         }
 
         listEl.innerHTML = '';
@@ -617,21 +606,20 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     async function kirimKeTelegram(kategori, pesan) {
-        const teksTelegram = '📩 SARAN ANONIM WEB X TE 1\n\nKategori: ' + kategori + '\nPesan:\n"' + pesan + '"';
-        const url = 'https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage';
+        if (!WORKER_TELEGRAM_URL || WORKER_TELEGRAM_URL.includes('username-anda')) {
+            console.warn('URL Cloudflare Worker Telegram belum dikonfigurasi.');
+            return;
+        }
 
-        const response = await fetch(url, {
+        const response = await fetch(WORKER_TELEGRAM_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                chat_id: TELEGRAM_CHAT_ID,
-                text: teksTelegram
-            })
+            body: JSON.stringify({ kategori, pesan })
         });
 
         const data = await response.json();
         if (!data.ok) {
-            throw new Error(data.description || 'Gagal mengirim ke Telegram');
+            throw new Error(data.error || data.description || 'Gagal mengirim ke Telegram');
         }
     }
 
@@ -656,7 +644,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     minute: '2-digit'
                 });
 
-                // Saran anonim ditulis tanpa auth (sesuai database.rules.json)
+                // Saran baru diizinkan tanpa auth sesuai database.rules.json
                 await fbPost('saran', { kategori: kat, pesan: pesan, waktu: waktu }, false);
 
                 try {
@@ -689,7 +677,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
 
             // Ganti dengan nomor WhatsApp Ketua Kelas (awali dengan 62, tanpa tanda + atau 0)
-            const nomorWaKetua = '6281234567890'; 
+            const nomorWaKetua = '6281234567890';
 
             const teksWa = `*SARAN KELAS WEB X TE 1*\n\n` +
                            `*Kategori:* ${kat}\n` +
@@ -780,7 +768,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 11. FITUR INVENTARIS & PEMINJAMAN ALAT BENGKEL (FIREBASE AUTHENTICATION)
+    // 11. FITUR INVENTARIS & PEMINJAMAN ALAT BENGKEL (DATABASE ONLINE FIREBASE)
     const selectSiswaPinjam = document.getElementById('pilihSiswaPinjam');
     if (selectSiswaPinjam) {
         daftarSiswa.forEach(s => {
@@ -847,7 +835,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnCatatPinjam = document.getElementById('btnCatatPinjam');
     if (btnCatatPinjam) {
         btnCatatPinjam.addEventListener('click', async function() {
-            if (!isAdmin) return alert('Hanya Pengurus terautentikasi yang dapat mencatat peminjaman alat!');
+            if (!isAdmin) return alert('Hanya pengurus yang dapat mencatat peminjaman alat!');
             const peminjam = document.getElementById('pilihSiswaPinjam').value;
             const alat = document.getElementById('namaAlatPinjam').value.trim();
 
@@ -873,15 +861,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     muatPinjamanOnline();
 
-    // 12. FITUR ABSENSI HARIAN (FIREBASE AUTHENTICATION & SINKRONISASI ONLINE)
-    let isSekretaris = Boolean(sessionStorage.getItem('fb_id_token'));
+    // 12. FITUR ABSENSI HARIAN ONLINE + PROTEKSI PENGURUS (FIREBASE)
+    let isSekretaris = sessionStorage.getItem('sekretaris_xte1') === 'true' && !!getAuthToken();
+
+    const nowObj = new Date();
+    const kodeTanggalHariIni = nowObj.getFullYear() + '-' +
+        String(nowObj.getMonth() + 1).padStart(2, '0') + '-' +
+        String(nowObj.getDate()).padStart(2, '0');
 
     const tanggalAbsenEl = document.getElementById('tanggalAbsenHariIni');
-    const sekarangAbsen = new Date();
     const opsiTanggal = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-    const teksTanggalHariIni = sekarangAbsen.toLocaleDateString('id-ID', opsiTanggal);
-    const keyTanggalFirebase = `${sekarangAbsen.getFullYear()}-${String(sekarangAbsen.getMonth() + 1).padStart(2, '0')}-${String(sekarangAbsen.getDate()).padStart(2, '0')}`;
-
+    const teksTanggalHariIni = nowObj.toLocaleDateString('id-ID', opsiTanggal);
     if (tanggalAbsenEl) tanggalAbsenEl.textContent = teksTanggalHariIni;
 
     let dataAbsen = {};
@@ -889,30 +879,27 @@ document.addEventListener('DOMContentLoaded', function() {
         dataAbsen[s[0]] = 'H';
     });
 
-    async function simpanAbsenOnline() {
+    async function muatAbsensiOnline() {
         try {
-            await fbPut('absensi/' + keyTanggalFirebase, {
-                tanggal: teksTanggalHariIni,
-                data: dataAbsen
-            }, true);
+            const raw = await fbGet('absensi/' + kodeTanggalHariIni);
+            if (raw && typeof raw === 'object') {
+                daftarSiswa.forEach(s => {
+                    if (raw[s[0]]) dataAbsen[s[0]] = raw[s[0]];
+                });
+            }
+            renderAbsensi();
         } catch (e) {
-            console.error('Gagal menyimpan absensi ke Firebase:', e);
-            alert('Gagal menyimpan absensi ke server: ' + e.message);
+            console.error('Gagal muat absensi online:', e);
+            renderAbsensi();
         }
     }
 
-    async function muatAbsenOnline() {
+    async function simpanAbsensiOnline() {
         try {
-            const raw = await fbGet('absensi/' + keyTanggalFirebase);
-            if (raw && raw.data) {
-                daftarSiswa.forEach(s => {
-                    dataAbsen[s[0]] = raw.data[s[0]] || 'H';
-                });
-            }
-            renderAbsensi(false);
+            await fbPut('absensi/' + kodeTanggalHariIni, dataAbsen, true);
         } catch (e) {
-            console.error('Gagal memuat absensi online:', e);
-            renderAbsensi(false);
+            console.error('Gagal menyimpan absensi ke Firebase:', e);
+            alert('Gagal menyimpan absensi online: ' + e.message);
         }
     }
 
@@ -921,7 +908,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const btnReset = document.getElementById('btnResetAbsen');
 
         if (btnToggle) {
-            btnToggle.textContent = isSekretaris ? '🔓 Keluar Sekretaris' : '🔒 Mode Sekretaris';
+            btnToggle.textContent = isSekretaris ? '🔓 Keluar Sekretaris' : '🔒 Login Sekretaris';
             btnToggle.style.borderColor = isSekretaris ? 'var(--success)' : 'var(--primary)';
             btnToggle.style.color = isSekretaris ? 'var(--success)' : 'var(--primary)';
         }
@@ -935,35 +922,33 @@ document.addEventListener('DOMContentLoaded', function() {
         btnToggleSekretaris.addEventListener('click', async function() {
             if (isSekretaris) {
                 isSekretaris = false;
-                isAdmin = false;
-                sessionStorage.removeItem('fb_id_token');
-                sessionStorage.removeItem('fb_refresh_token');
-                sessionStorage.removeItem('fb_token_expiry');
+                sessionStorage.removeItem('sekretaris_xte1');
                 cekStatusSekretaris();
-                cekStatusAdmin();
-                renderAbsensi(false);
+                renderAbsensi();
             } else {
-                const emailInput = prompt('Masukkan Email Sekretaris/Pengurus:');
-                if (!emailInput) return;
-                const passInput = prompt('Masukkan Password:');
-                if (!passInput) return;
+                const email = prompt('Masukkan Email Sekretaris/Pengurus:');
+                if (!email) return;
+                const pass = prompt('Masukkan Password:');
+                if (!pass) return;
 
                 try {
-                    await loginFirebaseAuth(emailInput.trim(), passInput.trim());
+                    await loginFirebaseAuth(email.trim(), pass.trim());
                     isSekretaris = true;
                     isAdmin = true;
+                    sessionStorage.setItem('sekretaris_xte1', 'true');
+                    sessionStorage.setItem('admin_xte1', 'true');
                     cekStatusSekretaris();
                     cekStatusAdmin();
-                    renderAbsensi(false);
-                    alert('Mode Sekretaris Aktif (Terautentikasi Firebase)!');
+                    renderAbsensi();
+                    alert('Mode Sekretaris Aktif!');
                 } catch (err) {
-                    alert('Login gagal: ' + err.message);
+                    alert(err.message);
                 }
             }
         });
     }
 
-    function renderAbsensi(simpanKeServer = false) {
+    function renderAbsensi() {
         const tbody = document.getElementById('bodyAbsensi');
         if (!tbody) return;
 
@@ -1007,17 +992,14 @@ document.addEventListener('DOMContentLoaded', function() {
         if (elI) elI.textContent = cI;
         if (elA) elA.textContent = cA;
 
-        if (simpanKeServer && isSekretaris) {
-            simpanAbsenOnline();
-        }
-
         if (isSekretaris) {
             document.querySelectorAll('.btn-status').forEach(btn => {
-                btn.addEventListener('click', function() {
+                btn.addEventListener('click', async function() {
                     const noSiswa = this.getAttribute('data-no');
                     const statusBaru = this.getAttribute('data-st');
                     dataAbsen[noSiswa] = statusBaru;
-                    renderAbsensi(true);
+                    renderAbsensi();
+                    await simpanAbsensiOnline();
                 });
             });
         }
@@ -1025,11 +1007,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const btnResetAbsen = document.getElementById('btnResetAbsen');
     if (btnResetAbsen) {
-        btnResetAbsen.addEventListener('click', function() {
+        btnResetAbsen.addEventListener('click', async function() {
             if (!isSekretaris) return alert('Aktifkan Mode Sekretaris terlebih dahulu!');
-            if (confirm('Reset semua status kehadiran menjadi Hadir (H)?')) {
+            if (confirm('Reset semua status kehadiran hari ini menjadi Hadir (H)?')) {
                 daftarSiswa.forEach(s => { dataAbsen[s[0]] = 'H'; });
-                renderAbsensi(true);
+                renderAbsensi();
+                await simpanAbsensiOnline();
             }
         });
     }
@@ -1061,7 +1044,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     cekStatusSekretaris();
-    muatAbsenOnline();
+    muatAbsensiOnline();
 
     // 13. KALKULATOR KODE KAPASITOR (3 DIGIT)
     const btnHitungKapasitor = document.getElementById('btnHitungKapasitor');
@@ -1165,7 +1148,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 15. SISTEM AUTENTIKASI LOGIN (ADMIN VIA FIREBASE AUTH & SISWA VIA NIS)
+    // 15. SISTEM AUTENTIKASI LOGIN (PENGURUS VIA FIREBASE AUTH & SISWA VIA NIS)
     const loginOverlay = document.getElementById('loginOverlay');
     const labelUserAktif = document.getElementById('labelUserAktif');
     const btnLogout = document.getElementById('btnLogout');
@@ -1184,28 +1167,30 @@ document.addEventListener('DOMContentLoaded', function() {
         const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
         const boxTugas = document.getElementById('formTugasBox') || document.getElementById('mapelTugas')?.parentElement;
         const boxAlat = document.getElementById('formInventarisBox') || document.getElementById('pilihSiswaPinjam')?.parentElement;
-        const pinTugas = document.getElementById('pinPengurus');
-        const pinAlat = document.getElementById('pinInventaris');
 
         if (sesi && loginOverlay) {
             loginOverlay.classList.add('hidden');
             if (labelUserAktif) labelUserAktif.textContent = sesi.nama;
 
-            if (sesi.role === 'admin' && sessionStorage.getItem('fb_id_token')) {
+            if (sesi.role === 'admin' && getAuthToken()) {
                 document.body.classList.remove('role-siswa');
                 document.body.classList.add('role-admin');
                 isAdmin = true;
                 isSekretaris = true;
+                sessionStorage.setItem('admin_xte1', 'true');
+                sessionStorage.setItem('sekretaris_xte1', 'true');
 
                 if (boxTugas) boxTugas.style.display = 'flex';
                 if (boxAlat) boxAlat.style.display = 'flex';
-                if (pinTugas) pinTugas.style.display = 'none';
-                if (pinAlat) pinAlat.style.display = 'none';
             } else {
                 document.body.classList.remove('role-admin');
                 document.body.classList.add('role-siswa');
                 isAdmin = false;
                 isSekretaris = false;
+                sessionStorage.removeItem('admin_xte1');
+                sessionStorage.removeItem('sekretaris_xte1');
+                sessionStorage.removeItem('fb_id_token');
+                sessionStorage.removeItem('fb_refresh_token');
 
                 if (boxTugas) boxTugas.style.display = 'none';
                 if (boxAlat) boxAlat.style.display = 'none';
@@ -1214,7 +1199,7 @@ document.addEventListener('DOMContentLoaded', function() {
             cekStatusAdmin();
             renderKas();
             cekStatusSekretaris();
-            renderAbsensi(false);
+            renderAbsensi();
             renderTugas();
             renderPinjaman();
             renderSaran();
@@ -1248,30 +1233,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Proses Login Admin menggunakan Firebase Authentication (Email & Password)
+    // Proses Login Admin / Pengurus (Firebase Authentication Email & Password)
     const formLoginAdmin = document.getElementById('formLoginAdmin');
     if (formLoginAdmin) {
         formLoginAdmin.addEventListener('submit', async function(e) {
             e.preventDefault();
-            const emailInput = document.getElementById('inputUserAdmin').value.trim();
-            const passwordInput = document.getElementById('inputPinAdmin').value.trim();
+            const email = document.getElementById('inputUserAdmin').value.trim();
+            const password = document.getElementById('inputPinAdmin').value.trim();
             const btnSubmit = formLoginAdmin.querySelector('button[type="submit"]');
-
-            if (!emailInput || !passwordInput) return alert('Isi Email dan Password Pengurus!');
 
             if (btnSubmit) btnSubmit.disabled = true;
             try {
-                await loginFirebaseAuth(emailInput, passwordInput);
+                await loginFirebaseAuth(email, password);
+                const namaPengurus = email.split('@')[0];
                 sessionStorage.setItem('user_login_xte1', JSON.stringify({
                     role: 'admin',
-                    nama: emailInput.split('@')[0]
+                    nama: namaPengurus.charAt(0).toUpperCase() + namaPengurus.slice(1)
                 }));
                 document.getElementById('inputUserAdmin').value = '';
                 document.getElementById('inputPinAdmin').value = '';
                 terapkanSesiLogin();
-                alert('Login Pengurus Berhasil! Koneksi database aman terautentikasi.');
+                alert('Login Pengurus Berhasil! Semua akses admin aktif.');
             } catch (err) {
-                alert('Login gagal: ' + err.message);
+                alert(err.message);
             } finally {
                 if (btnSubmit) btnSubmit.disabled = false;
             }
@@ -1284,11 +1268,10 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             if (confirm('Yakin ingin keluar dari akun?')) {
                 sessionStorage.removeItem('user_login_xte1');
+                sessionStorage.removeItem('admin_xte1');
+                sessionStorage.removeItem('sekretaris_xte1');
                 sessionStorage.removeItem('fb_id_token');
                 sessionStorage.removeItem('fb_refresh_token');
-                sessionStorage.removeItem('fb_token_expiry');
-                isAdmin = false;
-                isSekretaris = false;
                 terapkanSesiLogin();
             }
         });
