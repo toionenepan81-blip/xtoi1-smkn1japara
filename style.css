@@ -1,27 +1,5 @@
-/* =========================================================
-   Portal Kelas X TE 1 — SMKN 1 Japara
-   ---------------------------------------------------------
-   Daftar isi:
-    1. Variabel & reset
-    2. Utilitas
-    3. Tombol
-    4. Navbar
-    5. Hero & ticker
-    6. Layout section & halaman
-    7. Kartu struktur kelas
-    8. Tabel & pencarian siswa
-    9. Tab & jadwal
-   10. Kotak info, form & daftar log (kas, tugas, inventaris, saran)
-   11. Absensi
-   12. Kalkulator elektronika
-   13. Galeri & footer
-   14. Login
-   15. Pembatasan akses siswa
-   16. Responsive
-   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
 
-
-/* ---------- 1. Variabel & reset ---------- */
 :root {
     --bg-dark: #0a0f1c;
     --bg-darker: #060911;
@@ -32,7 +10,6 @@
     --text-muted: #94a3b8;
     --success: #10b981;
     --danger: #ef4444;
-    --warning: #fbbf24;
 }
 
 * {
@@ -49,92 +26,7 @@ body {
     line-height: 1.6;
 }
 
-
-/* ---------- 2. Utilitas ---------- */
-[hidden] { display: none !important; }
-
-.text-center { text-align: center; }
-.text-light { color: var(--text-light); }
-.text-muted { color: var(--text-muted); }
-.text-primary { color: var(--primary); }
-.text-success { color: var(--success); }
-.text-danger { color: var(--danger); }
-.redup { opacity: 0.7; }
-
-.flex-1 { flex: 1; }
-.flex-2 { flex: 2; }
-.min-150 { min-width: 150px; }
-.min-200 { min-width: 200px; }
-
-
-/* ---------- 3. Tombol ---------- */
-.btn-primary,
-.btn-secondary {
-    display: inline-block;
-    padding: 0.8rem 1.6rem;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.btn-primary {
-    background: var(--primary);
-    color: var(--bg-darker);
-    border: none;
-}
-
-.btn-secondary {
-    background: transparent;
-    border: 1px solid var(--primary);
-    color: var(--primary);
-}
-
-.btn-secondary.is-active {
-    border-color: var(--success);
-    color: var(--success);
-}
-
-.btn-reset {
-    background: rgba(239, 68, 68, 0.15);
-    color: var(--danger);
-    border: 1px solid var(--danger);
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.8rem;
-}
-
-.btn-sm {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.8rem;
-}
-
-.btn-block { width: 100%; }
-.btn-block-top { margin-top: 0.5rem; }
-
-.btn-row {
-    display: flex;
-    gap: 0.7rem;
-    flex-wrap: wrap;
-}
-
-.btn-hapus-item {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    padding: 0.4rem;
-    font-size: 0.9rem;
-    transition: 0.2s;
-}
-
-.btn-hapus-item:hover { color: var(--danger); }
-
-
-/* ---------- 4. Navbar ---------- */
+/* Navbar */
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -148,56 +40,29 @@ body {
     border-bottom: 1px solid rgba(0, 210, 255, 0.2);
 }
 
-.logo {
-    font-size: 1.5rem;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-}
-.logo span { color: var(--primary); }
+.logo { font-size: 1.5rem; font-weight: 700; }
+.logo span, .logo i { color: var(--primary); }
 
-.nav-links {
-    display: flex;
-    list-style: none;
-    gap: 1.2rem;
-}
-
-.nav-links a {
-    color: var(--text-light);
-    text-decoration: none;
-    font-size: 0.9rem;
-    white-space: nowrap;
-    transition: 0.3s;
-}
+.nav-links { display: flex; list-style: none; gap: 1.5rem; }
+.nav-links a { color: var(--text-light); text-decoration: none; font-size: 0.95rem; transition: 0.3s; }
 .nav-links a:hover { color: var(--primary); }
-.nav-links a.active { color: var(--primary); font-weight: 700; }
-.nav-links a.nav-logout { color: var(--danger); font-weight: 600; }
+.menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; color: var(--primary); }
 
-.menu-toggle {
-    display: none;
-    background: none;
-    border: none;
-    font-size: 1.8rem;
-    color: var(--primary);
-    cursor: pointer;
-}
-
-
-/* ---------- 5. Hero & ticker ---------- */
+/* Hero */
+/* Cari bagian .hero ini di file CSS Anda dan ubah menjadi seperti ini: */
 .hero {
-    min-height: auto;
+    min-height: auto; /* Menghapus tinggi 95vh yang bikin jarak jauh */
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    /* 7.5rem agar judul tidak tertutup navbar, 2.5rem jarak ke bawah */
-    padding: 7.5rem 5% 2.5rem;
+    padding: 7.5rem 5% 2.5rem; /* 7.5rem agar judul tidak tertutup navbar, 2.5rem jarak ke bawah */
     background: radial-gradient(circle at center, #162447 0%, var(--bg-dark) 70%);
 }
 
+
 .badge {
-    display: inline-block;
     background: rgba(0, 210, 255, 0.15);
     color: var(--primary);
     padding: 0.4rem 1rem;
@@ -210,118 +75,52 @@ body {
 .hero h1 { font-size: 2.6rem; margin: 1rem 0; }
 .hero h1 span { color: var(--primary); }
 .hero p { color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem; }
+.hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
 
-.hero-buttons {
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.ticker-wrap {
-    background: var(--primary);
-    color: var(--bg-darker);
-    padding: 0.6rem 0;
-    overflow: hidden;
+.btn-primary, .btn-secondary {
+    padding: 0.8rem 1.6rem;
+    border-radius: 8px;
+    text-decoration: none;
     font-weight: 600;
-    font-size: 0.9rem;
-}
-.ticker { display: flex; white-space: nowrap; animation: ticker 22s linear infinite; }
-.ticker-item { margin-right: 4rem; }
-
-@keyframes ticker {
-    0%   { transform: translateX(100%); }
-    100% { transform: translateX(-100%); }
-}
-
-
-/* ---------- 6. Layout section & halaman ---------- */
-.section { padding: 4.5rem 5%; }
-.section-compact { padding-top: 1.5rem; padding-bottom: 2rem; }
-.bg-darker { background-color: var(--bg-darker); }
-
-.section-title {
-    text-align: center;
-    font-size: 2rem;
-    margin-bottom: 2.5rem;
-}
-.section-title span { color: var(--primary); }
-
-/* Sistem multi-halaman */
-.page-view {
-    display: none;
-    min-height: 85vh;
-    animation: fadeIn 0.35s ease;
-}
-.page-view.active { display: block; }
-.page-top { padding-top: 6.5rem; }
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
-
-.kas-container { max-width: 650px; margin: 0 auto; }
-.kas-container.lebar { max-width: 800px; }
-.kas-container.lebar-xl { max-width: 850px; }
-.kas-container + .kas-container { margin-top: 2rem; }
-
-
-/* ---------- 7. Kartu struktur kelas ---------- */
-.struktur-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.2rem;
-}
-
-.card {
-    background: var(--card-bg);
-    padding: 1.8rem 1rem;
-    border-radius: 12px;
-    text-align: center;
-    border: 1px solid rgba(255, 255, 255, 0.05);
     transition: 0.3s;
 }
+.btn-primary { background: var(--primary); color: var(--bg-darker); }
+.btn-secondary { border: 1px solid var(--primary); color: var(--primary); }
+
+/* Ticker */
+.ticker-wrap { background: var(--primary); color: var(--bg-darker); padding: 0.6rem 0; overflow: hidden; font-weight: 600; font-size: 0.9rem; }
+.ticker { display: flex; white-space: nowrap; animation: ticker 22s linear infinite; }
+.ticker-item { margin-right: 4rem; }
+@keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+/* Sections */
+.section { padding: 4.5rem 5%; }
+.bg-darker { background-color: var(--bg-darker); }
+.section-title { text-align: center; font-size: 2rem; margin-bottom: 2.5rem; }
+.section-title span { color: var(--primary); }
+
+/* Struktur */
+.struktur-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; }
+.card { background: var(--card-bg); padding: 1.8rem 1rem; border-radius: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.05); transition: 0.3s; }
 .card:hover { transform: translateY(-5px); border-color: var(--primary); }
 .card.wali-kelas { border-color: rgba(0, 210, 255, 0.4); }
+.card .icon { font-size: 2.2rem; color: var(--primary); margin-bottom: 0.8rem; }
 .card h3 { font-size: 1.05rem; margin-bottom: 0.2rem; }
 .card .role { color: var(--text-muted); font-size: 0.85rem; }
 
-.foto-profil {
-    width: 85px;
-    height: 85px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--primary);
-    margin: 0 auto 0.8rem;
-    display: block;
-    box-shadow: 0 0 12px rgba(0, 210, 255, 0.35);
-}
-
-.foto-pair {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 0.8rem;
-}
-.foto-pair .foto-profil { margin: 0; width: 70px; height: 70px; }
-
-
-/* ---------- 8. Tabel & pencarian siswa ---------- */
+/* Search & Table Siswa */
 .search-box {
     max-width: 500px;
     margin: 0 auto 1.5rem;
     position: relative;
 }
-
 .search-box span {
     position: absolute;
     left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    pointer-events: none; /* klik tetap tembus ke kotak input */
+    pointer-events: none; /* Agar klik tetap tembus ke kotak input */
 }
-
 .search-box input {
     width: 100%;
     padding: 0.8rem 1rem 0.8rem 2.8rem;
@@ -333,97 +132,42 @@ body {
 }
 
 .table-container { overflow-x: auto; }
-.table-container.scroll { max-height: 450px; overflow-y: auto; margin-bottom: 1.5rem; }
-
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--card-bg);
-    border-radius: 10px;
-    overflow: hidden;
-}
-.data-table th,
-.data-table td {
-    padding: 0.9rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    font-size: 0.9rem;
-}
+.data-table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: 10px; overflow: hidden; }
+.data-table th, .data-table td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.9rem; }
 .data-table th { background: rgba(0, 210, 255, 0.15); color: var(--primary); }
-.data-table th.tengah { text-align: center; }
 
-
-/* ---------- 9. Tab & jadwal ---------- */
-.tab-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-bottom: 2rem;
-}
-
-.tab-btn {
-    padding: 0.7rem 1.4rem;
-    background: var(--card-bg);
-    color: var(--text-light);
-    border: 1px solid rgba(0, 210, 255, 0.3);
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-}
+/* Tabs & Jadwal */
+.tab-buttons { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; }
+.tab-btn { padding: 0.7rem 1.4rem; background: var(--card-bg); color: var(--text-light); border: 1px solid rgba(0, 210, 255, 0.3); border-radius: 8px; cursor: pointer; font-weight: 600; }
 .tab-btn.active { background: var(--primary); color: var(--bg-darker); }
-
 .tab-content { display: none; }
 .tab-content.active { display: block; animation: fadeIn 0.4s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-.jadwal-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.2rem;
-}
-.jadwal-grid.satu-kolom { grid-template-columns: 1fr; }
-.jadwal-grid.jarak-bawah { margin-bottom: 1.5rem; }
-
-.jadwal-card {
-    background: var(--card-bg);
-    padding: 1.4rem;
-    border-radius: 12px;
-    border-top: 3px solid var(--primary);
-}
+.jadwal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; }
+.jadwal-card { background: var(--card-bg); padding: 1.4rem; border-radius: 12px; border-top: 3px solid var(--primary); }
 .jadwal-card h4 { color: var(--primary); margin-bottom: 0.8rem; font-weight: 700; }
-.jadwal-card.gelap { background: var(--bg-dark); }
-.jadwal-card.sukses { border-top-color: var(--success); }
-.jadwal-card.sukses h4 { color: var(--success); }
-
 .jadwal-card ul { list-style: none; }
-.jadwal-card ul li {
-    padding: 0.45rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    font-size: 0.9rem;
-    color: var(--text-light);
-    font-weight: 600;
+.jadwal-card ul li { 
+    padding: 0.45rem 0; 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+    font-size: 0.9rem; 
+    color: var(--text-light); /* Diubah ke terang agar lebih kontras */
+    font-weight: 600; /* Membuat teks jadwal menjadi tebal */
 }
 
-.sanksi-box {
-    margin-top: 1.5rem;
-    border-left: 4px solid var(--danger);
+/* Kas Kelas Interaktif */
+.kas-container {
+    max-width: 650px;
+    margin: 0 auto;
 }
-.sanksi-box h4 { color: var(--danger); margin-bottom: 0.5rem; }
-.sanksi-box p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.4rem; }
-.sanksi-box ul { padding-left: 1.2rem; font-size: 0.9rem; color: var(--text-light); }
 
-
-/* ---------- 10. Kotak info, form & daftar log ---------- */
 .info-box {
     background: var(--card-bg);
     padding: 1.8rem;
     border-radius: 12px;
     border: 1px solid rgba(0, 210, 255, 0.2);
 }
-.info-box.aksen { border-color: var(--primary); }
-
-.info-title { color: var(--primary); margin-bottom: 0.5rem; }
-.info-title.lega { margin-bottom: 1rem; }
-.info-desc { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.2rem; }
 
 .kas-header {
     display: flex;
@@ -431,11 +175,21 @@ body {
     align-items: center;
     margin-bottom: 1.2rem;
 }
-.kas-header.rapat { margin-bottom: 0.8rem; }
-.kas-header.bungkus { flex-wrap: wrap; gap: 10px; }
-.kas-header h3 { color: var(--primary); font-size: 1.25rem; }
-.kas-header small { color: var(--text-muted); }
-.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.kas-header h3 {
+    color: var(--primary);
+    font-size: 1.25rem;
+}
+
+.btn-reset {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
 
 .saldo-card {
     background: linear-gradient(135deg, #162447, #0a0f1c);
@@ -444,15 +198,17 @@ body {
     border-left: 4px solid var(--primary);
     margin-bottom: 1.5rem;
 }
-.saldo-card h2 { font-size: 2rem; color: var(--text-light); margin: 0.3rem 0; }
-.saldo-card span,
-.saldo-card small { color: var(--text-muted); font-size: 0.85rem; }
-.saldo-card.hasil {
-    margin-bottom: 0;
-    border-left: none;
-    border-top: 3px solid var(--primary);
+
+.saldo-card h2 {
+    font-size: 2rem;
+    color: var(--text-light);
+    margin: 0.3rem 0;
 }
-.saldo-card.tengah { text-align: center; margin-bottom: 0; }
+
+.saldo-card span, .saldo-card small {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
 
 .kas-form {
     display: flex;
@@ -462,16 +218,8 @@ body {
     padding-bottom: 1.5rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.kas-form.polos { margin-bottom: 1.2rem; padding-bottom: 0; border: none; }
-.kas-form.baris { flex-direction: row; flex-wrap: wrap; }
-.kas-form.dua-kolom {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.7rem;
-}
 
-.kas-form select,
-.kas-form input {
+.kas-form select, .kas-form input {
     width: 100%;
     padding: 0.8rem 1rem;
     border-radius: 8px;
@@ -482,9 +230,22 @@ body {
     outline: none;
 }
 
-.riwayat-title { color: var(--text-light); margin-bottom: 0.8rem; font-size: 1rem; }
+.kas-form button {
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
 
-.log-list { list-style: none; }
+.riwayat-title {
+    color: var(--text-light);
+    margin-bottom: 0.8rem;
+    font-size: 1rem;
+}
+
+.log-list {
+    list-style: none;
+}
+
 .log-list li {
     padding: 0.8rem 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -492,64 +253,102 @@ body {
     justify-content: space-between;
     align-items: center;
 }
-.log-list li.rata-atas { align-items: flex-start; }
-.log-list li.kolom { flex-direction: column; align-items: flex-start; }
 
-.log-list .kosong-info,
+.ket-kas {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 0.2rem;
+}
+
+.plus { color: var(--success); font-weight: 600; }
+.minus { color: var(--danger); font-weight: 600; }
+
+.btn-hapus-item {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.4rem;
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+
+.btn-hapus-item:hover {
+    color: var(--danger);
+}
+
+/* Galeri */
+.galeri-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+.galeri-item { position: relative; border-radius: 12px; overflow: hidden; height: 210px; }
+.galeri-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.4s; }
+.galeri-item:hover img { transform: scale(1.1); }
+.galeri-item .overlay { position: absolute; bottom: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.9)); width: 100%; padding: 1rem; font-weight: 600; font-size: 0.95rem; }
+
+/* Footer */
+footer { background: var(--bg-darker); text-align: center; padding-top: 2.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.socials { margin: 1.2rem 0; display: flex; justify-content: center; gap: 1.5rem; }
+.socials a { color: var(--primary); font-size: 1.4rem; }
+.footer-bottom { background: #03050a; padding: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+
+/* Mobile */
+@media (max-width: 768px) {
+    .menu-toggle { display: block; }
+    .nav-links { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%; background: var(--bg-dark); padding: 1.5rem; text-align: center; border-bottom: 1px solid var(--primary); }
+    .nav-links.active { display: flex; }
+    .hero h1 { font-size: 2rem; }
+}
 .kosong-info {
     color: var(--text-muted);
     font-size: 0.88rem;
     font-style: italic;
+    justify-content: center !important;
+}
+/* Sistem Multi-Halaman */
+.page-view {
+    display: none;
+    min-height: 85vh;
+    animation: fadeIn 0.35s ease;
+}
+
+.page-view.active {
+    display: block;
+}
+
+.page-top {
+    padding-top: 6.5rem;
+}
+
+.nav-links a.active {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.hero-buttons button {
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.hero-buttons .btn-secondary {
+    border: 1px solid var(--primary);
+    background: transparent;
+}
+.card .foto-profil {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary);
+    margin: 0 auto 0.8rem;
+    display: block;
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.35);
+}
+/* Tombol Status Absensi */
+.absen-group {
+    display: flex;
+    gap: 5px;
     justify-content: center;
 }
-p.kosong-info { grid-column: 1 / -1; text-align: center; }
-
-.ket-kas { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.2rem; }
-.ket-kas.terang { color: var(--text-light); }
-.ket-kas.terang-atas { color: var(--text-light); margin-top: 4px; }
-
-.plus  { color: var(--success); font-weight: 600; }
-.minus { color: var(--danger); font-weight: 600; }
-
-/* Item tugas, inventaris & saran */
-.item-judul { color: var(--primary); font-weight: 600; }
-.item-isi { flex: 1; padding-right: 10px; }
-.item-deadline { color: var(--warning); display: block; margin-top: 4px; }
-.item-waktu { color: var(--text-muted); }
-.saran-meta { font-size: 0.78rem; color: var(--primary); font-weight: 600; }
-
-.btn-drive {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    background: rgba(16, 185, 129, 0.15);
-    color: var(--success);
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    text-decoration: none;
-    border: 1px solid var(--success);
-}
-
-
-/* ---------- 11. Absensi ---------- */
-.rekap-absen {
-    display: flex;
-    justify-content: space-around;
-    text-align: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-.rekap-absen .angka { font-weight: 700; font-size: 1.4rem; }
-.rekap-absen .label { font-size: 0.8rem; color: var(--text-muted); }
-.angka-hadir { color: var(--success); }
-.angka-sakit { color: var(--warning); }
-.angka-izin  { color: var(--primary); }
-.angka-alfa  { color: var(--danger); }
-
-.absen-group { display: flex; gap: 5px; justify-content: center; }
 
 .btn-status {
     padding: 0.35rem 0.65rem;
@@ -562,76 +361,7 @@ p.kosong-info { grid-column: 1 / -1; text-align: center; }
     cursor: pointer;
     transition: 0.2s;
 }
-.btn-status:disabled { opacity: 0.65; cursor: not-allowed; }
-
-.btn-status.active-H { background: var(--success); border-color: var(--success); color: #fff; }
-.btn-status.active-S { background: var(--warning); border-color: var(--warning); color: var(--bg-darker); }
-.btn-status.active-I { background: var(--primary); border-color: var(--primary); color: var(--bg-darker); }
-.btn-status.active-A { background: var(--danger); border-color: var(--danger); color: #fff; }
-
-
-/* ---------- 12. Kalkulator elektronika ---------- */
-.resistor {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 1.5rem;
-}
-.resistor-lead { width: 40px; height: 6px; background: var(--text-muted); }
-.resistor-body {
-    width: 190px;
-    height: 54px;
-    background: #e2c08d;
-    border-radius: 14px;
-    display: flex;
-    justify-content: space-evenly;
-    align-items: center;
-    padding: 0 15px;
-    box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.3);
-}
-.resistor-body .band { width: 12px; height: 100%; }
-.resistor-body .band-toleransi { margin-left: 14px; }
-
-.hasil-besar { color: var(--primary); font-size: 1.8rem; }
-.hasil-sedang { color: var(--primary); font-size: 1.6rem; }
-.hasil-kecil { color: var(--primary); font-size: 1.25rem; margin: 0.4rem 0; }
-
-
-/* ---------- 13. Galeri & footer ---------- */
-.galeri-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.2rem;
-}
-.galeri-item { position: relative; border-radius: 12px; overflow: hidden; height: 210px; }
-.galeri-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.4s; }
-.galeri-item:hover img { transform: scale(1.1); }
-.galeri-item .overlay {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    padding: 1rem;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
-    font-weight: 600;
-    font-size: 0.95rem;
-}
-
-footer {
-    background: var(--bg-darker);
-    text-align: center;
-    padding-top: 2.5rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-.footer-bottom {
-    background: #03050a;
-    padding: 1rem;
-    margin-top: 1.2rem;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-}
-
-
-/* ---------- 14. Login ---------- */
+/* ================= SISTEM LOGIN ================= */
 .login-overlay {
     position: fixed;
     inset: 0;
@@ -642,7 +372,10 @@ footer {
     justify-content: center;
     padding: 1.5rem;
 }
-.login-overlay.hidden { display: none; }
+
+.login-overlay.hidden {
+    display: none;
+}
 
 .login-box {
     background: var(--card-bg);
@@ -655,9 +388,20 @@ footer {
     text-align: center;
 }
 
-.login-header h2 { font-size: 1.8rem; margin: 0.6rem 0 0.2rem; }
-.login-header h2 span { color: var(--primary); }
-.login-header p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.login-header h2 {
+    font-size: 1.8rem;
+    margin: 0.6rem 0 0.2rem;
+}
+
+.login-header h2 span {
+    color: var(--primary);
+}
+
+.login-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
 
 .login-tabs {
     display: flex;
@@ -679,7 +423,11 @@ footer {
     cursor: pointer;
     transition: 0.3s;
 }
-.login-tab.active { background: var(--primary); color: var(--bg-darker); }
+
+.login-tab.active {
+    background: var(--primary);
+    color: var(--bg-darker);
+}
 
 .login-form {
     display: none;
@@ -687,7 +435,11 @@ footer {
     gap: 1rem;
     text-align: left;
 }
-.login-form.active { display: flex; animation: fadeIn 0.3s ease; }
+
+.login-form.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
 
 .input-group label {
     display: block;
@@ -695,6 +447,7 @@ footer {
     color: var(--text-light);
     margin-bottom: 0.4rem;
 }
+
 .input-group input {
     width: 100%;
     padding: 0.85rem 1rem;
@@ -704,7 +457,17 @@ footer {
     color: var(--text-light);
     outline: none;
 }
-.input-group input:focus { border-color: var(--primary); }
+
+.input-group input:focus {
+    border-color: var(--primary);
+}
+
+.w-100 {
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    margin-top: 0.5rem;
+}
 
 .login-hint {
     color: var(--text-muted);
@@ -713,9 +476,6 @@ footer {
     display: block;
     margin-top: 0.3rem;
 }
-
-
-/* ---------- 15. Pembatasan akses siswa ---------- */
 /* Sembunyikan kontrol pengubah data saat login sebagai Siswa */
 body.role-siswa .admin-only,
 body.role-siswa #btnToggleSekretaris,
@@ -730,30 +490,3 @@ body.role-siswa #formInventarisBox {
     display: none !important;
 }
 
-
-/* ---------- 16. Responsive ---------- */
-/* Menu ada 13 item, jadi dilipat ke tombol ☰ mulai layar <= 1400px */
-@media (max-width: 1400px) {
-    .menu-toggle { display: block; }
-
-    .nav-links {
-        display: none;
-        flex-direction: column;
-        gap: 1rem;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 100%;
-        max-height: calc(100vh - 70px);
-        overflow-y: auto;
-        background: var(--bg-dark);
-        padding: 1.5rem;
-        text-align: center;
-        border-bottom: 1px solid var(--primary);
-    }
-    .nav-links.active { display: flex; }
-}
-
-@media (max-width: 768px) {
-    .hero h1 { font-size: 2rem; }
-}
