@@ -1,0 +1,25 @@
+{
+  "name": "Portal Kelas X TE 1 - SMKN 1 Japara",
+  "short_name": "X TE 1",
+  "description": "Portal digital kelas X Teknik Elektronika 1 SMKN 1 Japara: jadwal, absensi, kas kelas, inventaris alat, dan kalkulator elektronika.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
