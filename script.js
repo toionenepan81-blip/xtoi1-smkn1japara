@@ -572,6 +572,7 @@ document.addEventListener('DOMContentLoaded', function() {
                            `*Pesan:*\n"${pesan}"`;
 
             window.open(`https://wa.me{nomorWaKetua}?text=${encodeURIComponent(teksWa)}`, '_blank');
+            inputPesan.value = '';
         });
     }
 
