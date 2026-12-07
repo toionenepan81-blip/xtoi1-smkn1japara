@@ -251,7 +251,7 @@ function renderHariIni() {
 
 renderHariIni();
 
-    // 6. FITUR DAFTAR TUGAS & PR (PIN: 181)
+          // 6. FITUR DAFTAR TUGAS & PR + LINK GOOGLE DRIVE (PIN: 181)
     const PIN_PENGURUS = '181';
     let dataTugas = [];
     try { dataTugas = JSON.parse(localStorage.getItem('tugas_xte1') || '[]'); } catch (e) {}
@@ -264,11 +264,26 @@ renderHariIni();
         dataTugas.forEach((item, idx) => {
             const li = document.createElement('li');
             li.style.alignItems = 'flex-start';
+
+            // Tampilkan tombol Google Drive jika link diisi
+            let driveHtml = '';
+            if (item.linkDrive) {
+                driveHtml = `
+                    <div style="margin-top: 8px;">
+                        <a href="${item.linkDrive}" target="_blank" rel="noopener noreferrer"
+                           style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 5px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; text-decoration: none; border: 1px solid var(--success);">
+                           📂 Buka File di Google Drive
+                        </a>
+                    </div>
+                `;
+            }
+
             li.innerHTML = `
-                <div>
+                <div style="flex: 1; padding-right: 10px;">
                     <span style="color: var(--primary); font-weight: 600;">${item.mapel}</span>
                     <div class="ket-kas" style="color: var(--text-light); margin-top: 4px;">${item.deskripsi}</div>
-                    <small style="color: #fbbf24;">⏰ Deadline: ${item.deadline}</small>
+                    <small style="color: #fbbf24; display: block; margin-top: 4px;">⏰ Deadline: ${item.deadline}</small>
+                    ${driveHtml}
                 </div>
                 <button type="button" class="btn-hapus-tugas btn-hapus-item" data-idx="${idx}">Selesai</button>
             `;
@@ -292,21 +307,30 @@ renderHariIni();
             const mapel = document.getElementById('mapelTugas').value.trim();
             const desc = document.getElementById('deskripsiTugas').value.trim();
             const deadline = document.getElementById('deadlineTugas').value;
+            let linkDrive = document.getElementById('linkDriveTugas').value.trim();
             const pin = document.getElementById('pinPengurus').value.trim();
 
             if (!mapel || !desc || !deadline) return alert('Lengkapi mata pelajaran, detail tugas, dan tanggal deadline!');
             if (pin !== PIN_PENGURUS) return alert('PIN Pengurus salah!');
 
-            dataTugas.unshift({ mapel, deskripsi: desc, deadline });
+            // Otomatis tambahkan https:// jika user lupa menyalin protokolnya
+            if (linkDrive && !/^https?:\/\//i.test(linkDrive)) {
+                linkDrive = 'https://' + linkDrive;
+            }
+
+            dataTugas.unshift({ mapel, deskripsi: desc, deadline, linkDrive });
             document.getElementById('mapelTugas').value = '';
             document.getElementById('deskripsiTugas').value = '';
             document.getElementById('deadlineTugas').value = '';
+            document.getElementById('linkDriveTugas').value = '';
             document.getElementById('pinPengurus').value = '';
             renderTugas();
             alert('Tugas berhasil ditambahkan!');
         });
     }
     renderTugas();
+
+
     // 7. FITUR SARAN ANONIM (PAPAN & WHATSAPP)
     const NO_WA_KETUA = '6285643830478';
     let dataSaran = [];
@@ -774,5 +798,14 @@ renderHariIni();
             window.open('https://wa.me' + encodeURIComponent(pesan), '_blank');
         });
     }
+document.getElementById("formSaran").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const nama = document.getElementById("namaPengirim").value || "Anonim";
+  const saran = document.getElementById("isiSaran").value;
+  const nomorWA = "6285643830478"; // Ganti dengan nomor WA Ketua Kelas
+  const pesan = `Halo Ketua Kelas, ada saran baru dari *${nama}*:%0A%0A"${saran}"`;
+
+  window.open(`https://wa.me{nomorWA}?text=${pesan}`, "_blank");
+});
 
 });

@@ -146,9 +146,15 @@ body {
 
 .jadwal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; }
 .jadwal-card { background: var(--card-bg); padding: 1.4rem; border-radius: 12px; border-top: 3px solid var(--primary); }
-.jadwal-card h4 { color: var(--primary); margin-bottom: 0.8rem; }
+.jadwal-card h4 { color: var(--primary); margin-bottom: 0.8rem; font-weight: 700; }
 .jadwal-card ul { list-style: none; }
-.jadwal-card ul li { padding: 0.4rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.88rem; color: var(--text-muted); }
+.jadwal-card ul li { 
+    padding: 0.45rem 0; 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+    font-size: 0.9rem; 
+    color: var(--text-light); /* Diubah ke terang agar lebih kontras */
+    font-weight: 600; /* Membuat teks jadwal menjadi tebal */
+}
 
 /* Kas Kelas Interaktif */
 .kas-container {

@@ -398,12 +398,18 @@
                 <div class="info-box">
                     <h3 style="color: var(--primary); margin-bottom: 1rem;">📝 Tambah Tugas Baru</h3>
                     <div class="kas-form">
-                        <input type="text" id="mapelTugas" placeholder="Mata Pelajaran (Contoh: DPK / IPAS)">
-                        <input type="text" id="deskripsiTugas" placeholder="Detail Tugas / Halaman Buku">
-                        <input type="date" id="deadlineTugas">
-                        <input type="password" id="pinPengurus" placeholder="PIN Pengurus Kelas">
-                        <button type="button" id="btnTambahTugas" class="btn-primary">+ Tambah Tugas</button>
-                    </div>
+    <input type="text" id="mapelTugas" placeholder="Mata Pelajaran (Misal: DPK / IPAS)">
+    <input type="text" id="deskripsiTugas" placeholder="Detail Tugas / PR">
+    <input type="date" id="deadlineTugas">
+    
+    <!-- Input Link Google Drive -->
+    <input type="url" id="linkDriveTugas" placeholder="https://drive.google.com/file/d/1SBTq9xbGmVMF_KflT_FNoEGjpVO9scfr/view?usp=drive_link">
+    
+    <input type="password" id="pinPengurus" placeholder="PIN Pengurus (181)">
+    <button type="button" id="btnTambahTugas" class="btn-primary">+ Tambah Tugas</button>
+</div>
+
+
                     <h4 class="riwayat-title">Tugas Aktif Saat Ini:</h4>
                     <ul class="log-list" id="listTugas"></ul>
                 </div>
