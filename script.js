@@ -630,7 +630,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
 
             // Ganti nomor di bawah dengan nomor WhatsApp Ketua Kelas (awali dengan 62, tanpa + atau 0)
-            const nomorWaKetua = '6281234567890';
+            const nomorWaKetua = '6285643830478';
 
             const teksWa = `*SARAN KELAS WEB X TE 1*\n\n` +
                            `*Kategori:* ${kat}\n` +
