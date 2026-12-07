@@ -49,15 +49,18 @@ body {
 .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; color: var(--primary); }
 
 /* Hero */
+/* Cari bagian .hero ini di file CSS Anda dan ubah menjadi seperti ini: */
 .hero {
-    height: 95vh;
+    min-height: auto; /* Menghapus tinggi 95vh yang bikin jarak jauh */
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 0 5%;
+    padding: 7.5rem 5% 2.5rem; /* 7.5rem agar judul tidak tertutup navbar, 2.5rem jarak ke bawah */
     background: radial-gradient(circle at center, #162447 0%, var(--bg-dark) 70%);
 }
+
 
 .badge {
     background: rgba(0, 210, 255, 0.15);
@@ -334,3 +337,26 @@ footer { background: var(--bg-darker); text-align: center; padding-top: 2.5rem; 
     display: block;
     box-shadow: 0 0 12px rgba(0, 210, 255, 0.35);
 }
+/* Tombol Status Absensi */
+.absen-group {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+}
+
+.btn-status {
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: var(--bg-dark);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-status.active-H { background: var(--success); color: #fff; border-color: var(--success); }
+.btn-status.active-S { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+.btn-status.active-I { background: var(--primary); color: var(--bg-darker); border-color: var(--primary); }
+.btn-status.active-A { background: var(--danger); color: #fff; border-color: var(--danger); }
