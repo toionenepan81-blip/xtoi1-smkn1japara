@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // 5. KAS KELAS + MODE ADMIN BENDAHARA
-    const PIN_HASH = 'MTIzNA=='; // Base64 dari '1234'
+    const PIN_HASH = 'MTIzNA==';
     let isAdmin = sessionStorage.getItem('admin_xte1') === 'true';
     let dataKas = [];
     try { dataKas = JSON.parse(localStorage.getItem('kas_xte1') || '[]'); } catch (e) {}
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let dataTugas = [];
     try { dataTugas = JSON.parse(localStorage.getItem('tugas_xte1') || '[]'); } catch (e) {}
 
-....    function renderTugas() {
+    function renderTugas() {
         const listEl = document.getElementById('listTugas');
         if (!listEl) return;
         listEl.innerHTML = dataTugas.length ? '' : '<li class="kosong-info">Hore! Belum ada tugas atau PR aktif.</li>';
@@ -333,112 +333,106 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     renderTugas();
 
-   // 8. FITUR SARAN ANONIM (PAPAN & TELEGRAM BOT)
-const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
-const TELEGRAM_CHAT_ID = '9005873173'; // Ganti dengan angka ID Anda
+    // 8. FITUR SARAN ANONIM (PAPAN & TELEGRAM BOT)
+    const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
+    const TELEGRAM_CHAT_ID = '9005873173';
 
-let dataSaran = [];
-try {
-  dataSaran = JSON.parse(localStorage.getItem('saran_xte1') || '[]');
-} catch (e) {}
-
-function renderSaran() {
-  const listEl = document.getElementById('listSaran');
-  if (!listEl) return;
-
-  listEl.innerHTML = '';
-  if (dataSaran.length === 0) {
-    listEl.innerHTML = '<li class="kosong-info">Belum ada saran masuk. Jadilah yang pertama!</li>';
-    return;
-  }
-
-  dataSaran.forEach((item) => {
-    const li = document.createElement('li');
-    li.style.flexDirection = 'column';
-    li.style.alignItems = 'flex-start';
-
-    const spanHeader = document.createElement('span');
-    spanHeader.style.cssText = 'font-size: 0.78rem; color: var(--primary); font-weight: 600;';
-    spanHeader.textContent = `${item.kategori} • ${item.waktu}`;
-
-    const divPesan = document.createElement('div');
-    divPesan.className = 'ket-kas';
-    divPesan.style.cssText = 'color: var(--text-light); margin-top: 4px;';
-    divPesan.textContent = `"${item.pesan}"`;
-
-    li.appendChild(spanHeader);
-    li.appendChild(divPesan);
-    listEl.appendChild(li);
-  });
-
-  try {
-    localStorage.setItem('saran_xte1', JSON.stringify(dataSaran));
-  } catch (e) {}
-}
-
-// Fungsi kirim ke Telegram Bot
-async function kirimKeTelegram(kategori, pesan) {
-  const teksTelegram = `📩 SARAN ANONIM WEB X TE 1\n\nKategori: ${kategori}\nPesan:\n"${pesan}"`;
-  const url = `https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage`;
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: TELEGRAM_CHAT_ID,
-      text: teksTelegram
-    })
-  });
-
-  const data = await response.json();
-  if (!data.ok) {
-    throw new Error(data.description || 'Gagal mengirim ke Telegram');
-  }
-}
-
-// Event Listener Tombol Kirim
-const btnKirimSaran = document.getElementById('btnKirimSaran');
-if (btnKirimSaran) {
-  btnKirimSaran.addEventListener('click', async function () {
-    const kat = document.getElementById('kategoriSaran').value;
-    const inputPesan = document.getElementById('isiSaran');
-    const pesan = inputPesan.value.trim();
-
-    if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
-
-    const teksAsli = btnKirimSaran.textContent;
-    btnKirimSaran.disabled = true;
-    btnKirimSaran.textContent = 'Mengirim...';
-
+    let dataSaran = [];
     try {
-      // 1. Kirim otomatis ke Telegram Anda
-      await kirimKeTelegram(kat, pesan);
+        dataSaran = JSON.parse(localStorage.getItem('saran_xte1') || '[]');
+    } catch (e) {}
 
-      // 2. Tampilkan di papan saran lokal
-      const waktu = new Date().toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-      dataSaran.unshift({ kategori: kat, pesan, waktu });
-      inputPesan.value = '';
-      renderSaran();
+    function renderSaran() {
+        const listEl = document.getElementById('listSaran');
+        if (!listEl) return;
 
-      alert('Saran anonim berhasil terkirim ke Ketua Kelas!');
-    } catch (error) {
-      console.error('Error Telegram:', error);
-      alert('Gagal mengirim saran: ' + error.message);
-    } finally {
-      btnKirimSaran.disabled = false;
-      btnKirimSaran.textContent = teksAsli;
+        listEl.innerHTML = '';
+        if (dataSaran.length === 0) {
+            listEl.innerHTML = '<li class="kosong-info">Belum ada saran masuk. Jadilah yang pertama!</li>';
+            return;
+        }
+
+        dataSaran.forEach((item) => {
+            const li = document.createElement('li');
+            li.style.flexDirection = 'column';
+            li.style.alignItems = 'flex-start';
+
+            const spanHeader = document.createElement('span');
+            spanHeader.style.cssText = 'font-size: 0.78rem; color: var(--primary); font-weight: 600;';
+            spanHeader.textContent = `${item.kategori} • ${item.waktu}`;
+
+            const divPesan = document.createElement('div');
+            divPesan.className = 'ket-kas';
+            divPesan.style.cssText = 'color: var(--text-light); margin-top: 4px;';
+            divPesan.textContent = `"${item.pesan}"`;
+
+            li.appendChild(spanHeader);
+            li.appendChild(divPesan);
+            listEl.appendChild(li);
+        });
+
+        try {
+            localStorage.setItem('saran_xte1', JSON.stringify(dataSaran));
+        } catch (e) {}
     }
-  });
-}
 
-// Panggil saat halaman dimuat
-renderSaran();
+    async function kirimKeTelegram(kategori, pesan) {
+        const teksTelegram = `📩 SARAN ANONIM WEB X TE 1\n\nKategori: ${kategori}\nPesan:\n"${pesan}"`;
+        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
 
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: teksTelegram
+            })
+        });
+
+        const data = await response.json();
+        if (!data.ok) {
+            throw new Error(data.description || 'Gagal mengirim ke Telegram');
+        }
+    }
+
+    const btnKirimSaran = document.getElementById('btnKirimSaran');
+    if (btnKirimSaran) {
+        btnKirimSaran.addEventListener('click', async function () {
+            const kat = document.getElementById('kategoriSaran').value;
+            const inputPesan = document.getElementById('isiSaran');
+            const pesan = inputPesan.value.trim();
+
+            if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
+
+            const teksAsli = btnKirimSaran.textContent;
+            btnKirimSaran.disabled = true;
+            btnKirimSaran.textContent = 'Mengirim...';
+
+            try {
+                await kirimKeTelegram(kat, pesan);
+
+                const waktu = new Date().toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                dataSaran.unshift({ kategori: kat, pesan, waktu });
+                inputPesan.value = '';
+                renderSaran();
+
+                alert('Saran anonim berhasil terkirim ke Ketua Kelas!');
+            } catch (error) {
+                console.error('Error Telegram:', error);
+                alert('Gagal mengirim saran: ' + error.message);
+            } finally {
+                btnKirimSaran.disabled = false;
+                btnKirimSaran.textContent = teksAsli;
+            }
+        });
+    }
+
+    renderSaran();
 
     // 9. KALKULATOR RESISTOR 4-GELANG
     function hitungResistor() {
