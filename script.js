@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // 5. KAS KELAS + MODE ADMIN BENDAHARA (DATABASE ONLINE FIREBASE)
-    const PIN_HASH = 'MTIzNA=='; // Base64 dari '1234'
+    const PIN_HASH = 'MTIzNA=='; // Base64 dari '010203'
     let isAdmin = sessionStorage.getItem('admin_xte1') === 'true';
     let dataKas = [];
 
@@ -1130,7 +1130,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const user = document.getElementById('inputUserAdmin').value.trim().toLowerCase();
             const pin = document.getElementById('inputPinAdmin').value.trim();
 
-            if (user === 'admin' && (pin === '181' || btoa(pin) === 'MTIzNA==')) {
+            if (user === 'admin' && (pin === '010203' || btoa(pin) === 'MTIzNA==')) {
                 sessionStorage.setItem('user_login_xte1', JSON.stringify({
                     role: 'admin',
                     nama: 'Admin'
