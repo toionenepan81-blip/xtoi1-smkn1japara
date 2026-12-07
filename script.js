@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // =========================================================================
     const FB_HOST = 'web-xte1-default-rtdb';
     const FB_DOMAIN = 'firebaseio.com';
-    const FIREBASE_DB_URL = 'https://' + FB_HOST + '.' + FB_DOMAIN;
+    const FIREBASE_DB_URL = 'https://' + 'web-xte1-default-rtdb' + '.firebaseio.com';
 
     const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
     const TELEGRAM_CHAT_ID = '9005873173';
