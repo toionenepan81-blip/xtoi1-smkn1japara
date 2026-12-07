@@ -286,26 +286,18 @@ renderHariIni();
         });
     }
 
-    const btnTambahTugas = document.getElementById('btnTambahTugas');
-    if (btnTambahTugas) {
-        btnTambahTugas.addEventListener('click', function() {
-            const mapel = document.getElementById('mapelTugas').value.trim();
-            const desc = document.getElementById('deskripsiTugas').value.trim();
-            const deadline = document.getElementById('deadlineTugas').value;
-            const pin = document.getElementById('pinPengurus').value.trim();
+        const btnKirimWaSaran = document.getElementById('btnKirimWaSaran');
+    if (btnKirimWaSaran) {
+        btnKirimWaSaran.addEventListener('click', function() {
+            const kat = document.getElementById('kategoriSaran').value;
+            const pesan = document.getElementById('isiSaran').value.trim();
+            if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
 
-            if (!mapel || !desc || !deadline) return alert('Lengkapi mata pelajaran, detail tugas, dan tanggal deadline!');
-            if (pin !== PIN_PENGURUS) return alert('PIN Pengurus salah!');
-
-            dataTugas.unshift({ mapel, deskripsi: desc, deadline });
-            document.getElementById('mapelTugas').value = '';
-            document.getElementById('deskripsiTugas').value = '';
-            document.getElementById('deadlineTugas').value = '';
-            document.getElementById('pinPengurus').value = '';
-            renderTugas();
-            alert('Tugas berhasil ditambahkan!');
+            const teksWa = encodeURIComponent(`*SARAN ANONIM WEB X TE 1*\nKategori: ${kat}\n\nPesan:\n"${pesan}"`);
+            window.open(`https://wa.me{NO_WA_KETUA}?text=${teksWa}`, '_blank');
         });
     }
+q
     renderTugas();
     // 7. FITUR SARAN ANONIM (PAPAN & WHATSAPP)
     const NO_WA_KETUA = '6285643830478';
