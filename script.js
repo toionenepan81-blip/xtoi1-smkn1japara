@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // =========================================================================
     // KONFIGURASI DATABASE ONLINE (FIREBASE REALTIME DATABASE) & TELEGRAM BOT
     // =========================================================================
-    const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const FIREBASE_DB_URL = 'https://firebaseio.com';
     const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
     const TELEGRAM_CHAT_ID = '9005873173';
 
