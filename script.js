@@ -5,10 +5,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // =========================================================================
     const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.firebaseio.com';
     // GANTI DENGAN WEB API KEY DARI FIREBASE CONSOLE (Project Settings -> General -> Web API Key)
-    const FIREBASE_API_KEY = 'ISI_WEB_API_KEY_FIREBASE_ANDA_DI_SINI';
+    const FIREBASE_API_KEY = 'AIzaSyAXURScWjUXx_e_No5qjG9rSSOZGHshmKE';
 
     // GANTI DENGAN URL CLOUDFLARE WORKER ANDA (Untuk menyembunyikan Token Bot Telegram)
-    const WORKER_TELEGRAM_URL = 'https://saran-xte1.username-anda.workers.dev';
+    const WORKER_TELEGRAM_URL = 'https://we-xte1.kaysarandi14.workers.dev/';
 
     // =========================================================================
     // FUNGSI HELPER FIREBASE AUTHENTICATION & REALTIME DATABASE
@@ -677,7 +677,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
 
             // Ganti dengan nomor WhatsApp Ketua Kelas (awali dengan 62, tanpa tanda + atau 0)
-            const nomorWaKetua = '6281234567890';
+            const nomorWaKetua = '6285643830478';
 
             const teksWa = `*SARAN KELAS WEB X TE 1*\n\n` +
                            `*Kategori:* ${kat}\n` +
