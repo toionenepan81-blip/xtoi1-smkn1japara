@@ -1,5 +1,44 @@
 document.addEventListener('DOMContentLoaded', function() {
 
+    // =========================================================================
+    // KONFIGURASI DATABASE ONLINE (FIREBASE REALTIME DATABASE) & TELEGRAM BOT
+    // =========================================================================
+    const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
+    const TELEGRAM_CHAT_ID = '9005873173';
+
+    function isFirebaseReady() {
+        return FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith('https://') && !FIREBASE_DB_URL.includes('MASUKKAN_URL');
+    }
+
+    // Helper REST API Firebase
+    async function fbGet(path) {
+        if (!isFirebaseReady()) return null;
+        const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+        if (!res.ok) throw new Error('Gagal mengambil data dari Firebase');
+        return await res.json();
+    }
+
+    async function fbPost(path, data) {
+        if (!isFirebaseReady()) return null;
+        const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('Gagal menyimpan data ke Firebase');
+        return await res.json();
+    }
+
+    async function fbDelete(path) {
+        if (!isFirebaseReady()) return null;
+        const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+            method: 'DELETE'
+        });
+        if (!res.ok) throw new Error('Gagal menghapus data di Firebase');
+        return true;
+    }
+
     // 1. DATA 35 SISWA X TE 1 SMKN 1 JAPARA
     const daftarSiswa = [
         ["01","262725254","A'IM IBROHIM","L"], ["02","262725255","ABDUL RONI SIHABUDIN","L"],
@@ -89,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 5. KAS KELAS + MODE ADMIN BENDAHARA
+    // 5. KAS KELAS + MODE ADMIN BENDAHARA (ONLINE FIREBASE)
     const PIN_HASH = 'MTIzNA=='; // Base64 dari '1234'
     let isAdmin = sessionStorage.getItem('admin_xte1') === 'true';
     let dataKas = [];
@@ -113,7 +152,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 sessionStorage.removeItem('admin_xte1');
                 cekStatusAdmin();
                 renderKas();
-                renderSaran();
             } else {
                 const inputPin = prompt('Masukkan PIN Bendahara:');
                 if (inputPin && btoa(inputPin) === PIN_HASH) {
@@ -121,7 +159,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     sessionStorage.setItem('admin_xte1', 'true');
                     cekStatusAdmin();
                     renderKas();
-                    renderSaran();
                     alert('Mode Admin Aktif!');
                 } else if (inputPin !== null) {
                     alert('PIN salah!');
@@ -133,6 +170,22 @@ document.addEventListener('DOMContentLoaded', function() {
     function formatRupiah(a = 0) {
         const prefix = a < 0 ? '-Rp ' : 'Rp ';
         return prefix + Math.abs(a).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    async function muatKasOnline() {
+        if (!isFirebaseReady()) return;
+        try {
+            const obj = await fbGet('kas');
+            if (obj) {
+                dataKas = Object.entries(obj).map(([id, val]) => ({ id, ...val })).reverse();
+            } else {
+                dataKas = [];
+            }
+            localStorage.setItem('kas_xte1', JSON.stringify(dataKas));
+            renderKas();
+        } catch (e) {
+            console.error('Gagal muat kas online:', e);
+        }
     }
 
     function renderKas() {
@@ -147,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function() {
         dataKas.forEach((item, idx) => {
             saldo += item.jenis === 'masuk' ? item.nominal : -item.nominal;
             const li = document.createElement('li');
-            const tombolHapus = isAdmin ? `<button type="button" class="btn-hapus-item" data-idx="${idx}">Hapus</button>` : '';
+            const tombolHapus = isAdmin ? `<button type="button" class="btn-hapus-item" data-idx="${idx}" data-id="${item.id || ''}">Hapus</button>` : '';
             
             li.innerHTML = `
                 <div>
@@ -171,11 +224,18 @@ document.addEventListener('DOMContentLoaded', function() {
         try { localStorage.setItem('kas_xte1', JSON.stringify(dataKas)); } catch (e) {}
 
         document.querySelectorAll('.btn-hapus-item').forEach(b => {
-            b.addEventListener('click', function() {
+            b.addEventListener('click', async function() {
                 if (!isAdmin) return;
                 if (confirm('Hapus transaksi ini?')) {
-                    dataKas.splice(parseInt(this.getAttribute('data-idx') || '0'), 1);
-                    renderKas();
+                    const idx = parseInt(this.getAttribute('data-idx') || '0');
+                    const fbId = this.getAttribute('data-id');
+                    if (isFirebaseReady() && fbId) {
+                        await fbDelete('kas/' + fbId);
+                        await muatKasOnline();
+                    } else {
+                        dataKas.splice(idx, 1);
+                        renderKas();
+                    }
                 }
             });
         });
@@ -183,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const btnSimpan = document.getElementById('btnSimpanKas');
     if (btnSimpan) {
-        btnSimpan.addEventListener('click', function() {
+        btnSimpan.addEventListener('click', async function() {
             if (!isAdmin) return alert('Akses ditolak!');
             const nom = parseInt(document.getElementById('nominalKas').value);
             const ket = document.getElementById('keteranganKas').value.trim();
@@ -194,33 +254,52 @@ document.addEventListener('DOMContentLoaded', function() {
                 day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
             });
 
-            dataKas.unshift({
+            const itemBaru = {
                 jenis: document.getElementById('jenisTransaksi').value,
                 nominal: nom,
                 keterangan: ket,
                 waktu: sekarang
-            });
+            };
 
-            document.getElementById('nominalKas').value = '';
-            document.getElementById('keteranganKas').value = '';
-            renderKas();
-            alert('Transaksi berhasil disimpan!');
+            btnSimpan.disabled = true;
+            try {
+                if (isFirebaseReady()) {
+                    await fbPost('kas', itemBaru);
+                    await muatKasOnline();
+                } else {
+                    dataKas.unshift(itemBaru);
+                    renderKas();
+                }
+                document.getElementById('nominalKas').value = '';
+                document.getElementById('keteranganKas').value = '';
+                alert('Transaksi berhasil disimpan!');
+            } catch (e) {
+                alert('Gagal menyimpan kas: ' + e.message);
+            } finally {
+                btnSimpan.disabled = false;
+            }
         });
     }
 
     const btnReset = document.getElementById('btnResetKas');
     if (btnReset) {
-        btnReset.addEventListener('click', function() {
+        btnReset.addEventListener('click', async function() {
             if (!isAdmin) return;
             if (confirm('Yakin ingin menghapus seluruh riwayat kas?')) {
-                dataKas = [];
-                renderKas();
+                if (isFirebaseReady()) {
+                    await fbDelete('kas');
+                    await muatKasOnline();
+                } else {
+                    dataKas = [];
+                    renderKas();
+                }
             }
         });
     }
 
     cekStatusAdmin();
     renderKas();
+    muatKasOnline();
 
     // 6. WIDGET JADWAL & PIKET HARI INI OTOMATIS
     const jadwalPiket = {
@@ -254,10 +333,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
     renderHariIni();
 
-    // 7. FITUR DAFTAR TUGAS & PR + LINK GOOGLE DRIVE (PIN: 181)
+    // 7. FITUR DAFTAR TUGAS & PR + LINK GOOGLE DRIVE (ONLINE FIREBASE)
     const PIN_PENGURUS = '181';
     let dataTugas = [];
     try { dataTugas = JSON.parse(localStorage.getItem('tugas_xte1') || '[]'); } catch (e) {}
+
+    async function muatTugasOnline() {
+        if (!isFirebaseReady()) return;
+        try {
+            const obj = await fbGet('tugas');
+            if (obj) {
+                dataTugas = Object.entries(obj).map(([id, val]) => ({ id, ...val })).reverse();
+            } else {
+                dataTugas = [];
+            }
+            localStorage.setItem('tugas_xte1', JSON.stringify(dataTugas));
+            renderTugas();
+        } catch (e) {
+            console.error('Gagal muat tugas online:', e);
+        }
+    }
 
     function renderTugas() {
         const listEl = document.getElementById('listTugas');
@@ -280,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             }
 
-            const btnSelesai = isAdmin ? `<button type="button" class="btn-hapus-tugas btn-hapus-item" data-idx="${idx}">Selesai</button>` : '';
+            const btnSelesai = isAdmin ? `<button type="button" class="btn-hapus-tugas btn-hapus-item" data-idx="${idx}" data-id="${item.id || ''}">Selesai</button>` : '';
 
             li.innerHTML = `
                 <div style="flex: 1; padding-right: 10px;">
@@ -297,11 +392,18 @@ document.addEventListener('DOMContentLoaded', function() {
         try { localStorage.setItem('tugas_xte1', JSON.stringify(dataTugas)); } catch (e) {}
 
         document.querySelectorAll('.btn-hapus-tugas').forEach(b => {
-            b.addEventListener('click', function() {
+            b.addEventListener('click', async function() {
                 if (!isAdmin) return;
                 if (confirm('Tandai tugas ini sudah selesai dan hapus?')) {
-                    dataTugas.splice(parseInt(this.getAttribute('data-idx') || '0'), 1);
-                    renderTugas();
+                    const idx = parseInt(this.getAttribute('data-idx') || '0');
+                    const fbId = this.getAttribute('data-id');
+                    if (isFirebaseReady() && fbId) {
+                        await fbDelete('tugas/' + fbId);
+                        await muatTugasOnline();
+                    } else {
+                        dataTugas.splice(idx, 1);
+                        renderTugas();
+                    }
                 }
             });
         });
@@ -309,7 +411,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const btnTambahTugas = document.getElementById('btnTambahTugas');
     if (btnTambahTugas) {
-        btnTambahTugas.addEventListener('click', function() {
+        btnTambahTugas.addEventListener('click', async function() {
             if (!isAdmin) return alert('Hanya Admin yang dapat menambah tugas!');
             const mapel = document.getElementById('mapelTugas').value.trim();
             const desc = document.getElementById('deskripsiTugas').value.trim();
@@ -322,79 +424,107 @@ document.addEventListener('DOMContentLoaded', function() {
                 linkDrive = 'https://' + linkDrive;
             }
 
-            dataTugas.unshift({ mapel, deskripsi: desc, deadline, linkDrive });
-            document.getElementById('mapelTugas').value = '';
-            document.getElementById('deskripsiTugas').value = '';
-            document.getElementById('deadlineTugas').value = '';
-            document.getElementById('linkDriveTugas').value = '';
-            const pinEl = document.getElementById('pinPengurus');
-            if (pinEl) pinEl.value = '';
-            renderTugas();
-            alert('Tugas berhasil ditambahkan!');
+            const tugasBaru = { mapel, deskripsi: desc, deadline, linkDrive };
+            btnTambahTugas.disabled = true;
+
+            try {
+                if (isFirebaseReady()) {
+                    await fbPost('tugas', tugasBaru);
+                    await muatTugasOnline();
+                } else {
+                    dataTugas.unshift(tugasBaru);
+                    renderTugas();
+                }
+                document.getElementById('mapelTugas').value = '';
+                document.getElementById('deskripsiTugas').value = '';
+                document.getElementById('deadlineTugas').value = '';
+                document.getElementById('linkDriveTugas').value = '';
+                const pinEl = document.getElementById('pinPengurus');
+                if (pinEl) pinEl.value = '';
+                alert('Tugas berhasil ditambahkan!');
+            } catch (e) {
+                alert('Gagal menambah tugas: ' + e.message);
+            } finally {
+                btnTambahTugas.disabled = false;
+            }
         });
     }
     renderTugas();
+    muatTugasOnline();
 
-    // 8. FITUR SARAN ANONIM (PAPAN & TELEGRAM BOT + MENU HAPUS SARAN)
-    const TELEGRAM_BOT_TOKEN = '9059795346:AAElnWnuvVHRaHWDqJIEEvg-mjpL8tkHAtY';
-    const TELEGRAM_CHAT_ID = '9005873173';
-
+    // 8. FITUR SARAN ANONIM (ONLINE FIREBASE + TELEGRAM BOT + MENU HAPUS)
     let dataSaran = [];
     try {
         dataSaran = JSON.parse(localStorage.getItem('saran_xte1') || '[]');
     } catch (e) {}
 
-    // Buat & sisipkan tombol menu "Hapus Semua Saran" otomatis di atas Papan Saran
-    function pastikanMenuHapusSaran() {
-        const listEl = document.getElementById('listSaran');
-        if (!listEl || !listEl.parentElement) return;
-
-        let toolbarEl = document.getElementById('toolbarSaran');
-        if (!toolbarEl) {
-            toolbarEl = document.createElement('div');
-            toolbarEl.id = 'toolbarSaran';
-            toolbarEl.style.cssText = 'display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px;';
-
-            const btnHapusSemua = document.createElement('button');
-            btnHapusSemua.id = 'btnHapusSemuaSaran';
-            btnHapusSemua.type = 'button';
-            btnHapusSemua.className = 'btn-reset';
-            btnHapusSemua.textContent = '🗑️ Kosongkan Papan Saran';
-            btnHapusSemua.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;';
-
-            btnHapusSemua.addEventListener('click', function() {
-                if (!dataSaran.length) return alert('Papan saran sudah kosong!');
-                if (!isAdmin) {
-                    const pin = prompt('Masukkan PIN Admin untuk mengosongkan papan saran:');
-                    if (pin === null) return;
-                    if (pin !== '181' && btoa(pin) !== PIN_HASH) {
-                        return alert('PIN Admin salah!');
-                    }
-                }
-                if (confirm('Yakin ingin menghapus SEMUA saran di papan ini?')) {
-                    dataSaran = [];
-                    renderSaran();
-                    alert('Semua saran di papan berhasil dihapus!');
-                }
-            });
-
-            toolbarEl.appendChild(btnHapusSemua);
-            listEl.parentElement.insertBefore(toolbarEl, listEl);
+    function verifikasiAksesHapusSaran() {
+        if (isAdmin) return true;
+        const pinInput = prompt('Masukkan PIN Admin (181 / 1234) untuk menghapus saran:');
+        if (pinInput === null) return false;
+        if (pinInput === '181' || btoa(pinInput) === PIN_HASH) {
+            isAdmin = true;
+            sessionStorage.setItem('admin_xte1', 'true');
+            cekStatusAdmin();
+            return true;
         }
+        alert('PIN Admin salah! Hanya pengurus yang dapat menghapus papan saran.');
+        return false;
+    }
 
-        toolbarEl.style.display = dataSaran.length > 0 ? 'flex' : 'none';
+    async function muatSaranOnline() {
+        if (!isFirebaseReady()) return;
+        try {
+            const obj = await fbGet('saran');
+            if (obj) {
+                dataSaran = Object.entries(obj).map(([id, val]) => ({ id, ...val })).reverse();
+            } else {
+                dataSaran = [];
+            }
+            localStorage.setItem('saran_xte1', JSON.stringify(dataSaran));
+            renderSaran();
+        } catch (e) {
+            console.error('Gagal muat saran online:', e);
+        }
     }
 
     function renderSaran() {
         const listEl = document.getElementById('listSaran');
         if (!listEl) return;
 
-        pastikanMenuHapusSaran();
-        listEl.innerHTML = '';
+        let toolbarEl = document.getElementById('toolbarSaran');
+        if (!toolbarEl) {
+            toolbarEl = document.createElement('div');
+            toolbarEl.id = 'toolbarSaran';
+            toolbarEl.style.cssText = 'display: flex; justify-content: flex-end; align-items: center; margin-bottom: 10px; gap: 8px;';
+            listEl.parentNode.insertBefore(toolbarEl, listEl);
+        }
 
+        toolbarEl.innerHTML = '';
+        if (dataSaran.length > 0) {
+            const btnKosongkan = document.createElement('button');
+            btnKosongkan.type = 'button';
+            btnKosongkan.textContent = '🗑️ Kosongkan Papan Saran';
+            btnKosongkan.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer;';
+            btnKosongkan.addEventListener('click', async function () {
+                if (!verifikasiAksesHapusSaran()) return;
+                if (confirm('Yakin ingin menghapus SEMUA saran di papan ini?')) {
+                    if (isFirebaseReady()) {
+                        await fbDelete('saran');
+                        await muatSaranOnline();
+                    } else {
+                        dataSaran = [];
+                        renderSaran();
+                    }
+                    alert('Papan saran berhasil dikosongkan!');
+                }
+            });
+            toolbarEl.appendChild(btnKosongkan);
+        }
+
+        listEl.innerHTML = '';
         if (dataSaran.length === 0) {
             listEl.innerHTML = '<li class="kosong-info">Belum ada saran masuk. Jadilah yang pertama!</li>';
-            try { localStorage.setItem('saran_xte1', JSON.stringify(dataSaran)); } catch (e) {}
             return;
         }
 
@@ -416,29 +546,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
             kontenDiv.appendChild(spanHeader);
             kontenDiv.appendChild(divPesan);
-            li.appendChild(kontenDiv);
 
-            // Tombol hapus per item
-            const btnHapus = document.createElement('button');
-            btnHapus.type = 'button';
-            btnHapus.className = 'btn-hapus-saran btn-hapus-item';
-            btnHapus.textContent = 'Hapus';
-            btnHapus.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; flex-shrink: 0;';
-            btnHapus.addEventListener('click', function() {
-                if (!isAdmin) {
-                    const pin = prompt('Masukkan PIN Admin untuk menghapus saran ini:');
-                    if (pin === null) return;
-                    if (pin !== '181' && btoa(pin) !== PIN_HASH) {
-                        return alert('PIN Admin salah!');
-                    }
-                }
+            const btnHapusSatu = document.createElement('button');
+            btnHapusSatu.type = 'button';
+            btnHapusSatu.textContent = 'Hapus';
+            btnHapusSatu.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; cursor: pointer; flex-shrink: 0;';
+            btnHapusSatu.addEventListener('click', async function () {
+                if (!verifikasiAksesHapusSaran()) return;
                 if (confirm('Hapus saran ini dari papan?')) {
-                    dataSaran.splice(idx, 1);
-                    renderSaran();
+                    if (isFirebaseReady() && item.id) {
+                        await fbDelete('saran/' + item.id);
+                        await muatSaranOnline();
+                    } else {
+                        dataSaran.splice(idx, 1);
+                        renderSaran();
+                    }
                 }
             });
 
-            li.appendChild(btnHapus);
+            li.appendChild(kontenDiv);
+            li.appendChild(btnHapusSatu);
             listEl.appendChild(li);
         });
 
@@ -468,7 +595,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const btnKirimSaran = document.getElementById('btnKirimSaran');
     if (btnKirimSaran) {
-        btnKirimSaran.addEventListener('click', async function() {
+        btnKirimSaran.addEventListener('click', async function () {
             const kat = document.getElementById('kategoriSaran').value;
             const inputPesan = document.getElementById('isiSaran');
             const pesan = inputPesan.value.trim();
@@ -488,13 +615,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     hour: '2-digit',
                     minute: '2-digit'
                 });
-                dataSaran.unshift({ kategori: kat, pesan: pesan, waktu: waktu });
-                inputPesan.value = '';
-                renderSaran();
+                const saranBaru = { kategori: kat, pesan: pesan, waktu: waktu };
 
+                if (isFirebaseReady()) {
+                    await fbPost('saran', saranBaru);
+                    await muatSaranOnline();
+                } else {
+                    dataSaran.unshift(saranBaru);
+                    renderSaran();
+                }
+
+                inputPesan.value = '';
                 alert('Saran anonim berhasil terkirim ke Ketua Kelas!');
             } catch (error) {
-                console.error('Error Telegram:', error);
+                console.error('Error:', error);
                 alert('Gagal mengirim saran: ' + error.message);
             } finally {
                 btnKirimSaran.disabled = false;
@@ -504,6 +638,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     renderSaran();
+    muatSaranOnline();
 
     // 9. KALKULATOR RESISTOR 4-GELANG
     function hitungResistor() {
@@ -584,7 +719,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 11. FITUR INVENTARIS & PEMINJAMAN ALAT BENGKEL
+    // 11. FITUR INVENTARIS & PEMINJAMAN ALAT BENGKEL (ONLINE FIREBASE)
     const selectSiswaPinjam = document.getElementById('pilihSiswaPinjam');
     if (selectSiswaPinjam) {
         daftarSiswa.forEach(s => {
@@ -598,6 +733,22 @@ document.addEventListener('DOMContentLoaded', function() {
     let dataPinjaman = [];
     try { dataPinjaman = JSON.parse(localStorage.getItem('pinjam_xte1') || '[]'); } catch (e) {}
 
+    async function muatPinjamanOnline() {
+        if (!isFirebaseReady()) return;
+        try {
+            const obj = await fbGet('pinjaman');
+            if (obj) {
+                dataPinjaman = Object.entries(obj).map(([id, val]) => ({ id, ...val })).reverse();
+            } else {
+                dataPinjaman = [];
+            }
+            localStorage.setItem('pinjam_xte1', JSON.stringify(dataPinjaman));
+            renderPinjaman();
+        } catch (e) {
+            console.error('Gagal muat pinjaman online:', e);
+        }
+    }
+
     function renderPinjaman() {
         const listEl = document.getElementById('listPinjaman');
         if (!listEl) return;
@@ -606,7 +757,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         dataPinjaman.forEach((item, idx) => {
             const li = document.createElement('li');
-            const btnKembali = isAdmin ? `<button type="button" class="btn-kembali-alat btn-reset" data-idx="${idx}">Kembalikan</button>` : '';
+            const btnKembali = isAdmin ? `<button type="button" class="btn-kembali-alat btn-reset" data-idx="${idx}" data-id="${item.id || ''}">Kembalikan</button>` : '';
             li.innerHTML = `
                 <div>
                     <span style="color: var(--primary); font-weight: 600;">${item.alat}</span>
@@ -621,11 +772,18 @@ document.addEventListener('DOMContentLoaded', function() {
         try { localStorage.setItem('pinjam_xte1', JSON.stringify(dataPinjaman)); } catch (e) {}
 
         document.querySelectorAll('.btn-kembali-alat').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', async function() {
                 if (!isAdmin) return;
                 if (confirm('Konfirmasi bahwa alat ini sudah dikembalikan?')) {
-                    dataPinjaman.splice(parseInt(this.getAttribute('data-idx') || '0'), 1);
-                    renderPinjaman();
+                    const idx = parseInt(this.getAttribute('data-idx') || '0');
+                    const fbId = this.getAttribute('data-id');
+                    if (isFirebaseReady() && fbId) {
+                        await fbDelete('pinjaman/' + fbId);
+                        await muatPinjamanOnline();
+                    } else {
+                        dataPinjaman.splice(idx, 1);
+                        renderPinjaman();
+                    }
                     alert('Alat berhasil dikembalikan!');
                 }
             });
@@ -634,7 +792,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const btnCatatPinjam = document.getElementById('btnCatatPinjam');
     if (btnCatatPinjam) {
-        btnCatatPinjam.addEventListener('click', function() {
+        btnCatatPinjam.addEventListener('click', async function() {
             if (!isAdmin) return alert('Hanya Admin yang dapat mencatat peminjaman alat!');
             const peminjam = document.getElementById('pilihSiswaPinjam').value;
             const alat = document.getElementById('namaAlatPinjam').value.trim();
@@ -645,16 +803,31 @@ document.addEventListener('DOMContentLoaded', function() {
                 day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
             });
 
-            dataPinjaman.unshift({ peminjam, alat, waktu });
-            document.getElementById('pilihSiswaPinjam').value = '';
-            document.getElementById('namaAlatPinjam').value = '';
-            const pinInvEl = document.getElementById('pinInventaris');
-            if (pinInvEl) pinInvEl.value = '';
-            renderPinjaman();
-            alert('Peminjaman alat berhasil dicatat!');
+            const pinjamBaru = { peminjam, alat, waktu };
+            btnCatatPinjam.disabled = true;
+
+            try {
+                if (isFirebaseReady()) {
+                    await fbPost('pinjaman', pinjamBaru);
+                    await muatPinjamanOnline();
+                } else {
+                    dataPinjaman.unshift(pinjamBaru);
+                    renderPinjaman();
+                }
+                document.getElementById('pilihSiswaPinjam').value = '';
+                document.getElementById('namaAlatPinjam').value = '';
+                const pinInvEl = document.getElementById('pinInventaris');
+                if (pinInvEl) pinInvEl.value = '';
+                alert('Peminjaman alat berhasil dicatat!');
+            } catch (e) {
+                alert('Gagal mencatat peminjaman: ' + e.message);
+            } finally {
+                btnCatatPinjam.disabled = false;
+            }
         });
     }
     renderPinjaman();
+    muatPinjamanOnline();
 
     // 12. FITUR ABSENSI HARIAN + PROTEKSI SEKRETARIS/ADMIN
     let isSekretaris = sessionStorage.getItem('sekretaris_xte1') === 'true';
@@ -974,7 +1147,6 @@ document.addEventListener('DOMContentLoaded', function() {
             renderAbsensi();
             renderTugas();
             renderPinjaman();
-            renderSaran();
         } else if (loginOverlay) {
             document.body.classList.remove('role-siswa', 'role-admin');
             loginOverlay.classList.remove('hidden');
