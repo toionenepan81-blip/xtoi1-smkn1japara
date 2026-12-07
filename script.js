@@ -882,9 +882,10 @@ document.addEventListener('DOMContentLoaded', function() {
     async function muatAbsensiOnline() {
         try {
             const raw = await fbGet('absensi/' + kodeTanggalHariIni);
-            if (raw && typeof raw === 'object') {
+            const sumberData = (raw && typeof raw === 'object' && raw.data) ? raw.data : raw;
+            if (sumberData && typeof sumberData === 'object') {
                 daftarSiswa.forEach(s => {
-                    if (raw[s[0]]) dataAbsen[s[0]] = raw[s[0]];
+                    if (sumberData[s[0]]) dataAbsen[s[0]] = sumberData[s[0]];
                 });
             }
             renderAbsensi();
@@ -896,7 +897,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     async function simpanAbsensiOnline() {
         try {
-            await fbPut('absensi/' + kodeTanggalHariIni, dataAbsen, true);
+            await fbPut('absensi/' + kodeTanggalHariIni, {
+                tanggal: kodeTanggalHariIni,
+                data: dataAbsen
+            }, true);
         } catch (e) {
             console.error('Gagal menyimpan absensi ke Firebase:', e);
             alert('Gagal menyimpan absensi online: ' + e.message);
