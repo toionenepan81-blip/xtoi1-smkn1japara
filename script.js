@@ -4,10 +4,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // KONFIGURASI DATABASE ONLINE (FIREBASE REALTIME DATABASE) & AUTHENTICATION
     // =========================================================================
     const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.firebaseio.com';
-    // GANTI DENGAN WEB API KEY DARI FIREBASE CONSOLE (Project Settings -> General -> Web API Key)
     const FIREBASE_API_KEY = 'AIzaSyAXURScWjUXx_e_No5qjG9rSSOZGHshmKE';
-
-    // GANTI DENGAN URL CLOUDFLARE WORKER ANDA (Untuk menyembunyikan Token Bot Telegram)
     const WORKER_TELEGRAM_URL = 'https://we-xte1.kaysarandi14.workers.dev/';
 
     // =========================================================================
@@ -644,7 +641,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     minute: '2-digit'
                 });
 
-                // Saran baru diizinkan tanpa auth sesuai database.rules.json
                 await fbPost('saran', { kategori: kat, pesan: pesan, waktu: waktu }, false);
 
                 try {
@@ -676,7 +672,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
 
-            // Ganti dengan nomor WhatsApp Ketua Kelas (awali dengan 62, tanpa tanda + atau 0)
             const nomorWaKetua = '6285643830478';
 
             const teksWa = `*SARAN KELAS WEB X TE 1*\n\n` +
@@ -882,8 +877,8 @@ document.addEventListener('DOMContentLoaded', function() {
     async function muatAbsensiOnline() {
         try {
             const raw = await fbGet('absensi/' + kodeTanggalHariIni);
-            const sumberData = (raw && typeof raw === 'object' && raw.data) ? raw.data : raw;
-            if (sumberData && typeof sumberData === 'object') {
+            if (raw && typeof raw === 'object') {
+                const sumberData = (raw.data && typeof raw.data === 'object') ? raw.data : raw;
                 daftarSiswa.forEach(s => {
                     if (sumberData[s[0]]) dataAbsen[s[0]] = sumberData[s[0]];
                 });
@@ -1213,7 +1208,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Proses Login Siswa (Cek NIS)
     const formLoginSiswa = document.getElementById('formLoginSiswa');
     if (formLoginSiswa) {
         formLoginSiswa.addEventListener('submit', function(e) {
@@ -1237,7 +1231,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Proses Login Admin / Pengurus (Firebase Authentication Email & Password)
     const formLoginAdmin = document.getElementById('formLoginAdmin');
     if (formLoginAdmin) {
         formLoginAdmin.addEventListener('submit', async function(e) {
@@ -1266,7 +1259,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Tombol Logout
     if (btnLogout) {
         btnLogout.addEventListener('click', function(e) {
             e.preventDefault();
@@ -1282,13 +1274,61 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     terapkanSesiLogin();
-    
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(reg => console.log('Service Worker terdaftar:', reg.scope))
-        .catch(err => console.error('Service Worker gagal:', err));
+
+    // 16. REGISTRASI SERVICE WORKER & TOMBOL INSTALL APLIKASI (PWA)
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('Service Worker terdaftar:', reg.scope))
+                .catch(err => console.error('Service Worker gagal:', err));
+        });
+    }
+
+    let deferredPrompt = null;
+    const btnInstallPwa = document.createElement('button');
+    btnInstallPwa.id = 'btnInstallPwa';
+    btnInstallPwa.type = 'button';
+    btnInstallPwa.innerHTML = '📲 Install Aplikasi';
+    btnInstallPwa.style.cssText = [
+        'position: fixed',
+        'bottom: 20px',
+        'right: 20px',
+        'z-index: 9999',
+        'display: none',
+        'align-items: center',
+        'gap: 8px',
+        'padding: 12px 18px',
+        'background: linear-gradient(135deg, #0ea5e9, #0284c7)',
+        'color: #ffffff',
+        'border: none',
+        'border-radius: 50px',
+        'font-family: inherit',
+        'font-size: 0.9rem',
+        'font-weight: 700',
+        'cursor: pointer',
+        'box-shadow: 0 8px 20px rgba(14, 165, 233, 0.4)'
+    ].join(';');
+    document.body.appendChild(btnInstallPwa);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        btnInstallPwa.style.display = 'inline-flex';
     });
-  }
+
+    btnInstallPwa.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            btnInstallPwa.style.display = 'none';
+        }
+        deferredPrompt = null;
+    });
+
+    window.addEventListener('appinstalled', () => {
+        btnInstallPwa.style.display = 'none';
+        deferredPrompt = null;
+    });
 
 });
