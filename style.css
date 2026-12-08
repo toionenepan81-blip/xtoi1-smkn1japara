@@ -464,7 +464,7 @@ footer { background: var(--bg-darker); text-align: center; padding-top: 2.5rem; 
 
 .w-100 {
     width: 100%;
-    border: none;
+    border: none;1
     cursor: pointer;
     margin-top: 0.5rem;
 }
@@ -487,6 +487,68 @@ body.role-siswa .btn-kembali-alat,
 body.role-siswa .btn-hapus-item,
 body.role-siswa #formTugasBox,
 body.role-siswa #formInventarisBox {
+    display: none !important;
+}
+/* Wrapper tombol di kanan navbar */
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Tombol Ikon Login di Kanan Atas */
+.btn-icon-login {
+    background: rgba(0, 210, 255, 0.15);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    padding: 0.45rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.3s;
+}
+
+.btn-icon-login:hover {
+    background: var(--primary);
+    color: var(--bg-darker);
+}
+
+/* Tombol tutup (X) pada kotak login */
+.login-box {
+    position: relative;
+}
+
+.btn-close-login {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-close-login:hover {
+    color: var(--danger);
+}
+
+/* Sembunyikan tombol edit/hapus saat status Guest (belum login) */
+body.role-guest .admin-only,
+body.role-guest #btnToggleSekretaris,
+body.role-guest #btnToggleAdmin,
+body.role-guest #btnResetAbsen,
+body.role-guest #btnResetKas,
+body.role-guest .btn-hapus-tugas,
+body.role-guest .btn-kembali-alat,
+body.role-guest .btn-hapus-item,
+body.role-guest #formTugasBox,
+body.role-guest #formInventarisBox {
     display: none !important;
 }
 
