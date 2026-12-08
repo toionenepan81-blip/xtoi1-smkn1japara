@@ -57,7 +57,7 @@
 
     <nav class="navbar">
         <div class="logo" data-page="home" style="cursor: pointer;">⚡ X <span>TE 1</span></div>
-        <ul class="nav-links" id="navLinks">
+        <ul class="nav-links guest-hide" id="navLinks">
             <li><a href="javascript:void(0)" class="nav-item active" data-page="home">Beranda</a></li>
             <li><a href="#" class="nav-item" data-page="absensi">Absensi Harian</a></li>
             <li><a href="javascript:void(0)" class="nav-item" data-page="alat">Alat Hitung</a></li>
@@ -80,6 +80,37 @@
         <div class="menu-toggle" id="mobileMenu">☰</div>
     </div>
     </nav>
+<!-- BERANDA PUBLIK (UNTUK PENGUNJUNG UMUM / BELUM LOGIN) -->
+<section id="page-landing" class="page-view active">
+    <div class="hero landing-hero">
+        <span class="badge">SMK NEGERI 1 JAPARA • TEKNIK ELEKTRONIKA</span>
+        <h1>Selamat Datang di Portal <span>X TE 1</span></h1>
+        <p>Solidaritas tanpa batas, merangkai masa depan dengan inovasi, kreativitas, dan teknologi elektronika industri.</p>
+
+        <div class="hero-buttons">
+            <button type="button" id="btnLandingLogin" class="btn-primary">🔐 Masuk Portal Kelas</button>
+        </div>
+
+        <!-- Kartu Informasi Umum untuk Publik -->
+        <div class="struktur-grid" style="max-width: 900px; width: 100%; margin-top: 3rem; text-align: left;">
+            <div class="card">
+                <div class="icon">⚡</div>
+                <h3>Profil Kelas</h3>
+                <p class="role">Kelas X Teknik Elektronika 1 terdiri dari 35 siswa aktif yang dibimbing oleh Wali Kelas Ibu Rukayah, S.Pd.</p>
+            </div>
+            <div class="card">
+                <div class="icon">🛠️</div>
+                <h3>Fokus Keahlian</h3>
+                <p class="role">Perakitan rangkaian elektronika, pemrograman mikrokontroler, otomasi industri (PLC), dan instrumentasi.</p>
+            </div>
+            <div class="card">
+                <div class="icon">📱</div>
+                <h3>Sistem Terintegrasi</h3>
+                <p class="role">Akses jadwal pelajaran, presensi harian, kas kelas, dan peminjaman alat bengkel khusus warga kelas X TE 1.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
     <!-- 1. BERANDA -->
     <div id="page-home" class="page-view active">
