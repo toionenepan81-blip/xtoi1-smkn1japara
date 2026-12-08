@@ -1385,3 +1385,58 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
 });
+function buatLaporanPDF() {
+    const nama = document.getElementById('lapNama').value.trim();
+    const nis = document.getElementById('lapNis').value.trim();
+    const tanggal = document.getElementById('lapTanggal').value;
+    const judul = document.getElementById('lapJudul').value.trim();
+    const alat = document.getElementById('lapAlat').value.trim();
+    const dataRaw = document.getElementById('lapData').value.trim();
+    const kesimpulan = document.getElementById('lapKesimpulan').value.trim();
+
+    if (!nama || !judul || !dataRaw) {
+        alert("⚠️ Harap isi minimal Nama Siswa, Judul Praktikum, dan Data Hasil Pengukuran!");
+        return;
+    }
+
+    // Masukkan data ke template PDF
+    document.getElementById('outNama').innerText = nama;
+    document.getElementById('outTtdNama').innerText = nama;
+    document.getElementById('outNis').innerText = nis || '-';
+    document.getElementById('outTanggal').innerText = tanggal || '-';
+    document.getElementById('outJudul').innerText = judul;
+    document.getElementById('outAlat').innerText = alat || '-';
+    document.getElementById('outKesimpulan').innerText = kesimpulan || '-';
+
+    // Susun baris tabel otomatis dari teks pemisah "|"
+    const tbody = document.getElementById('outTabelData');
+    tbody.innerHTML = '';
+    const barisData = dataRaw.split('\n');
+
+    barisData.forEach((baris, index) => {
+        if (baris.trim() !== '') {
+            const kolom = baris.split('|');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="text-align: center;">${index + 1}</td>
+                <td>${(kolom[0] || '-').trim()}</td>
+                <td>${(kolom[1] || '-').trim()}</td>
+                <td>${(kolom[2] || '-').trim()}</td>
+            `;
+            tbody.appendChild(tr);
+        }
+    });
+
+    // Proses unduh PDF
+    const elemen = document.getElementById('template-pdf');
+    const opsi = {
+        margin: 10,
+        filename: `Laporan_Praktik_${nama.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opsi).from(elemen).save();
+}
+
