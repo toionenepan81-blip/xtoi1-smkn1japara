@@ -1439,4 +1439,55 @@ function buatLaporanPDF() {
 
     html2pdf().set(opsi).from(elemen).save();
 }
+function eksporKasKeCSV(idTabel) {
+    const tabel = document.getElementById(idTabel);
+    if (!tabel) {
+        alert("⚠️ Tabel kas tidak ditemukan! Pastikan ID tabel sudah sesuai.");
+        return;
+    }
+
+    const barisList = tabel.querySelectorAll('tr');
+    if (barisList.length <= 1) {
+        alert("⚠️ Data kas masih kosong untuk diekspor.");
+        return;
+    }
+
+    let isiCSV = [];
+
+    barisList.forEach(baris => {
+        const kolomList = baris.querySelectorAll('th, td');
+        let dataBaris = [];
+
+        kolomList.forEach(kolom => {
+            // Bersihkan teks dari baris baru atau tanda kutip ganda
+            let teks = kolom.innerText.replace(/(\r\n|\n|\r)/gm, ' ').trim();
+            teks = teks.replace(/"/g, '""');
+            
+            // Bungkus dengan tanda kutip jika mengandung pemisah
+            dataBaris.push(`"${teks}"`);
+        });
+
+        // Gunakan titik koma (;) agar otomatis terpisah per kolom di Excel Indonesia
+        isiCSV.push(dataBaris.join(';'));
+    });
+
+    // Gabungkan semua baris dengan UTF-8 BOM agar karakter simbol (Rp, dll) terbaca rapi
+    const csvString = '\uFEFF' + isiCSV.join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    
+    // Buat nama file otomatis dengan tanggal hari ini
+    const tanggalHariIni = new Date().toISOString().slice(0, 10);
+    const namaFile = `Rekap_Kas_X_TE_1_${tanggalHariIni}.csv`;
+
+    // Proses unduh file otomatis
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', namaFile);
+    link.style.display = 'none';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
 
