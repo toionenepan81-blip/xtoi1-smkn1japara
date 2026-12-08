@@ -169,12 +169,18 @@ document.addEventListener('DOMContentLoaded', function() {
         window.scrollTo(0, 0);
     }
 
-    document.querySelectorAll('.nav-item, .nav-jump, .logo').forEach(el => {
-        el.addEventListener('click', function(e) {
-            e.preventDefault();
-            bukaHalaman(this.getAttribute('data-page') || 'home');
-        });
-    });
+      document.querySelectorAll('.nav-item, .nav-jump, .logo').forEach(el => {
+      el.addEventListener('click', function(e) {
+          e.preventDefault();
+          if (this.classList.contains('logo')) {
+              const isLoggedIn = !!sessionStorage.getItem('user_login_xte1');
+              bukaHalaman(isLoggedIn ? 'home' : 'landing');
+          } else {
+              bukaHalaman(this.getAttribute('data-page') || 'home');
+          }
+      });
+  });
+
 
     // 4. TAB JADWAL & CARI SISWA
     document.querySelectorAll('.tab-btn').forEach(btn => {
