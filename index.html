@@ -11,8 +11,12 @@
 </head>
 <body>
 <!-- HALAMAN LOGIN (MUNCUL PERTAMA KALI) -->
-<div id="loginOverlay" class="login-overlay">
+<div id="loginOverlay" class="login-overlay hidden">
     <div class="login-box">
+        <button type="button" id="btnCloseLogin" class="btn-close-login" title="Tutup">✕</button>
+
+        <!-- Bagian bawahnya (login-header, login-tabs, formLoginSiswa, formLoginAdmin) biarkan tetap seperti aslinya -->
+
         <div class="login-header">
             <span class="badge">SMKN 1 JAPARA</span>
             <h2>Portal <span>X TE 1</span></h2>
@@ -69,7 +73,12 @@
             <!-- Tambahkan di paling bawah list menu navbar -->
             <li><a href="#" id="btnLogout" style="color: var(--danger); font-weight: 600;">🚪 Keluar (<span id="labelUserAktif">Guest</span>)</a></li>
         </ul>
-        <div class="menu-toggle" id="mobileMenu" style="font-size: 1.8rem; color: #00d2ff; cursor: pointer;">☰</div>
+            <div class="nav-actions">
+        <button type="button" id="btnOpenLogin" class="btn-icon-login" title="Masuk Akun">
+            👤 <span>Login</span>
+        </button>
+        <div class="menu-toggle" id="mobileMenu">☰</div>
+    </div>
     </nav>
 
     <!-- 1. BERANDA -->
