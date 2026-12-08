@@ -1171,6 +1171,13 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+    // Hubungkan tombol "Masuk Portal Kelas" di beranda publik agar membuka popup login
+    const btnLandingLogin = document.getElementById('btnLandingLogin');
+    if (btnLandingLogin && loginOverlay) {
+        btnLandingLogin.addEventListener('click', () => {
+            loginOverlay.classList.remove('hidden');
+        });
+    }
 
     document.querySelectorAll('.login-tab').forEach(tab => {
         tab.addEventListener('click', function() {
@@ -1182,7 +1189,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    function terapkanSesiLogin() {
+        function terapkanSesiLogin() {
         const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
         const boxTugas = document.getElementById('formTugasBox') || document.getElementById('mapelTugas')?.parentElement;
         const boxAlat = document.getElementById('formInventarisBox') || document.getElementById('pilihSiswaPinjam')?.parentElement;
@@ -1216,7 +1223,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (boxTugas) boxTugas.style.display = 'none';
                 if (boxAlat) boxAlat.style.display = 'none';
             }
+
+            // Setelah login berhasil, tampilkan beranda lama (#page-home) & menu garis tiga
+            bukaHalaman('home');
         } else {
+            // Mode Publik (Guest): Tampilkan beranda publik (#page-landing) & sembunyikan garis tiga
             if (loginOverlay) loginOverlay.classList.add('hidden');
             if (btnOpenLogin) btnOpenLogin.style.display = 'inline-flex';
             if (btnLogout && btnLogout.parentElement) btnLogout.parentElement.style.display = 'none';
@@ -1231,6 +1242,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (boxTugas) boxTugas.style.display = 'none';
             if (boxAlat) boxAlat.style.display = 'none';
+
+            bukaHalaman('landing');
         }
 
         cekStatusAdmin();
