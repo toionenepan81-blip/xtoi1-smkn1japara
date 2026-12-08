@@ -1442,7 +1442,6 @@ function buatLaporanPDF() {
 function eksporKasKeCSV() {
     const daftarRiwayat = document.getElementById('riwayatKas');
     const totalSaldoEl = document.getElementById('totalSaldo');
-    const lastUpdateEl = document.getElementById('lastUpdate');
 
     if (!daftarRiwayat) {
         alert("⚠️ Elemen riwayat kas tidak ditemukan!");
@@ -1455,45 +1454,41 @@ function eksporKasKeCSV() {
         return;
     }
 
-    // Header kolom CSV
-    let isiCSV = [];
-    isiCSV.push('"No";"Detail Transaksi"');
-
-    // Ambil setiap baris riwayat dari <ul id="riwayatKas">
+    let isiCSV = ['"No";"Detail Transaksi"'];
     itemList.forEach((item, index) => {
-        // Bersihkan teks dari baris baru dan tanda kutip ganda, serta hapus ikon tombol hapus jika ada
         let teksItem = item.innerText
             .replace(/🗑️|Hapus|×/g, '')
             .replace(/(\r\n|\n|\r)/gm, ' - ')
             .replace(/\s+/g, ' ')
-            .trim();
-        
-        teksItem = teksItem.replace(/"/g, '""');
+            .trim()
+            .replace(/"/g, '""');
         isiCSV.push(`"${index + 1}";"${teksItem}"`);
     });
 
-    // Tambahkan baris kosong dan ringkasan Total Saldo di bagian bawah Excel
     const saldoSekarang = totalSaldoEl ? totalSaldoEl.innerText.trim() : 'Rp 0';
-    const infoUpdate = lastUpdateEl ? lastUpdateEl.innerText.trim() : '-';
-
     isiCSV.push('""');
     isiCSV.push(`"Total Saldo Saat Ini";"${saldoSekarang}"`);
-    isiCSV.push(`"Keterangan Update";"${infoUpdate}"`);
 
-    // Gabungkan dengan UTF-8 BOM agar terbaca rapi di Excel / Google Sheets / WPS Office
-    const csvString = '\uFEFF' + isiCSV.join('\n');
-    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const hasilTeks = isiCSV.join('\n');
 
-    const tanggalHariIni = new Date().toISOString().slice(0, 10);
-    const namaFile = `Rekap_Kas_X_TE_1_${tanggalHariIni}.csv`;
+    // Coba unduh file CSV
+    try {
+        const blob = new Blob(['\uFEFF' + hasilTeks], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Rekap_Kas_X_TE_1_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } catch (e) {
+        console.error(e);
+    }
 
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', namaFile);
-    link.style.display = 'none';
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Cadangan: Salin otomatis ke Clipboard HP jika browser memblokir unduhan
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(hasilTeks).then(() => {
+            alert("✅ Data rekap kas berhasil diproses!\n\nJika file tidak otomatis terunduh (karena browser aplikasi), data juga sudah otomatis DISALIN ke clipboard dan siap ditempel (Paste) ke Excel / Google Sheets / WA.");
+        });
+    }
 }
