@@ -8,6 +8,8 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0ea5e9">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <script src="https://cloudflare.com"></script>
+
 </head>
 <body>
 <!-- HALAMAN LOGIN (MUNCUL PERTAMA KALI) -->
@@ -555,6 +557,98 @@
                     <ul class="log-list" id="listTugas"></ul>
                 </div>
             </div>
+            <div class="card-tool">
+    <h3>📄 Generator Laporan Praktikum PDF</h3>
+    <p class="text-muted">Isi data praktikum di bawah ini untuk membuat laporan PDF otomatis.</p>
+
+    <div class="input-group">
+        <label>Nama Lengkap Siswa:</label>
+        <input type="text" id="lapNama" placeholder="Contoh: Ahmad Fauzi">
+    </div>
+
+    <div class="resistor-grid">
+        <div class="input-group">
+            <label>NIS / No. Absen:</label>
+            <input type="text" id="lapNis" placeholder="Contoh: 24251001 / 01">
+        </div>
+        <div class="input-group">
+            <label>Tanggal Praktik:</label>
+            <input type="date" id="lapTanggal">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>Judul Praktikum:</label>
+        <input type="text" id="lapJudul" placeholder="Contoh: Pengukuran Nilai Resistor dengan Multimeter">
+    </div>
+
+    <div class="input-group">
+        <label>Alat dan Bahan:</label>
+        <textarea id="lapAlat" rows="3" placeholder="Contoh: Multimeter Analog/Digital, Resistor 1kΩ, Project Board, Kabel Jumper"></textarea>
+    </div>
+
+    <div class="input-group">
+        <label>Data Hasil Pengukuran (Format: Komponen | Nilai Teori | Hasil Ukur):</label>
+        <textarea id="lapData" rows="4" placeholder="Resistor 1 | 1.000 Ω | 995 Ω&#10;Resistor 2 | 470 Ω | 468 Ω&#10;Tegangan Sumber | 12 V | 11.9 V"></textarea>
+    </div>
+
+    <div class="input-group">
+        <label>Kesimpulan Praktik:</label>
+        <textarea id="lapKesimpulan" rows="3" placeholder="Tuliskan kesimpulan dari hasil praktikum yang telah dilakukan..."></textarea>
+    </div>
+
+    <button onclick="buatLaporanPDF()" class="btn-success">📥 Unduh Laporan Praktik (.PDF)</button>
+</div>
+
+<!-- Area Tersembunyi untuk Desain Kertas A4 PDF -->
+<div style="display: none;">
+    <div id="template-pdf" style="padding: 30px; font-family: 'Times New Roman', serif; color: #000; background: #fff; line-height: 1.5;">
+        <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 20px;">
+            <h3 style="margin: 0; font-size: 16px;">SMK NEGERI 1 JAPARA</h3>
+            <p style="margin: 2px 0; font-size: 13px;">KOMPETENSI KEAHLIAN TEKNIK ELEKTRONIKA (X TE 1)</p>
+            <h2 style="margin: 8px 0 0 0; font-size: 18px; text-decoration: underline;">LAPORAN HASIL PRAKTIKUM</h2>
+        </div>
+
+        <table style="width: 100%; font-size: 14px; margin-bottom: 15px;">
+            <tr><td style="width: 150px;"><strong>Nama Siswa</strong></td><td>: <span id="outNama"></span></td></tr>
+            <tr><td><strong>NIS / Absen</strong></td><td>: <span id="outNis"></span></td></tr>
+            <tr><td><strong>Kelas</strong></td><td>: X TE 1 (Teknik Elektronika)</td></tr>
+            <tr><td><strong>Tanggal Praktik</strong></td><td>: <span id="outTanggal"></span></td></tr>
+            <tr><td><strong>Judul Praktikum</strong></td><td>: <span id="outJudul"></span></td></tr>
+        </table>
+
+        <h4 style="margin: 15px 0 5px 0; font-size: 14px;">A. Alat dan Bahan</h4>
+        <p id="outAlat" style="margin: 0 0 15px 0; font-size: 14px; white-space: pre-line;"></p>
+
+        <h4 style="margin: 15px 0 8px 0; font-size: 14px;">B. Data Hasil Pengukuran</h4>
+        <table border="1" cellspacing="0" cellpadding="6" style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; margin-bottom: 15px;">
+            <thead>
+                <tr style="background-color: #f0f0f0;">
+                    <th style="width: 40px; text-align: center;">No</th>
+                    <th>Nama Komponen / Titik Ukur</th>
+                    <th>Nilai Teori / Spesifikasi</th>
+                    <th>Hasil Pengukuran</th>
+                </tr>
+            </thead>
+            <tbody id="outTabelData"></tbody>
+        </table>
+
+        <h4 style="margin: 15px 0 5px 0; font-size: 14px;">C. Kesimpulan</h4>
+        <p id="outKesimpulan" style="margin: 0 0 30px 0; font-size: 14px; white-space: pre-line;"></p>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 40px; font-size: 14px;">
+            <div style="text-align: center; width: 200px;">
+                <p style="margin-bottom: 60px;">Guru Mata Pelajaran,</p>
+                <p style="margin: 0;">( ______________________ )</p>
+            </div>
+            <div style="text-align: center; width: 200px;">
+                <p style="margin-bottom: 60px;">Praktikan,</p>
+                <p style="margin: 0; font-weight: bold; text-decoration: underline;" id="outTtdNama"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
         </section>
     </div>
         <section id="page-inventaris" class="page-view page-top section">
