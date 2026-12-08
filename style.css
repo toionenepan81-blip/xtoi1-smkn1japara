@@ -552,3 +552,14 @@ body.role-guest #formInventarisBox {
     display: none !important;
 }
 
+/* Sembunyikan menu & garis tiga (☰) saat belum login (Guest) */
+body.role-guest .guest-hide {
+    display: none !important;
+}
+
+/* Tampilan penuh untuk Beranda Publik */
+.landing-hero {
+    min-height: 92vh;
+    padding-top: 7.5rem;
+    padding-bottom: 4rem;
+}
