@@ -1148,9 +1148,29 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // 15. SISTEM AUTENTIKASI LOGIN (PENGURUS VIA FIREBASE AUTH & SISWA VIA NIS)
+        // 15. SISTEM AUTENTIKASI LOGIN (PENGURUS VIA FIREBASE AUTH & SISWA VIA NIS)
     const loginOverlay = document.getElementById('loginOverlay');
     const labelUserAktif = document.getElementById('labelUserAktif');
     const btnLogout = document.getElementById('btnLogout');
+    const btnOpenLogin = document.getElementById('btnOpenLogin');
+    const btnCloseLogin = document.getElementById('btnCloseLogin');
+
+    if (btnOpenLogin && loginOverlay) {
+        btnOpenLogin.addEventListener('click', () => {
+            loginOverlay.classList.remove('hidden');
+        });
+    }
+
+    if (btnCloseLogin && loginOverlay) {
+        btnCloseLogin.addEventListener('click', () => {
+            loginOverlay.classList.add('hidden');
+        });
+        loginOverlay.addEventListener('click', (e) => {
+            if (e.target === loginOverlay) {
+                loginOverlay.classList.add('hidden');
+            }
+        });
+    }
 
     document.querySelectorAll('.login-tab').forEach(tab => {
         tab.addEventListener('click', function() {
@@ -1167,12 +1187,14 @@ document.addEventListener('DOMContentLoaded', function() {
         const boxTugas = document.getElementById('formTugasBox') || document.getElementById('mapelTugas')?.parentElement;
         const boxAlat = document.getElementById('formInventarisBox') || document.getElementById('pilihSiswaPinjam')?.parentElement;
 
-        if (sesi && loginOverlay) {
-            loginOverlay.classList.add('hidden');
+        if (sesi) {
+            if (loginOverlay) loginOverlay.classList.add('hidden');
+            if (btnOpenLogin) btnOpenLogin.style.display = 'none';
+            if (btnLogout && btnLogout.parentElement) btnLogout.parentElement.style.display = 'block';
             if (labelUserAktif) labelUserAktif.textContent = sesi.nama;
 
             if (sesi.role === 'admin' && getAuthToken()) {
-                document.body.classList.remove('role-siswa');
+                document.body.classList.remove('role-siswa', 'role-guest');
                 document.body.classList.add('role-admin');
                 isAdmin = true;
                 isSekretaris = true;
@@ -1182,7 +1204,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (boxTugas) boxTugas.style.display = 'flex';
                 if (boxAlat) boxAlat.style.display = 'flex';
             } else {
-                document.body.classList.remove('role-admin');
+                document.body.classList.remove('role-admin', 'role-guest');
                 document.body.classList.add('role-siswa');
                 isAdmin = false;
                 isSekretaris = false;
@@ -1194,18 +1216,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (boxTugas) boxTugas.style.display = 'none';
                 if (boxAlat) boxAlat.style.display = 'none';
             }
+        } else {
+            if (loginOverlay) loginOverlay.classList.add('hidden');
+            if (btnOpenLogin) btnOpenLogin.style.display = 'inline-flex';
+            if (btnLogout && btnLogout.parentElement) btnLogout.parentElement.style.display = 'none';
+            if (labelUserAktif) labelUserAktif.textContent = 'Guest';
 
-            cekStatusAdmin();
-            renderKas();
-            cekStatusSekretaris();
-            renderAbsensi();
-            renderTugas();
-            renderPinjaman();
-            renderSaran();
-        } else if (loginOverlay) {
             document.body.classList.remove('role-siswa', 'role-admin');
-            loginOverlay.classList.remove('hidden');
+            document.body.classList.add('role-guest');
+            isAdmin = false;
+            isSekretaris = false;
+            sessionStorage.removeItem('admin_xte1');
+            sessionStorage.removeItem('sekretaris_xte1');
+
+            if (boxTugas) boxTugas.style.display = 'none';
+            if (boxAlat) boxAlat.style.display = 'none';
         }
+
+        cekStatusAdmin();
+        renderKas();
+        cekStatusSekretaris();
+        renderAbsensi();
+        renderTugas();
+        renderPinjaman();
+        renderSaran();
     }
 
     const formLoginSiswa = document.getElementById('formLoginSiswa');
