@@ -13,6 +13,52 @@ document.addEventListener('DOMContentLoaded', function() {
     function getAuthToken() {
         return sessionStorage.getItem('fb_id_token') || '';
     }
+// Mengubah tampilan semua alert() bawaan menjadi Pop-up Modern X TE 1
+window.alert = function(pesan) {
+    const overlay = document.getElementById('customAlertOverlay');
+    const iconEl = document.getElementById('customAlertIcon');
+    const titleEl = document.getElementById('customAlertTitle');
+    const msgEl = document.getElementById('customAlertMessage');
+    const btnEl = document.getElementById('customAlertBtn');
+
+    // Jika elemen modal belum ada di HTML, gunakan alert biasa sebagai cadangan
+    if (!overlay) {
+        console.log("Alert:", pesan);
+        return;
+    }
+
+    const teks = String(pesan);
+    const teksLower = teks.toLowerCase();
+
+    // Otomatis menyesuaikan ikon dan judul berdasarkan isi pesan
+    if (teksLower.includes('berhasil') || teksLower.includes('akses') || teksLower.includes('selamat') || teksLower.includes('sukses')) {
+        iconEl.innerText = '✅';
+        titleEl.innerText = 'Akses Berhasil';
+        titleEl.style.color = '#10b981'; // Hijau
+    } else if (teksLower.includes('gagal') || teksLower.includes('salah') || teksLower.includes('error') || teksLower.includes('kosong') || teksLower.includes('⚠️')) {
+        iconEl.innerText = '⚠️';
+        titleEl.innerText = 'Perhatian';
+        titleEl.style.color = '#ef4444'; // Merah
+    } else {
+        iconEl.innerText = '⚡';
+        titleEl.innerText = 'Info Portal X TE 1';
+        titleEl.style.color = '#00d2ff'; // Biru Cyan
+    }
+
+    msgEl.innerText = teks;
+    overlay.style.display = 'flex';
+
+    btnEl.onclick = function() {
+        overlay.style.display = 'none';
+    };
+
+    // Tutup juga jika area gelap di luar kotak diklik
+    overlay.onclick = function(e) {
+        if (e.target === overlay) {
+            overlay.style.display = 'none';
+        }
+    };
+};
 
     async function refreshFirebaseToken() {
         const refreshToken = sessionStorage.getItem('fb_refresh_token');
