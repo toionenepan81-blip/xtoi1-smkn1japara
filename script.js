@@ -1511,3 +1511,15 @@ function scrollToTop() {
         behavior: 'smooth'
     });
 }
+// Fungsi menampilkan notifikasi modern di bagian bawah layar
+function tampilkanToast(pesan, durasi = 3000) {
+    const toast = document.getElementById('toastNotif');
+    if (!toast) return;
+
+    toast.innerText = pesan;
+    toast.classList.add('show');
+
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, durasi);
+}
