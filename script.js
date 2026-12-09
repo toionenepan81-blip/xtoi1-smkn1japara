@@ -1492,3 +1492,22 @@ function eksporKasKeCSV() {
         });
     }
 }
+// Tampilkan tombol Scroll to Top saat halaman digulir ke bawah
+window.addEventListener('scroll', () => {
+    const btnTop = document.getElementById('btnScrollTop');
+    if (!btnTop) return;
+
+    if (document.body.scrollTop > 250 || document.documentElement.scrollTop > 250) {
+        btnTop.style.display = 'block';
+    } else {
+        btnTop.style.display = 'none';
+    }
+});
+
+// Fungsi menggulir halaman kembali ke atas dengan halus
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
