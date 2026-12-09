@@ -648,3 +648,55 @@ body.role-guest .guest-hide {
     border-color: rgba(0, 210, 255, 0.45);
     box-shadow: 0 6px 20px rgba(0, 210, 255, 0.12);
 }
+/* 1. Perbaikan Tabel Responsif agar tidak melebar di layar HP */
+table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    border-collapse: collapse;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Mempercantik Scrollbar di HP/Browser */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-darker);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 210, 255, 0.35);
+    border-radius: 10px;
+}
+
+/* 2. Gaya Notifikasi Toast Modern */
+.toast-notif {
+    visibility: hidden;
+    min-width: 260px;
+    max-width: 90%;
+    background: rgba(17, 25, 46, 0.96);
+    color: var(--text-light);
+    text-align: center;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    padding: 12px 18px;
+    position: fixed;
+    z-index: 2000;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%) translateY(20px);
+    font-size: 0.9rem;
+    box-shadow: 0 8px 25px rgba(0, 210, 255, 0.25);
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+}
+
+.toast-notif.show {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
