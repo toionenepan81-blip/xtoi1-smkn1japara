@@ -755,3 +755,30 @@ table {
     from { transform: scale(0.88); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
 }
+/* Banner Status Mode Pengurus Aktif */
+.admin-status-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.95), rgba(0, 210, 255, 0.95));
+    color: #060911;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1500;
+    box-shadow: 0 -4px 15px rgba(0, 210, 255, 0.25);
+}
+
+.btn-close-banner {
+    background: rgba(6, 9, 17, 0.2);
+    border: none;
+    color: #060911;
+    font-weight: bold;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}
