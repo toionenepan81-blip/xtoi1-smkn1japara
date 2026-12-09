@@ -823,6 +823,24 @@
         <button id="customAlertBtn" class="btn-primary" style="width: 100%; margin-top: 1rem;">Mengerti</button>
     </div>
 </div>
+<!-- Banner Indikator Mode Admin Aktif -->
+<div id="adminStatusBanner" class="admin-status-banner" style="display: none;">
+    <span>🛡️ <strong>Mode Pengurus Aktif</strong> — Akses Edit Terbuka</span>
+    <button onclick="tutupBannerAdmin()" class="btn-close-banner">✕</button>
+</div>
+
+<!-- Custom Modal Konfirmasi (Pengganti confirm) -->
+<div id="customConfirmOverlay" class="custom-alert-overlay">
+    <div class="custom-alert-box">
+        <div class="custom-alert-icon">❓</div>
+        <h4 class="custom-alert-title" style="color: var(--primary);">Konfirmasi Tindakan</h4>
+        <p id="customConfirmMessage" class="custom-alert-message">Apakah Anda yakin?</p>
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+            <button id="customConfirmNo" class="btn-secondary" style="flex: 1;">Batal</button>
+            <button id="customConfirmYes" class="btn-danger" style="flex: 1; background: var(--danger); color: #fff; border: none; border-radius: 8px; padding: 0.7rem; font-weight: 600; cursor: pointer;">Ya, Lanjutkan</button>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>
