@@ -70,36 +70,6 @@ window.alert = function(pesan) {
     }
 };
 
-function tutupBannerAdmin() {
-    const banner = document.getElementById('adminStatusBanner');
-    if (banner) banner.style.display = 'none';
-}
-
-// Fungsi Konfirmasi Modern (Bisa dipakai saat Reset Kas atau Hapus Data)
-function konfirmasiModern(pesan, callbackYa) {
-    const overlay = document.getElementById('customConfirmOverlay');
-    const msgEl = document.getElementById('customConfirmMessage');
-    const btnYes = document.getElementById('customConfirmYes');
-    const btnNo = document.getElementById('customConfirmNo');
-
-    if (!overlay) {
-        if (confirm(pesan)) callbackYa();
-        return;
-    }
-
-    msgEl.innerText = pesan;
-    overlay.style.display = 'flex';
-
-    btnYes.onclick = function() {
-        overlay.style.display = 'none';
-        if (typeof callbackYa === 'function') callbackYa();
-    };
-
-    btnNo.onclick = function() {
-        overlay.style.display = 'none';
-    };
-}
-
     async function refreshFirebaseToken() {
         const refreshToken = sessionStorage.getItem('fb_refresh_token');
         if (!refreshToken || !FIREBASE_API_KEY || FIREBASE_API_KEY.includes('ISI_WEB_API_KEY')) return null;
@@ -385,18 +355,18 @@ function konfirmasiModern(pesan, callbackYa) {
                 : 'Belum ada transaksi';
         }
 
-        document.querySelectorAll('.btn-hapus-item').forEach(b => {
-            b.addEventListener('click', async function() {
+                document.querySelectorAll('.btn-hapus-item').forEach(b => {
+            b.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
-                if (confirm('Hapus transaksi ini secara permanen?')) {
+                konfirmasiModern('Hapus transaksi ini secara permanen?', async () => {
                     try {
                         await fbDelete('kas/' + itemId, true);
                         await muatKasOnline();
                     } catch (err) {
                         alert('Gagal menghapus transaksi: ' + err.message);
                     }
-                }
+                });
             });
         });
     }
@@ -435,18 +405,18 @@ function konfirmasiModern(pesan, callbackYa) {
         });
     }
 
-    const btnReset = document.getElementById('btnResetKas');
+        const btnReset = document.getElementById('btnResetKas');
     if (btnReset) {
-        btnReset.addEventListener('click', async function() {
+        btnReset.addEventListener('click', function() {
             if (!isAdmin) return;
-            if (confirm('Yakin ingin menghapus seluruh riwayat kas di database online?')) {
+            konfirmasiModern('Yakin ingin menghapus seluruh riwayat kas di database online?', async () => {
                 try {
                     await fbDelete('kas', true);
                     await muatKasOnline();
                 } catch (err) {
                     alert('Gagal mereset kas: ' + err.message);
                 }
-            }
+            });
         });
     }
 
@@ -537,18 +507,18 @@ function konfirmasiModern(pesan, callbackYa) {
             listEl.appendChild(li);
         });
 
-        document.querySelectorAll('.btn-hapus-tugas').forEach(b => {
-            b.addEventListener('click', async function() {
+                document.querySelectorAll('.btn-hapus-tugas').forEach(b => {
+            b.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
-                if (confirm('Tandai tugas ini sudah selesai dan hapus dari database online?')) {
+                konfirmasiModern('Tandai tugas ini sudah selesai dan hapus dari database online?', async () => {
                     try {
                         await fbDelete('tugas/' + itemId, true);
                         await muatTugasOnline();
                     } catch (err) {
                         alert('Gagal menghapus tugas: ' + err.message);
                     }
-                }
+                });
             });
         });
     }
@@ -617,9 +587,9 @@ function konfirmasiModern(pesan, callbackYa) {
             btnHapusSemua.textContent = '🗑️ Kosongkan Papan Saran';
             btnHapusSemua.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;';
 
-            btnHapusSemua.addEventListener('click', async function() {
+                        btnHapusSemua.addEventListener('click', function() {
                 if (!isAdmin) return alert('Hanya pengurus yang login yang dapat mengosongkan papan saran!');
-                if (confirm('Yakin ingin menghapus seluruh saran di papan secara online?')) {
+                konfirmasiModern('Yakin ingin menghapus seluruh saran di papan secara online?', async () => {
                     try {
                         await fbDelete('saran', true);
                         await muatSaranOnline();
@@ -627,7 +597,7 @@ function konfirmasiModern(pesan, callbackYa) {
                     } catch (err) {
                         alert('Gagal mengosongkan papan saran: ' + err.message);
                     }
-                }
+                });
             });
 
             toolbar.appendChild(btnHapusSemua);
@@ -677,15 +647,16 @@ function konfirmasiModern(pesan, callbackYa) {
                 btnHapusSatu.textContent = 'Hapus';
                 btnHapusSatu.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; flex-shrink: 0;';
 
-                btnHapusSatu.addEventListener('click', async function() {
-                    if (confirm('Hapus saran ini dari database online?')) {
+                                btnHapusSatu.addEventListener('click', function() {
+                    konfirmasiModern('Hapus saran ini dari database online?', async () => {
                         try {
                             await fbDelete('saran/' + item.id, true);
                             await muatSaranOnline();
                         } catch (err) {
                             alert('Gagal menghapus saran: ' + err.message);
                         }
-                    }
+                    });
+
                 });
                 li.appendChild(btnHapusSatu);
             }
@@ -902,11 +873,11 @@ function konfirmasiModern(pesan, callbackYa) {
             listEl.appendChild(li);
         });
 
-        document.querySelectorAll('.btn-kembali-alat').forEach(btn => {
-            btn.addEventListener('click', async function() {
+                        document.querySelectorAll('.btn-kembali-alat').forEach(btn => {
+            btn.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
-                if (confirm('Konfirmasi bahwa alat ini sudah dikembalikan?')) {
+                konfirmasiModern('Konfirmasi bahwa alat ini sudah dikembalikan?', async () => {
                     try {
                         await fbDelete('pinjaman/' + itemId, true);
                         await muatPinjamanOnline();
@@ -914,7 +885,7 @@ function konfirmasiModern(pesan, callbackYa) {
                     } catch (err) {
                         alert('Gagal memproses pengembalian: ' + err.message);
                     }
-                }
+                });
             });
         });
     }
@@ -1096,15 +1067,15 @@ function konfirmasiModern(pesan, callbackYa) {
         }
     }
 
-    const btnResetAbsen = document.getElementById('btnResetAbsen');
+        const btnResetAbsen = document.getElementById('btnResetAbsen');
     if (btnResetAbsen) {
-        btnResetAbsen.addEventListener('click', async function() {
+        btnResetAbsen.addEventListener('click', function() {
             if (!isSekretaris) return alert('Aktifkan Mode Sekretaris terlebih dahulu!');
-            if (confirm('Reset semua status kehadiran hari ini menjadi Hadir (H)?')) {
+            konfirmasiModern('Reset semua status kehadiran hari ini menjadi Hadir (H)?', async () => {
                 daftarSiswa.forEach(s => { dataAbsen[s[0]] = 'H'; });
                 renderAbsensi();
                 await simpanAbsensiOnline();
-            }
+            });
         });
     }
 
@@ -1398,17 +1369,17 @@ function konfirmasiModern(pesan, callbackYa) {
         });
     }
 
-    if (btnLogout) {
+        if (btnLogout) {
         btnLogout.addEventListener('click', function(e) {
             e.preventDefault();
-            if (confirm('Yakin ingin keluar dari akun?')) {
+            konfirmasiModern('Yakin ingin keluar dari akun?', () => {
                 sessionStorage.removeItem('user_login_xte1');
                 sessionStorage.removeItem('admin_xte1');
                 sessionStorage.removeItem('sekretaris_xte1');
                 sessionStorage.removeItem('fb_id_token');
                 sessionStorage.removeItem('fb_refresh_token');
                 terapkanSesiLogin();
-            }
+            });
         });
     }
 
@@ -1608,4 +1579,32 @@ function tampilkanToast(pesan, durasi = 3000) {
     setTimeout(() => {
         toast.classList.remove('show');
     }, durasi);
+}
+function tutupBannerAdmin() {
+    const banner = document.getElementById('adminStatusBanner');
+    if (banner) banner.style.display = 'none';
+}
+
+function konfirmasiModern(pesan, callbackYa) {
+    const overlay = document.getElementById('customConfirmOverlay');
+    const msgEl = document.getElementById('customConfirmMessage');
+    const btnYes = document.getElementById('customConfirmYes');
+    const btnNo = document.getElementById('customConfirmNo');
+
+    if (!overlay) {
+        if (confirm(pesan)) callbackYa();
+        return;
+    }
+
+    msgEl.innerText = pesan;
+    overlay.style.display = 'flex';
+
+    btnYes.onclick = function() {
+        overlay.style.display = 'none';
+        if (typeof callbackYa === 'function') callbackYa();
+    };
+
+    btnNo.onclick = function() {
+        overlay.style.display = 'none';
+    };
 }
