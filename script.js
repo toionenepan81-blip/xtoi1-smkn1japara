@@ -59,6 +59,46 @@ window.alert = function(pesan) {
         }
     };
 };
+// Otomatis tampilkan Banner Admin saat pesan login pengurus berhasil muncul
+const originalAlert = window.alert;
+window.alert = function(pesan) {
+    originalAlert(pesan);
+    const teksLower = String(pesan).toLowerCase();
+    if (teksLower.includes('pengurus') || teksLower.includes('admin membuka akses')) {
+        const banner = document.getElementById('adminStatusBanner');
+        if (banner) banner.style.display = 'flex';
+    }
+};
+
+function tutupBannerAdmin() {
+    const banner = document.getElementById('adminStatusBanner');
+    if (banner) banner.style.display = 'none';
+}
+
+// Fungsi Konfirmasi Modern (Bisa dipakai saat Reset Kas atau Hapus Data)
+function konfirmasiModern(pesan, callbackYa) {
+    const overlay = document.getElementById('customConfirmOverlay');
+    const msgEl = document.getElementById('customConfirmMessage');
+    const btnYes = document.getElementById('customConfirmYes');
+    const btnNo = document.getElementById('customConfirmNo');
+
+    if (!overlay) {
+        if (confirm(pesan)) callbackYa();
+        return;
+    }
+
+    msgEl.innerText = pesan;
+    overlay.style.display = 'flex';
+
+    btnYes.onclick = function() {
+        overlay.style.display = 'none';
+        if (typeof callbackYa === 'function') callbackYa();
+    };
+
+    btnNo.onclick = function() {
+        overlay.style.display = 'none';
+    };
+}
 
     async function refreshFirebaseToken() {
         const refreshToken = sessionStorage.getItem('fb_refresh_token');
