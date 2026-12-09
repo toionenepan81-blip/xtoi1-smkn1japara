@@ -218,6 +218,106 @@
     </div>
 </div>
 
+<div id="page-absensi" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Absensi <span>Harian</span></h2>
+        <div class="kas-container" style="max-width: 850px;">
+            <div class="info-box">
+                <div class="kas-header" style="flex-wrap: wrap; gap: 10px;">
+                    <h3>📋 Presensi Kelas (<span id="tanggalAbsenHariIni">...</span>)</h3>
+                    <button type="button" id="btnResetAbsen" class="btn-reset">Reset Absen</button>
+                </div>
+                <div class="saldo-card" style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 12px; text-align: center;">
+                    <div><span>Hadir (H)</span><h2 id="countHadir" style="color: var(--success); font-size: 1.5rem;">0</h2></div>
+                    <div><span>Sakit (S)</span><h2 id="countSakit" style="color: #fbbf24; font-size: 1.5rem;">0</h2></div>
+                    <div><span>Izin (I)</span><h2 id="countIzin" style="color: var(--primary); font-size: 1.5rem;">0</h2></div>
+                    <div><span>Alfa (A)</span><h2 id="countAlfa" style="color: var(--danger); font-size: 1.5rem;">0</h2></div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>No</th><th>Nama Siswa</th><th style="text-align: center;">Status</th></tr>
+                        </thead>
+                        <tbody id="bodyAbsensi"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="page-alat" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Alat <span>Hitung</span></h2>
+        <div class="kas-container" style="max-width: 850px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div class="info-box card-tool">
+                <h3 style="color: var(--primary); margin-bottom: 0.4rem;">🎨 Kalkulator Gelang Resistor</h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Hitung nilai hambatan (4 gelang warna).</p>
+                <div class="kas-form" style="border-bottom: none; margin-bottom: 0.8rem; padding-bottom: 0;">
+                    <select id="band1">
+                        <option value="0">Gelang 1: Hitam (0)</option>
+                        <option value="1" selected>Gelang 1: Cokelat (1)</option>
+                        <option value="2">Gelang 1: Merah (2)</option>
+                        <option value="3">Gelang 1: Oranye (3)</option>
+                        <option value="4">Gelang 1: Kuning (4)</option>
+                        <option value="5">Gelang 1: Hijau (5)</option>
+                        <option value="6">Gelang 1: Biru (6)</option>
+                        <option value="7">Gelang 1: Ungu (7)</option>
+                        <option value="8">Gelang 1: Abu-abu (8)</option>
+                        <option value="9">Gelang 1: Putih (9)</option>
+                    </select>
+                    <select id="band2">
+                        <option value="0" selected>Gelang 2: Hitam (0)</option>
+                        <option value="1">Gelang 2: Cokelat (1)</option>
+                        <option value="2">Gelang 2: Merah (2)</option>
+                        <option value="3">Gelang 2: Oranye (3)</option>
+                        <option value="4">Gelang 2: Kuning (4)</option>
+                        <option value="5">Gelang 2: Hijau (5)</option>
+                        <option value="6">Gelang 2: Biru (6)</option>
+                        <option value="7">Gelang 2: Ungu (7)</option>
+                        <option value="8">Gelang 2: Abu-abu (8)</option>
+                        <option value="9">Gelang 2: Putih (9)</option>
+                    </select>
+                    <select id="band3">
+                        <option value="1">Pengali: Hitam (×1 Ω)</option>
+                        <option value="10">Pengali: Cokelat (×10 Ω)</option>
+                        <option value="100" selected>Pengali: Merah (×100 Ω)</option>
+                        <option value="1000">Pengali: Oranye (×1 kΩ)</option>
+                        <option value="10000">Pengali: Kuning (×10 kΩ)</option>
+                        <option value="100000">Pengali: Hijau (×100 kΩ)</option>
+                        <option value="1000000">Pengali: Biru (×1 MΩ)</option>
+                    </select>
+                    <select id="band4">
+                        <option value="±5%" selected>Toleransi: Emas (±5%)</option>
+                        <option value="±10%">Toleransi: Perak (±10%)</option>
+                        <option value="±1%">Toleransi: Cokelat (±1%)</option>
+                        <option value="±2%">Toleransi: Merah (±2%)</option>
+                    </select>
+                </div>
+                <div class="saldo-card" style="margin-bottom: 0; text-align: center;">
+                    <span>Hasil Hambatan</span>
+                    <h2 id="hasilResistor" style="color: var(--primary); font-size: 1.5rem;">1 kΩ ±5%</h2>
+                </div>
+            </div>
+
+            <div class="info-box card-tool">
+                <h3 style="color: var(--success); margin-bottom: 0.4rem;">⚡ Kalkulator Hukum Ohm</h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Kosongkan 1 kolom yang ingin dicari (V, I, atau R).</p>
+                <div class="kas-form" style="border-bottom: none; margin-bottom: 0.8rem; padding-bottom: 0;">
+                    <input type="number" id="ohmV" placeholder="Tegangan V (Volt)" step="any">
+                    <input type="number" id="ohmI" placeholder="Arus I (Ampere)" step="any">
+                    <input type="number" id="ohmR" placeholder="Hambatan R (Ohm)" step="any">
+                    <button type="button" id="btnHitungOhm" class="btn-success-action">Hitung Rumus Ohm</button>
+                </div>
+                <div class="saldo-card" style="margin-bottom: 0; text-align: center; border-left-color: var(--success);">
+                    <span>Hasil Perhitungan</span>
+                    <h2 id="hasilOhm" style="color: var(--success); font-size: 1.25rem;">Isi 2 nilai lalu klik Hitung</h2>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
 <div id="page-kuis" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Arena <span>Kuis & Game</span></h2>
@@ -250,6 +350,178 @@
                     <h2 id="hasilSpinSiswa" style="color: var(--primary); font-size: 1.6rem; margin-top: 0.5rem;">⚡ ??? ⚡</h2>
                 </div>
                 <button type="button" id="btnSpinSiswa" class="btn-primary" style="width: 100%; font-size: 1rem;">🎲 Putar & Pilih Siswa!</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="page-struktur" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Struktur <span>Kelas</span></h2>
+        <div class="struktur-grid" style="max-width: 950px; margin: 0 auto;">
+            <div class="card wali-kelas"><img src="wali.jpg" alt="Rukayah, S.Pd." class="foto-profil"><h3>Rukayah, S.Pd.</h3><p class="role">Wali Kelas</p></div>
+            <div class="card"><img src="ketua.jpg" alt="Ramadan" class="foto-profil"><h3>Ramadan</h3><p class="role">Ketua Kelas</p></div>
+            <div class="card"><img src="wakil.jpg" alt="Yafi Zubair Aditya" class="foto-profil"><h3>Yafi Zubair Aditya</h3><p class="role">Wakil Ketua</p></div>
+            <div class="card"><div class="icon">📝</div><h3>Nadien Sulistia</h3><p class="role">Sekretaris 1</p></div>
+            <div class="card"><div class="icon">📋</div><h3>Jessika Aulia Epina</h3><p class="role">Sekretaris 2</p></div>
+            <div class="card"><div class="icon">💰</div><h3>Kaysa Azhar Randi</h3><p class="role">Bendahara 1</p></div>
+            <div class="card"><div class="icon">💳</div><h3>Azkiya Sahrul Fitriyah</h3><p class="role">Bendahara 2</p></div>
+        </div>
+    </section>
+</div>
+
+<div id="page-siswa" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Daftar <span>Siswa (35)</span></h2>
+        <div class="kas-container" style="max-width: 900px;">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="cariSiswa" placeholder="Cari nama atau NIS siswa...">
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>No</th><th>NIS</th><th>Nama Siswa</th><th>L/P</th></tr>
+                    </thead>
+                    <tbody id="bodySiswa"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="page-jadwal" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Jadwal <span>Pelajaran & Piket</span></h2>
+        <div class="tab-buttons">
+            <button type="button" class="tab-btn active" data-tab="pelajaran">Pelajaran</button>
+            <button type="button" class="tab-btn" data-tab="piket">Piket Kelas</button>
+        </div>
+        <div id="pelajaran" class="tab-content active">
+            <div class="jadwal-grid" id="gridPelajaran" style="max-width: 1100px; margin: 0 auto;"></div>
+        </div>
+        <div id="piket" class="tab-content">
+            <div class="jadwal-grid" style="max-width: 1100px; margin: 0 auto;">
+                <div class="jadwal-card"><h4>Senin</h4><ul><li>• Faisal (Faizal Al-Farizi)</li><li>• Luis (Luis Vidik Nurkhalik)</li><li>• Ardi (Muhamad Ardiansyahbana)</li><li>• Septian (Pikri Septian)</li><li>• Alip (Alif Aliyudin)</li><li>• Nadin (Nadien Sulistia)</li><li>• Rafa (Muhamad Rafa Alfarizi)</li></ul></div>
+                <div class="jadwal-card"><h4>Selasa</h4><ul><li>• Mamat (Rahmat Hidayat)</li><li>• Putra (Nazril Noviana Putra)</li><li>• Firli (Muhamad Firli)</li><li>• Lia (Adelia Putri Febriani)</li><li>• Randi (Kaysa Azhar Randi)</li><li>• Ajil (Nazila Zaher Saputra)</li><li>• Zibril (Muhamad Zibril)</li></ul></div>
+                <div class="jadwal-card"><h4>Rabu</h4><ul><li>• Panji (Wisnu Panji Dinata)</li><li>• Jaya (Mamur Jaya Hartono)</li><li>• Aldo (Muhamad Aldo Pernando)</li><li>• Ramadan</li><li>• Rizki (Muhamad Fadillah Nurizki)</li><li>• Aim (A'im Ibrohim)</li></ul></div>
+                <div class="jadwal-card"><h4>Kamis</h4><ul><li>• Kia (Azkiya Sahrul Fitriyah)</li><li>• Bagus (Tubagus Jaya Raspati)</li><li>• Yafi (Yafi Zubair Aditya)</li><li>• Radit (Raditia Putra)</li><li>• David (David Dwi Bagaskara)</li><li>• Haikal (Haikal Keanu Putra Irawan)</li><li>• Rama (Muhamad Ramadani)</li></ul></div>
+                <div class="jadwal-card"><h4>Jumat</h4><ul><li>• Aulia (Jessika Aulia Epina)</li><li>• Jian (Jian Nur 'Alif)</li><li>• Fikri (Fixri Maulana)</li><li>• Aidil (Muhammad Aidil Fitra Alfachriza)</li><li>• Lintang (Lintang Widiyansyah)</li><li>• Kaka (Kaka Pratama Saputra)</li><li>• Roni (Abdul Roni Sihabudin)</li></ul></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="page-tugas" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Papan <span>Tugas Kelas</span></h2>
+        <div class="kas-container">
+            <div class="info-box">
+                <div id="formTugasBox">
+                    <div class="kas-header"><h3>📌 Tambah Tugas Baru</h3></div>
+                    <form id="formTugas" class="kas-form">
+                        <input type="text" id="mapelTugas" placeholder="Mata Pelajaran (Contoh: DPK / IPAS)" required>
+                        <input type="text" id="judulTugas" placeholder="Judul / Ringkasan Tugas" required>
+                        <input type="date" id="deadlineTugas" required>
+                        <button type="submit" class="btn-primary">Simpan Tugas</button>
+                    </form>
+                </div>
+                <h4 class="riwayat-title">Daftar Tugas Aktif</h4>
+                <ul class="log-list" id="daftarTugas">
+                    <li class="kosong-info">Belum ada tugas tercatat.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="page-kelompok" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Kelompok <span>Praktik Bengkel</span></h2>
+        <div class="jadwal-grid" id="gridKelompok" style="max-width: 1100px; margin: 0 auto;"></div>
+    </section>
+</div>
+
+<div id="page-inventaris" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Inventaris & <span>Peminjaman Alat</span></h2>
+        <div class="kas-container">
+            <div class="info-box">
+                <div id="formInventarisBox">
+                    <div class="kas-header"><h3>🔧 Catat Peminjaman Alat</h3></div>
+                    <form id="formInventaris" class="kas-form">
+                        <input type="text" id="namaPeminjam" placeholder="Nama Siswa Peminjam" required>
+                        <input type="text" id="namaAlat" placeholder="Nama Alat (Contoh: Multimeter, Solder)" required>
+                        <input type="number" id="jumlahAlat" placeholder="Jumlah Unit" min="1" required>
+                        <button type="submit" class="btn-primary">Catat Peminjaman</button>
+                    </form>
+                </div>
+                <h4 class="riwayat-title">Status Alat Dipinjam</h4>
+                <ul class="log-list" id="daftarInventaris">
+                    <li class="kosong-info">Tidak ada alat yang sedang dipinjam.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="page-kas" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Kas <span>Kelas</span></h2>
+        <div class="kas-container">
+            <div class="info-box">
+                <div class="kas-header">
+                    <h3>💰 Kas Kelas X TE 1</h3>
+                    <button type="button" id="btnResetKas" class="btn-reset">Reset</button>
+                </div>
+                <div class="saldo-card">
+                    <span>Total Saldo Kas</span>
+                    <h2 id="totalSaldo">Rp 0</h2>
+                    <small>Update otomatis setiap transaksi</small>
+                </div>
+                <form id="formKas" class="kas-form">
+                    <select id="jenisTransaksi">
+                        <option value="masuk">Pemasukan (+)</option>
+                        <option value="keluar">Pengeluaran (-)</option>
+                    </select>
+                    <input type="number" id="nominalKas" placeholder="Nominal (Rp)" min="100" required>
+                    <input type="text" id="keteranganKas" placeholder="Keterangan (Contoh: Kas Jumat / Beli Spidol)" required>
+                    <button type="submit" class="btn-primary">Simpan</button>
+                </form>
+                <h4 class="riwayat-title">Riwayat Transaksi</h4>
+                <ul class="log-list" id="riwayatKas">
+                    <li class="kosong-info">Belum ada transaksi kas.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="page-galeri" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Galeri <span>Kelas</span></h2>
+        <div class="galeri-grid" style="max-width: 1000px; margin: 0 auto;">
+            <div class="galeri-item"><img src="IMG-20261206-WA0010.jpg" alt="Praktik Mikrokontroler"><div class="overlay">Praktik Menggunakan Mikrokontroler</div></div>
+            <div class="galeri-item"><img src="IMG-20261206-WA0008.jpg" alt="Mengoperasikan PLC"><div class="overlay">Mengoperasikan PLC</div></div>
+            <div class="galeri-item"><img src="IMG-20261125-WA0035.jpg" alt="Solidaritas X TE 1"><div class="overlay">Solidaritas X TE 1</div></div>
+        </div>
+    </section>
+</div>
+
+<div id="page-saran" class="page-view">
+    <section class="section page-top">
+        <h2 class="section-title">Kotak <span>Saran</span></h2>
+        <div class="kas-container">
+            <div class="info-box">
+                <form id="formSaran" class="kas-form" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
+                    <input type="text" id="namaSaran" placeholder="Nama (Opsional / Anonim)">
+                    <textarea id="pesanSaran" rows="4" placeholder="Tulis saran, kritik, atau masukan untuk kelas..." required></textarea>
+                    <button type="submit" class="btn-primary">Kirim Saran</button>
+                </form>
+                <h4 class="riwayat-title" style="margin-top: 1.5rem;">Riwayat Saran Terkirim</h4>
+                <ul class="log-list" id="daftarSaran">
+                    <li class="kosong-info">Belum ada saran terkirim.</li>
+                </ul>
             </div>
         </div>
     </section>

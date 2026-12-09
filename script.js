@@ -753,6 +753,395 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+
+    // 1. Tab Jadwal (Pelajaran / Piket)
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tabId = this.getAttribute('data-tab');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) targetTab.classList.add('active');
+        });
+    });
+
+    // 2. Pencarian Daftar Siswa
+    const inputCariSiswa = document.getElementById('cariSiswa');
+    if (inputCariSiswa && bodySiswa) {
+        inputCariSiswa.addEventListener('input', function() {
+            const q = this.value.trim().toLowerCase();
+            const filtered = daftarSiswa.filter(s =>
+                s[0].toLowerCase().includes(q) ||
+                s[1].toLowerCase().includes(q) ||
+                s[2].toLowerCase().includes(q) ||
+                s[3].toLowerCase().includes(q)
+            );
+            bodySiswa.innerHTML = filtered.length
+                ? filtered.map(s => `<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td></tr>`).join('')
+                : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Siswa tidak ditemukan.</td></tr>`;
+        });
+    }
+
+    // 3. Absensi Harian
+    const tglAbsenEl = document.getElementById('tanggalAbsenHariIni');
+    const bodyAbsensi = document.getElementById('bodyAbsensi');
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (tglAbsenEl) {
+        tglAbsenEl.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    let dataAbsensi = JSON.parse(localStorage.getItem('absen_xte1_' + todayKey) || '{}');
+    daftarSiswa.forEach(s => {
+        if (!dataAbsensi[s[0]]) dataAbsensi[s[0]] = 'H';
+    });
+
+    function updateRekapAbsen() {
+        let h = 0, s = 0, i = 0, a = 0;
+        Object.values(dataAbsensi).forEach(st => {
+            if (st === 'H') h++;
+            else if (st === 'S') s++;
+            else if (st === 'I') i++;
+            else if (st === 'A') a++;
+        });
+        const cH = document.getElementById('countHadir');
+        const cS = document.getElementById('countSakit');
+        const cI = document.getElementById('countIzin');
+        const cA = document.getElementById('countAlfa');
+        if (cH) cH.textContent = h;
+        if (cS) cS.textContent = s;
+        if (cI) cI.textContent = i;
+        if (cA) cA.textContent = a;
+    }
+
+    function renderAbsensi() {
+        if (!bodyAbsensi) return;
+        bodyAbsensi.innerHTML = daftarSiswa.map(s => {
+            const no = s[0];
+            const st = dataAbsensi[no] || 'H';
+            return `
+                <tr>
+                    <td>${no}</td>
+                    <td>${s[2]}</td>
+                    <td>
+                        <div class="absen-group">
+                            <button type="button" class="btn-status ${st === 'H' ? 'active-H' : ''}" data-no="${no}" data-st="H">H</button>
+                            <button type="button" class="btn-status ${st === 'S' ? 'active-S' : ''}" data-no="${no}" data-st="S">S</button>
+                            <button type="button" class="btn-status ${st === 'I' ? 'active-I' : ''}" data-no="${no}" data-st="I">I</button>
+                            <button type="button" class="btn-status ${st === 'A' ? 'active-A' : ''}" data-no="${no}" data-st="A">A</button>
+                        </div>
+                    </td>
+                </tr>`;
+        }).join('');
+
+        bodyAbsensi.querySelectorAll('.btn-status').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const no = this.getAttribute('data-no');
+                const st = this.getAttribute('data-st');
+                dataAbsensi[no] = st;
+                localStorage.setItem('absen_xte1_' + todayKey, JSON.stringify(dataAbsensi));
+                renderAbsensi();
+                updateRekapAbsen();
+            });
+        });
+        updateRekapAbsen();
+    }
+    renderAbsensi();
+
+    const btnResetAbsen = document.getElementById('btnResetAbsen');
+    if (btnResetAbsen) {
+        btnResetAbsen.addEventListener('click', () => {
+            konfirmasiModern('Reset seluruh status absen hari ini menjadi Hadir (H)?', () => {
+                daftarSiswa.forEach(s => { dataAbsensi[s[0]] = 'H'; });
+                localStorage.setItem('absen_xte1_' + todayKey, JSON.stringify(dataAbsensi));
+                renderAbsensi();
+                tampilkanToast('📋 Absensi hari ini direset ke Hadir.');
+            });
+        });
+    }
+
+    // 4. Kalkulator Gelang Resistor & Hukum Ohm
+    function formatOhm(val) {
+        if (val >= 1000000) return (val / 1000000).toFixed(2).replace(/\.00$/, '') + ' MΩ';
+        if (val >= 1000) return (val / 1000).toFixed(2).replace(/\.00$/, '') + ' kΩ';
+        return val + ' Ω';
+    }
+
+    const b1 = document.getElementById('band1');
+    const b2 = document.getElementById('band2');
+    const b3 = document.getElementById('band3');
+    const b4 = document.getElementById('band4');
+    const hasilResistor = document.getElementById('hasilResistor');
+
+    function hitungResistor() {
+        if (!b1 || !b2 || !b3 || !b4 || !hasilResistor) return;
+        const angka = parseInt(b1.value, 10) * 10 + parseInt(b2.value, 10);
+        const pengali = parseFloat(b3.value);
+        const tol = b4.value;
+        hasilResistor.textContent = `${formatOhm(angka * pengali)} ${tol}`;
+    }
+
+    [b1, b2, b3, b4].forEach(el => {
+        if (el) el.addEventListener('change', hitungResistor);
+    });
+    hitungResistor();
+
+    const btnHitungOhm = document.getElementById('btnHitungOhm');
+    if (btnHitungOhm) {
+        btnHitungOhm.addEventListener('click', () => {
+            const vEl = document.getElementById('ohmV');
+            const iEl = document.getElementById('ohmI');
+            const rEl = document.getElementById('ohmR');
+            const outEl = document.getElementById('hasilOhm');
+            if (!vEl || !iEl || !rEl || !outEl) return;
+
+            const v = vEl.value.trim() !== '' ? parseFloat(vEl.value) : null;
+            const i = iEl.value.trim() !== '' ? parseFloat(iEl.value) : null;
+            const r = rEl.value.trim() !== '' ? parseFloat(rEl.value) : null;
+
+            const terisi = [v, i, r].filter(x => x !== null && !isNaN(x)).length;
+            if (terisi < 2) {
+                outEl.textContent = 'Isi minimal 2 nilai!';
+                return;
+            }
+
+            if (v === null) {
+                outEl.textContent = `V = ${(i * r).toFixed(2)} Volt`;
+            } else if (i === null) {
+                if (r === 0) { outEl.textContent = 'R tidak boleh 0'; return; }
+                outEl.textContent = `I = ${(v / r).toFixed(3)} Ampere`;
+            } else if (r === null) {
+                if (i === 0) { outEl.textContent = 'I tidak boleh 0'; return; }
+                outEl.textContent = `R = ${(v / i).toFixed(2)} Ohm`;
+            } else {
+                outEl.textContent = `V=${v}V • I=${i}A • R=${r}Ω`;
+            }
+        });
+    }
+
+    // 5. Papan Tugas Kelas
+    let daftarTugasData = JSON.parse(localStorage.getItem('tugas_xte1') || '[]');
+    const formTugas = document.getElementById('formTugas');
+    const ulTugas = document.getElementById('daftarTugas');
+
+    function renderTugas() {
+        if (!ulTugas) return;
+        if (!daftarTugasData.length) {
+            ulTugas.innerHTML = `<li class="kosong-info">Belum ada tugas tercatat.</li>`;
+            return;
+        }
+        ulTugas.innerHTML = daftarTugasData.map((t, idx) => `
+            <li>
+                <div>
+                    <strong>[${t.mapel}] ${t.judul}</strong>
+                    <div class="ket-kas">Deadline: ${t.deadline}</div>
+                </div>
+                <button type="button" class="btn-hapus-item btn-hapus-tugas" data-idx="${idx}" title="Hapus">🗑️</button>
+            </li>
+        `).join('');
+
+        ulTugas.querySelectorAll('.btn-hapus-tugas').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idx = parseInt(this.getAttribute('data-idx'), 10);
+                daftarTugasData.splice(idx, 1);
+                localStorage.setItem('tugas_xte1', JSON.stringify(daftarTugasData));
+                renderTugas();
+            });
+        });
+    }
+
+    if (formTugas) {
+        formTugas.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mapel = document.getElementById('mapelTugas').value.trim();
+            const judul = document.getElementById('judulTugas').value.trim();
+            const deadline = document.getElementById('deadlineTugas').value;
+            if (!mapel || !judul || !deadline) return;
+            daftarTugasData.unshift({ mapel, judul, deadline });
+            localStorage.setItem('tugas_xte1', JSON.stringify(daftarTugasData));
+            this.reset();
+            renderTugas();
+            tampilkanToast('📌 Tugas berhasil ditambahkan!');
+        });
+    }
+    renderTugas();
+
+    // 6. Kelompok Praktik Bengkel (otomatis terbagi dari 35 siswa -> 7 kelompok)
+    const gridKelompok = document.getElementById('gridKelompok');
+    if (gridKelompok) {
+        const chunks = [];
+        for (let i = 0; i < daftarSiswa.length; i += 5) {
+            chunks.push(daftarSiswa.slice(i, i + 5));
+        }
+        gridKelompok.innerHTML = chunks.map((grp, idx) => `
+            <div class="jadwal-card">
+                <h4>Kelompok ${idx + 1}</h4>
+                <ul>${grp.map(s => `<li>• ${s[2]}</li>`).join('')}</ul>
+            </div>
+        `).join('');
+    }
+
+    // 7. Inventaris & Peminjaman Alat
+    let dataInventaris = JSON.parse(localStorage.getItem('inventaris_xte1') || '[]');
+    const formInventaris = document.getElementById('formInventaris');
+    const ulInventaris = document.getElementById('daftarInventaris');
+
+    function renderInventaris() {
+        if (!ulInventaris) return;
+        if (!dataInventaris.length) {
+            ulInventaris.innerHTML = `<li class="kosong-info">Tidak ada alat yang sedang dipinjam.</li>`;
+            return;
+        }
+        ulInventaris.innerHTML = dataInventaris.map((item, idx) => `
+            <li>
+                <div>
+                    <strong>${item.alat} (${item.jumlah} unit)</strong>
+                    <div class="ket-kas">Peminjam: ${item.peminjam} • ${item.waktu}</div>
+                </div>
+                <button type="button" class="btn-reset btn-kembali-alat" data-idx="${idx}">Dikembalikan</button>
+            </li>
+        `).join('');
+
+        ulInventaris.querySelectorAll('.btn-kembali-alat').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idx = parseInt(this.getAttribute('data-idx'), 10);
+                dataInventaris.splice(idx, 1);
+                localStorage.setItem('inventaris_xte1', JSON.stringify(dataInventaris));
+                renderInventaris();
+                tampilkanToast('🔧 Alat ditandai sudah dikembalikan.');
+            });
+        });
+    }
+
+    if (formInventaris) {
+        formInventaris.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const peminjam = document.getElementById('namaPeminjam').value.trim();
+            const alat = document.getElementById('namaAlat').value.trim();
+            const jumlah = parseInt(document.getElementById('jumlahAlat').value, 10);
+            if (!peminjam || !alat || !jumlah) return;
+            const waktu = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+            dataInventaris.unshift({ peminjam, alat, jumlah, waktu });
+            localStorage.setItem('inventaris_xte1', JSON.stringify(dataInventaris));
+            this.reset();
+            renderInventaris();
+            tampilkanToast('🔧 Peminjaman alat dicatat!');
+        });
+    }
+    renderInventaris();
+
+    // 8. Kas Kelas
+    let dataKas = JSON.parse(localStorage.getItem('kas_xte1') || '[]');
+    const formKas = document.getElementById('formKas');
+    const riwayatKas = document.getElementById('riwayatKas');
+    const totalSaldoEl = document.getElementById('totalSaldo');
+    const btnResetKas = document.getElementById('btnResetKas');
+
+    function formatRupiah(num) {
+        return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function renderKas() {
+        if (!riwayatKas || !totalSaldoEl) return;
+        let saldo = 0;
+        dataKas.forEach(t => {
+            saldo += (t.jenis === 'masuk' ? Number(t.nominal) : -Number(t.nominal));
+        });
+        totalSaldoEl.textContent = formatRupiah(saldo);
+
+        if (!dataKas.length) {
+            riwayatKas.innerHTML = `<li class="kosong-info">Belum ada transaksi kas.</li>`;
+            return;
+        }
+
+        riwayatKas.innerHTML = dataKas.map((t, idx) => {
+            const isMasuk = t.jenis === 'masuk';
+            return `
+                <li>
+                    <div>
+                        <strong>${t.keterangan}</strong>
+                        <div class="ket-kas">${t.tanggal}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="${isMasuk ? 'plus' : 'minus'}">${isMasuk ? '+' : '-'} ${formatRupiah(t.nominal)}</span>
+                        <button type="button" class="btn-hapus-item btn-hapus-kas" data-idx="${idx}" title="Hapus">✕</button>
+                    </div>
+                </li>`;
+        }).join('');
+
+        riwayatKas.querySelectorAll('.btn-hapus-kas').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idx = parseInt(this.getAttribute('data-idx'), 10);
+                dataKas.splice(idx, 1);
+                localStorage.setItem('kas_xte1', JSON.stringify(dataKas));
+                renderKas();
+            });
+        });
+    }
+
+    if (formKas) {
+        formKas.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const jenis = document.getElementById('jenisTransaksi').value;
+            const nominal = parseInt(document.getElementById('nominalKas').value, 10);
+            const keterangan = document.getElementById('keteranganKas').value.trim();
+            if (!nominal || !keterangan) return;
+            const tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            dataKas.unshift({ jenis, nominal, keterangan, tanggal });
+            localStorage.setItem('kas_xte1', JSON.stringify(dataKas));
+            this.reset();
+            renderKas();
+            tampilkanToast('💰 Transaksi kas tersimpan!');
+        });
+    }
+
+    if (btnResetKas) {
+        btnResetKas.addEventListener('click', () => {
+            konfirmasiModern('Reset seluruh riwayat dan saldo kas kelas?', () => {
+                dataKas = [];
+                localStorage.setItem('kas_xte1', JSON.stringify(dataKas));
+                renderKas();
+                tampilkanToast('💰 Data kas telah direset.');
+            });
+        });
+    }
+    renderKas();
+
+    // 9. Kotak Saran
+    let dataSaran = JSON.parse(localStorage.getItem('saran_xte1') || '[]');
+    const formSaran = document.getElementById('formSaran');
+    const ulSaran = document.getElementById('daftarSaran');
+
+    function renderSaran() {
+        if (!ulSaran) return;
+        if (!dataSaran.length) {
+            ulSaran.innerHTML = `<li class="kosong-info">Belum ada saran terkirim.</li>`;
+            return;
+        }
+        ulSaran.innerHTML = dataSaran.map(s => `
+            <li style="flex-direction:column;align-items:flex-start;gap:4px;">
+                <strong>${s.nama || 'Anonim'} <small style="color:var(--text-muted);font-weight:400;">• ${s.waktu}</small></strong>
+                <div class="ket-kas" style="color:var(--text-light);">${s.pesan}</div>
+            </li>
+        `).join('');
+    }
+
+    if (formSaran) {
+        formSaran.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('namaSaran').value.trim();
+            const pesan = document.getElementById('pesanSaran').value.trim();
+            if (!pesan) return;
+            const waktu = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            dataSaran.unshift({ nama, pesan, waktu });
+            localStorage.setItem('saran_xte1', JSON.stringify(dataSaran));
+            this.reset();
+            renderSaran();
+            alert('Terima kasih! Saran kamu sudah terkirim.');
+        });
+    }
+    renderSaran();
+
     terapkanSesiLogin();
 });
 
