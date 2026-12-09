@@ -13,62 +13,55 @@ document.addEventListener('DOMContentLoaded', function() {
     function getAuthToken() {
         return sessionStorage.getItem('fb_id_token') || '';
     }
-// Mengubah tampilan semua alert() bawaan menjadi Pop-up Modern X TE 1
-window.alert = function(pesan) {
-    const overlay = document.getElementById('customAlertOverlay');
-    const iconEl = document.getElementById('customAlertIcon');
-    const titleEl = document.getElementById('customAlertTitle');
-    const msgEl = document.getElementById('customAlertMessage');
-    const btnEl = document.getElementById('customAlertBtn');
 
-    // Jika elemen modal belum ada di HTML, gunakan alert biasa sebagai cadangan
-    if (!overlay) {
-        console.log("Alert:", pesan);
-        return;
-    }
+    // Override window.alert tunggal (Pop-up Modern + Banner Admin otomatis)
+    window.alert = function(pesan) {
+        const overlay = document.getElementById('customAlertOverlay');
+        const iconEl = document.getElementById('customAlertIcon');
+        const titleEl = document.getElementById('customAlertTitle');
+        const msgEl = document.getElementById('customAlertMessage');
+        const btnEl = document.getElementById('customAlertBtn');
 
-    const teks = String(pesan);
-    const teksLower = teks.toLowerCase();
+        const teks = String(pesan);
+        const teksLower = teks.toLowerCase();
 
-    // Otomatis menyesuaikan ikon dan judul berdasarkan isi pesan
-    if (teksLower.includes('berhasil') || teksLower.includes('akses') || teksLower.includes('selamat') || teksLower.includes('sukses')) {
-        iconEl.innerText = '✅';
-        titleEl.innerText = 'Akses Berhasil';
-        titleEl.style.color = '#10b981'; // Hijau
-    } else if (teksLower.includes('gagal') || teksLower.includes('salah') || teksLower.includes('error') || teksLower.includes('kosong') || teksLower.includes('⚠️')) {
-        iconEl.innerText = '⚠️';
-        titleEl.innerText = 'Perhatian';
-        titleEl.style.color = '#ef4444'; // Merah
-    } else {
-        iconEl.innerText = '⚡';
-        titleEl.innerText = 'Info Portal X TE 1';
-        titleEl.style.color = '#00d2ff'; // Biru Cyan
-    }
-
-    msgEl.innerText = teks;
-    overlay.style.display = 'flex';
-
-    btnEl.onclick = function() {
-        overlay.style.display = 'none';
-    };
-
-    // Tutup juga jika area gelap di luar kotak diklik
-    overlay.onclick = function(e) {
-        if (e.target === overlay) {
-            overlay.style.display = 'none';
+        if (teksLower.includes('pengurus') || teksLower.includes('admin aktif') || teksLower.includes('sekretaris aktif')) {
+            const banner = document.getElementById('adminStatusBanner');
+            if (banner) banner.style.display = 'flex';
         }
+
+        if (!overlay) {
+            console.log('Alert:', teks);
+            return;
+        }
+
+        if (teksLower.includes('berhasil') || teksLower.includes('aktif') || teksLower.includes('selamat') || teksLower.includes('sukses')) {
+            iconEl.innerText = '✅';
+            titleEl.innerText = 'Akses Berhasil';
+            titleEl.style.color = '#10b981';
+        } else if (teksLower.includes('gagal') || teksLower.includes('salah') || teksLower.includes('error') || teksLower.includes('kosong') || teksLower.includes('⚠️') || teksLower.includes('ditolak')) {
+            iconEl.innerText = '⚠️';
+            titleEl.innerText = 'Perhatian';
+            titleEl.style.color = '#ef4444';
+        } else {
+            iconEl.innerText = '⚡';
+            titleEl.innerText = 'Info Portal X TE 1';
+            titleEl.style.color = '#00d2ff';
+        }
+
+        msgEl.innerText = teks;
+        overlay.style.display = 'flex';
+
+        btnEl.onclick = function() {
+            overlay.style.display = 'none';
+        };
+
+        overlay.onclick = function(e) {
+            if (e.target === overlay) {
+                overlay.style.display = 'none';
+            }
+        };
     };
-};
-// Otomatis tampilkan Banner Admin saat pesan login pengurus berhasil muncul
-const originalAlert = window.alert;
-window.alert = function(pesan) {
-    originalAlert(pesan);
-    const teksLower = String(pesan).toLowerCase();
-    if (teksLower.includes('pengurus') || teksLower.includes('admin membuka akses')) {
-        const banner = document.getElementById('adminStatusBanner');
-        if (banner) banner.style.display = 'flex';
-    }
-};
 
     async function refreshFirebaseToken() {
         const refreshToken = sessionStorage.getItem('fb_refresh_token');
@@ -225,18 +218,17 @@ window.alert = function(pesan) {
         window.scrollTo(0, 0);
     }
 
-      document.querySelectorAll('.nav-item, .nav-jump, .logo').forEach(el => {
-      el.addEventListener('click', function(e) {
-          e.preventDefault();
-          if (this.classList.contains('logo')) {
-              const isLoggedIn = !!sessionStorage.getItem('user_login_xte1');
-              bukaHalaman(isLoggedIn ? 'home' : 'landing');
-          } else {
-              bukaHalaman(this.getAttribute('data-page') || 'home');
-          }
-      });
-  });
-
+    document.querySelectorAll('.nav-item, .nav-jump, .logo').forEach(el => {
+        el.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (this.classList.contains('logo')) {
+                const isLoggedIn = !!sessionStorage.getItem('user_login_xte1');
+                bukaHalaman(isLoggedIn ? 'home' : 'landing');
+            } else {
+                bukaHalaman(this.getAttribute('data-page') || 'home');
+            }
+        });
+    });
 
     // 4. TAB JADWAL & CARI SISWA
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -278,6 +270,7 @@ window.alert = function(pesan) {
             if (isAdmin) {
                 isAdmin = false;
                 sessionStorage.removeItem('admin_xte1');
+                tutupBannerAdmin();
                 cekStatusAdmin();
                 renderKas();
             } else {
@@ -355,7 +348,7 @@ window.alert = function(pesan) {
                 : 'Belum ada transaksi';
         }
 
-                document.querySelectorAll('.btn-hapus-item').forEach(b => {
+        document.querySelectorAll('.btn-hapus-item').forEach(b => {
             b.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
@@ -363,6 +356,7 @@ window.alert = function(pesan) {
                     try {
                         await fbDelete('kas/' + itemId, true);
                         await muatKasOnline();
+                        tampilkanToast('Transaksi berhasil dihapus');
                     } catch (err) {
                         alert('Gagal menghapus transaksi: ' + err.message);
                     }
@@ -405,7 +399,7 @@ window.alert = function(pesan) {
         });
     }
 
-        const btnReset = document.getElementById('btnResetKas');
+    const btnReset = document.getElementById('btnResetKas');
     if (btnReset) {
         btnReset.addEventListener('click', function() {
             if (!isAdmin) return;
@@ -413,6 +407,7 @@ window.alert = function(pesan) {
                 try {
                     await fbDelete('kas', true);
                     await muatKasOnline();
+                    tampilkanToast('Seluruh riwayat kas berhasil direset');
                 } catch (err) {
                     alert('Gagal mereset kas: ' + err.message);
                 }
@@ -507,7 +502,7 @@ window.alert = function(pesan) {
             listEl.appendChild(li);
         });
 
-                document.querySelectorAll('.btn-hapus-tugas').forEach(b => {
+        document.querySelectorAll('.btn-hapus-tugas').forEach(b => {
             b.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
@@ -515,6 +510,7 @@ window.alert = function(pesan) {
                     try {
                         await fbDelete('tugas/' + itemId, true);
                         await muatTugasOnline();
+                        tampilkanToast('Tugas berhasil diselesaikan');
                     } catch (err) {
                         alert('Gagal menghapus tugas: ' + err.message);
                     }
@@ -587,7 +583,7 @@ window.alert = function(pesan) {
             btnHapusSemua.textContent = '🗑️ Kosongkan Papan Saran';
             btnHapusSemua.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;';
 
-                        btnHapusSemua.addEventListener('click', function() {
+            btnHapusSemua.addEventListener('click', function() {
                 if (!isAdmin) return alert('Hanya pengurus yang login yang dapat mengosongkan papan saran!');
                 konfirmasiModern('Yakin ingin menghapus seluruh saran di papan secara online?', async () => {
                     try {
@@ -647,16 +643,16 @@ window.alert = function(pesan) {
                 btnHapusSatu.textContent = 'Hapus';
                 btnHapusSatu.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; flex-shrink: 0;';
 
-                                btnHapusSatu.addEventListener('click', function() {
+                btnHapusSatu.addEventListener('click', function() {
                     konfirmasiModern('Hapus saran ini dari database online?', async () => {
                         try {
                             await fbDelete('saran/' + item.id, true);
                             await muatSaranOnline();
+                            tampilkanToast('Saran berhasil dihapus');
                         } catch (err) {
                             alert('Gagal menghapus saran: ' + err.message);
                         }
                     });
-
                 });
                 li.appendChild(btnHapusSatu);
             }
@@ -873,7 +869,7 @@ window.alert = function(pesan) {
             listEl.appendChild(li);
         });
 
-                        document.querySelectorAll('.btn-kembali-alat').forEach(btn => {
+        document.querySelectorAll('.btn-kembali-alat').forEach(btn => {
             btn.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
@@ -959,6 +955,7 @@ window.alert = function(pesan) {
                 tanggal: kodeTanggalHariIni,
                 data: dataAbsen
             }, true);
+            tampilkanToast('Absensi tersimpan');
         } catch (e) {
             console.error('Gagal menyimpan absensi ke Firebase:', e);
             alert('Gagal menyimpan absensi online: ' + e.message);
@@ -1067,7 +1064,7 @@ window.alert = function(pesan) {
         }
     }
 
-        const btnResetAbsen = document.getElementById('btnResetAbsen');
+    const btnResetAbsen = document.getElementById('btnResetAbsen');
     if (btnResetAbsen) {
         btnResetAbsen.addEventListener('click', function() {
             if (!isSekretaris) return alert('Aktifkan Mode Sekretaris terlebih dahulu!');
@@ -1211,7 +1208,6 @@ window.alert = function(pesan) {
     }
 
     // 15. SISTEM AUTENTIKASI LOGIN (PENGURUS VIA FIREBASE AUTH & SISWA VIA NIS)
-        // 15. SISTEM AUTENTIKASI LOGIN (PENGURUS VIA FIREBASE AUTH & SISWA VIA NIS)
     const loginOverlay = document.getElementById('loginOverlay');
     const labelUserAktif = document.getElementById('labelUserAktif');
     const btnLogout = document.getElementById('btnLogout');
@@ -1234,7 +1230,7 @@ window.alert = function(pesan) {
             }
         });
     }
-    // Hubungkan tombol "Masuk Portal Kelas" di beranda publik agar membuka popup login
+
     const btnLandingLogin = document.getElementById('btnLandingLogin');
     if (btnLandingLogin && loginOverlay) {
         btnLandingLogin.addEventListener('click', () => {
@@ -1252,10 +1248,10 @@ window.alert = function(pesan) {
         });
     });
 
-        function terapkanSesiLogin() {
+    function terapkanSesiLogin() {
         const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
-        const boxTugas = document.getElementById('formTugasBox') || document.getElementById('mapelTugas')?.parentElement;
-        const boxAlat = document.getElementById('formInventarisBox') || document.getElementById('pilihSiswaPinjam')?.parentElement;
+        const boxTugas = document.getElementById('formTugasBox');
+        const boxAlat = document.getElementById('formInventarisBox');
 
         if (sesi) {
             if (loginOverlay) loginOverlay.classList.add('hidden');
@@ -1278,6 +1274,7 @@ window.alert = function(pesan) {
                 document.body.classList.add('role-siswa');
                 isAdmin = false;
                 isSekretaris = false;
+                tutupBannerAdmin();
                 sessionStorage.removeItem('admin_xte1');
                 sessionStorage.removeItem('sekretaris_xte1');
                 sessionStorage.removeItem('fb_id_token');
@@ -1287,10 +1284,8 @@ window.alert = function(pesan) {
                 if (boxAlat) boxAlat.style.display = 'none';
             }
 
-            // Setelah login berhasil, tampilkan beranda lama (#page-home) & menu garis tiga
             bukaHalaman('home');
         } else {
-            // Mode Publik (Guest): Tampilkan beranda publik (#page-landing) & sembunyikan garis tiga
             if (loginOverlay) loginOverlay.classList.add('hidden');
             if (btnOpenLogin) btnOpenLogin.style.display = 'inline-flex';
             if (btnLogout && btnLogout.parentElement) btnLogout.parentElement.style.display = 'none';
@@ -1300,6 +1295,7 @@ window.alert = function(pesan) {
             document.body.classList.add('role-guest');
             isAdmin = false;
             isSekretaris = false;
+            tutupBannerAdmin();
             sessionStorage.removeItem('admin_xte1');
             sessionStorage.removeItem('sekretaris_xte1');
 
@@ -1369,7 +1365,7 @@ window.alert = function(pesan) {
         });
     }
 
-        if (btnLogout) {
+    if (btnLogout) {
         btnLogout.addEventListener('click', function(e) {
             e.preventDefault();
             konfirmasiModern('Yakin ingin keluar dari akun?', () => {
@@ -1403,7 +1399,7 @@ window.alert = function(pesan) {
         'position: fixed',
         'bottom: 20px',
         'right: 20px',
-        'z-index: 9999',
+        'z-index: 999',
         'display: none',
         'align-items: center',
         'gap: 8px',
@@ -1442,6 +1438,7 @@ window.alert = function(pesan) {
     });
 
 });
+
 function buatLaporanPDF() {
     const nama = document.getElementById('lapNama').value.trim();
     const nis = document.getElementById('lapNis').value.trim();
@@ -1452,11 +1449,15 @@ function buatLaporanPDF() {
     const kesimpulan = document.getElementById('lapKesimpulan').value.trim();
 
     if (!nama || !judul || !dataRaw) {
-        alert("⚠️ Harap isi minimal Nama Siswa, Judul Praktikum, dan Data Hasil Pengukuran!");
+        alert('⚠️ Harap isi minimal Nama Siswa, Judul Praktikum, dan Data Hasil Pengukuran!');
         return;
     }
 
-    // Masukkan data ke template PDF
+    if (typeof html2pdf === 'undefined') {
+        alert('⚠️ Library PDF sedang dimuat atau koneksi terputus. Coba ulangi beberapa detik lagi.');
+        return;
+    }
+
     document.getElementById('outNama').innerText = nama;
     document.getElementById('outTtdNama').innerText = nama;
     document.getElementById('outNis').innerText = nis || '-';
@@ -1465,7 +1466,6 @@ function buatLaporanPDF() {
     document.getElementById('outAlat').innerText = alat || '-';
     document.getElementById('outKesimpulan').innerText = kesimpulan || '-';
 
-    // Susun baris tabel otomatis dari teks pemisah "|"
     const tbody = document.getElementById('outTabelData');
     tbody.innerHTML = '';
     const barisData = dataRaw.split('\n');
@@ -1484,7 +1484,6 @@ function buatLaporanPDF() {
         }
     });
 
-    // Proses unduh PDF
     const elemen = document.getElementById('template-pdf');
     const opsi = {
         margin: 10,
@@ -1496,18 +1495,19 @@ function buatLaporanPDF() {
 
     html2pdf().set(opsi).from(elemen).save();
 }
+
 function eksporKasKeCSV() {
     const daftarRiwayat = document.getElementById('riwayatKas');
     const totalSaldoEl = document.getElementById('totalSaldo');
 
     if (!daftarRiwayat) {
-        alert("⚠️ Elemen riwayat kas tidak ditemukan!");
+        alert('⚠️ Elemen riwayat kas tidak ditemukan!');
         return;
     }
 
-    const itemList = daftarRiwayat.querySelectorAll('li');
+    const itemList = daftarRiwayat.querySelectorAll('li:not(.kosong-info)');
     if (itemList.length === 0) {
-        alert("⚠️ Riwayat transaksi kas masih kosong untuk diekspor.");
+        alert('⚠️ Riwayat transaksi kas masih kosong untuk diekspor.');
         return;
     }
 
@@ -1528,7 +1528,6 @@ function eksporKasKeCSV() {
 
     const hasilTeks = isiCSV.join('\n');
 
-    // Coba unduh file CSV
     try {
         const blob = new Blob(['\uFEFF' + hasilTeks], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -1538,18 +1537,18 @@ function eksporKasKeCSV() {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        URL.revokeObjectURL(url);
     } catch (e) {
         console.error(e);
     }
 
-    // Cadangan: Salin otomatis ke Clipboard HP jika browser memblokir unduhan
     if (navigator.clipboard) {
         navigator.clipboard.writeText(hasilTeks).then(() => {
-            alert("✅ Data rekap kas berhasil diproses!\n\nJika file tidak otomatis terunduh (karena browser aplikasi), data juga sudah otomatis DISALIN ke clipboard dan siap ditempel (Paste) ke Excel / Google Sheets / WA.");
-        });
+            alert('✅ Data rekap kas berhasil diproses!\n\nJika file tidak otomatis terunduh, data juga sudah otomatis DISALIN ke clipboard dan siap ditempel (Paste) ke Excel / Google Sheets / WA.');
+        }).catch(() => {});
     }
 }
-// Tampilkan tombol Scroll to Top saat halaman digulir ke bawah
+
 window.addEventListener('scroll', () => {
     const btnTop = document.getElementById('btnScrollTop');
     if (!btnTop) return;
@@ -1561,14 +1560,13 @@ window.addEventListener('scroll', () => {
     }
 });
 
-// Fungsi menggulir halaman kembali ke atas dengan halus
 function scrollToTop() {
     window.scrollTo({
         top: 0,
         behavior: 'smooth'
     });
 }
-// Fungsi menampilkan notifikasi modern di bagian bawah layar
+
 function tampilkanToast(pesan, durasi = 3000) {
     const toast = document.getElementById('toastNotif');
     if (!toast) return;
@@ -1580,6 +1578,7 @@ function tampilkanToast(pesan, durasi = 3000) {
         toast.classList.remove('show');
     }, durasi);
 }
+
 function tutupBannerAdmin() {
     const banner = document.getElementById('adminStatusBanner');
     if (banner) banner.style.display = 'none';
