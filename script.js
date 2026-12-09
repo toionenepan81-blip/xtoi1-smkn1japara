@@ -1,20 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
-
-    // =========================================================================
-    // KONFIGURASI DATABASE ONLINE (FIREBASE REALTIME DATABASE) & AUTHENTICATION
-    // =========================================================================
     const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.firebaseio.com';
     const FIREBASE_API_KEY = 'AIzaSyAXURScWjUXx_e_No5qjG9rSSOZGHshmKE';
     const WORKER_TELEGRAM_URL = 'https://we-xte1.kaysarandi14.workers.dev/';
 
-    // =========================================================================
-    // FUNGSI HELPER FIREBASE AUTHENTICATION & REALTIME DATABASE
-    // =========================================================================
     function getAuthToken() {
         return sessionStorage.getItem('fb_id_token') || '';
     }
 
-    // Override window.alert tunggal (Pop-up Modern + Banner Admin otomatis)
     window.alert = function(pesan) {
         const overlay = document.getElementById('customAlertOverlay');
         const iconEl = document.getElementById('customAlertIcon');
@@ -132,10 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return await res.json();
     }
 
-    async function fbGet(path) {
-        return await fbRequest(path, { method: 'GET' }, false);
-    }
-
+    async function fbGet(path) { return await fbRequest(path, { method: 'GET' }, false); }
     async function fbPost(path, data, requireAuth = true) {
         return await fbRequest(path, {
             method: 'POST',
@@ -143,7 +132,6 @@ document.addEventListener('DOMContentLoaded', function() {
             body: JSON.stringify(data)
         }, requireAuth);
     }
-
     async function fbPut(path, data, requireAuth = true) {
         return await fbRequest(path, {
             method: 'PUT',
@@ -151,12 +139,10 @@ document.addEventListener('DOMContentLoaded', function() {
             body: JSON.stringify(data)
         }, requireAuth);
     }
-
     async function fbDelete(path, requireAuth = true) {
         return await fbRequest(path, { method: 'DELETE' }, requireAuth);
     }
 
-    // 1. DATA 35 SISWA X TE 1 SMKN 1 JAPARA
     const daftarSiswa = [
         ["01","262725254","A'IM IBROHIM","L"], ["02","262725255","ABDUL RONI SIHABUDIN","L"],
         ["03","262725256","ADELIA PUTRI FEBRIANI","P"], ["04","262725257","ALIF ALIYUDIN","L"],
@@ -183,7 +169,6 @@ document.addEventListener('DOMContentLoaded', function() {
         bodySiswa.innerHTML = daftarSiswa.map(s => `<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td></tr>`).join('');
     }
 
-    // 2. DATA JADWAL PELAJARAN
     const jadwalPelajaran = {
         "Senin": ["Jam 1: UPACARA", "Jam 2-5: IKKA (Lab Informatika • Nurul Annisa S.)", "Jam 6-8: IPAS (Lab TOI 3 • Cindy Pebrisintya)", "Jam 9-10: DPKI (Lab TOI 3 • Cindy Pebrisintya)"],
         "Selasa": ["Jam 1-4: DPK (Lab TOI 3 • Nurul Annisa S.)", "Jam 5-7: PJOK (Lap. 2 • Nana Suarna)", "Jam 8-10: IPAS (Lab TOI 3 • Cindy Pebrisintya)"],
@@ -199,7 +184,6 @@ document.addEventListener('DOMContentLoaded', function() {
         ).join('');
     }
 
-    // 3. MENU GARIS TIGA & PINDAH HALAMAN
     const tombolMenu = document.getElementById('mobileMenu');
     const daftarMenu = document.getElementById('navLinks');
 
@@ -218,6 +202,14 @@ document.addEventListener('DOMContentLoaded', function() {
         window.scrollTo(0, 0);
     }
 
+    document.addEventListener('click', function(e) {
+        const jumpEl = e.target.closest('.nav-jump');
+        if (jumpEl) {
+            e.preventDefault();
+            bukaHalaman(jumpEl.getAttribute('data-page') || 'home');
+        }
+    });
+
     document.querySelectorAll('.nav-item, .nav-jump, .logo').forEach(el => {
         el.addEventListener('click', function(e) {
             e.preventDefault();
@@ -230,195 +222,382 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 4. TAB JADWAL & CARI SISWA
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('.tab-btn, .tab-content').forEach(el => el.classList.remove('active'));
-            this.classList.add('active');
-            const tabTarget = document.getElementById(this.getAttribute('data-tab'));
-            if (tabTarget) tabTarget.classList.add('active');
+    // Efek Percikan Listrik (Sparkles)
+    function buatPercikanListrik(x, y) {
+        const warna = ['#00d2ff', '#3a7bd5', '#fbbf24', '#10b981', '#ffffff'];
+        for (let i = 0; i < 22; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'spark-particle';
+            dot.style.left = x + 'px';
+            dot.style.top = y + 'px';
+            dot.style.background = warna[Math.floor(Math.random() * warna.length)];
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 90 + 30;
+            dot.style.setProperty('--tx', Math.cos(angle) * speed + 'px');
+            dot.style.setProperty('--ty', Math.sin(angle) * speed + 'px');
+            document.body.appendChild(dot);
+            setTimeout(() => dot.remove(), 900);
+        }
+    }
+
+    // Canvas Partikel Sirkuit
+    function initCircuitCanvas(canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const count = Math.min(38, Math.floor(canvas.width / 28));
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.7,
+                vy: (Math.random() - 0.5) * 0.7,
+                r: Math.random() * 2 + 1.5
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = '#00d2ff';
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(0, 210, 255, ${1 - dist / 120})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    }
+
+    initCircuitCanvas('circuitCanvasLanding');
+    initCircuitCanvas('circuitCanvasHome');
+
+    // Jam Digital & Status Jadwal Otomatis
+    const slotJamSekolah = [
+        { mulai: '07:00', selesai: '07:45', label: 'Jam ke-1 (Upacara / Bintal / KBM)' },
+        { mulai: '07:45', selesai: '08:30', label: 'Jam ke-2' },
+        { mulai: '08:30', selesai: '09:15', label: 'Jam ke-3' },
+        { mulai: '09:15', selesai: '09:30', label: '☕ Istirahat Pertama' },
+        { mulai: '09:30', selesai: '10:15', label: 'Jam ke-4' },
+        { mulai: '10:15', selesai: '11:00', label: 'Jam ke-5' },
+        { mulai: '11:00', selesai: '11:45', label: 'Jam ke-6' },
+        { mulai: '11:45', selesai: '12:30', label: '🕌 Istirahat Dzuhur' },
+        { mulai: '12:30', selesai: '13:15', label: 'Jam ke-7' },
+        { mulai: '13:15', selesai: '14:00', label: 'Jam ke-8' },
+        { mulai: '14:00', selesai: '14:45', label: 'Jam ke-9' },
+        { mulai: '14:45', selesai: '15:30', label: 'Jam ke-10' }
+    ];
+
+    function updateLiveClock() {
+        const clockEl = document.getElementById('liveClock');
+        const statusEl = document.getElementById('liveScheduleStatus');
+        if (!clockEl || !statusEl) return;
+
+        const now = new Date();
+        const jam = String(now.getHours()).padStart(2, '0');
+        const menit = String(now.getMinutes()).padStart(2, '0');
+        const detik = String(now.getSeconds()).padStart(2, '0');
+        clockEl.textContent = `${jam}:${menit}:${detik} WIB`;
+
+        const hari = now.getDay();
+        if (hari === 0 || hari === 6) {
+            statusEl.textContent = '🎉 Akhir Pekan — Selamat Beristirahat!';
+            statusEl.style.color = '#fbbf24';
+            return;
+        }
+
+        const menitSekarang = now.getHours() * 60 + now.getMinutes();
+        let ketStatus = '🏠 Di luar jam KBM sekolah';
+        let warna = '#94a3b8';
+
+        for (const slot of slotJamSekolah) {
+            const [j1, m1] = slot.mulai.split(':').map(Number);
+            const [j2, m2] = slot.selesai.split(':').map(Number);
+            if (menitSekarang >= j1 * 60 + m1 && menitSekarang < j2 * 60 + m2) {
+                ketStatus = `⚡ Berlangsung: ${slot.label}`;
+                warna = slot.label.includes('Istirahat') ? '#fbbf24' : '#10b981';
+                break;
+            }
+        }
+        statusEl.textContent = ketStatus;
+        statusEl.style.color = warna;
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    // Fakta Elektronika Acak & Efek Spark
+    const faktaElektronika = [
+        "Hukum Ohm (V = I × R) ditemukan oleh Georg Simon Ohm pada tahun 1827 dan menjadi fondasi utama seluruh rangkaian listrik.",
+        "LED (Light Emitting Diode) hanya mengalirkan arus satu arah dari Anoda (+) ke Katoda (-). Kaki yang lebih panjang biasanya adalah Anoda.",
+        "Resistor dengan gelang warna Cokelat - Hitam - Merah - Emas memiliki nilai hambatan 1.000 Ω (1 kΩ) dengan toleransi ±5%.",
+        "PLC (Programmable Logic Controller) pertama kali dikembangkan pada tahun 1968 untuk menggantikan sistem relay mekanik yang rumit di pabrik otomotif.",
+        "Multimeter digital memiliki impedansi input sangat tinggi (sekitar 10 MΩ) sehingga tidak membebani rangkaian saat mengukur tegangan.",
+        "Kapasitor elektrolit (Elco) memiliki polaritas (+ dan -). Pemasangan terbalik dengan tegangan berlebih dapat membuat elco meletus!",
+        "Mikrokontroler ESP32 memiliki prosesor dual-core serta modul Wi-Fi dan Bluetooth bawaan, sangat cocok untuk proyek IoT."
+    ];
+
+    const btnNextFakta = document.getElementById('btnNextFakta');
+    const teksFaktaEl = document.getElementById('teksFaktaElektronika');
+    if (btnNextFakta && teksFaktaEl) {
+        let idxFakta = 0;
+        btnNextFakta.addEventListener('click', () => {
+            idxFakta = (idxFakta + 1) % faktaElektronika.length;
+            teksFaktaEl.style.opacity = 0;
+            setTimeout(() => {
+                teksFaktaEl.textContent = faktaElektronika[idxFakta];
+                teksFaktaEl.style.opacity = 1;
+            }, 150);
+        });
+    }
+
+    const btnSparkEffect = document.getElementById('btnSparkEffect');
+    if (btnSparkEffect) {
+        btnSparkEffect.addEventListener('click', (e) => {
+            buatPercikanListrik(e.clientX, e.clientY);
+            tampilkanToast('⚡ Solid X TE 1! Semangat Praktik!');
+        });
+    }
+
+    // Papan Pengumuman Kelas
+    const listPengumumanEl = document.getElementById('listPengumuman');
+    const btnPostingPengumuman = document.getElementById('btnPostingPengumuman');
+    let dataPengumuman = JSON.parse(localStorage.getItem('pengumuman_xte1') || '[]');
+
+    function renderPengumuman() {
+        if (!listPengumumanEl) return;
+        const isAdm = sessionStorage.getItem('admin_xte1') === 'true';
+        const boxAdm = document.getElementById('adminPengumumanBox');
+        if (boxAdm) boxAdm.style.display = isAdm ? 'flex' : 'none';
+
+        if (dataPengumuman.length === 0) {
+            listPengumumanEl.innerHTML = `
+                <li style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                    <span style="color: #fbbf24; font-weight: 600; font-size: 0.85rem;">📌 Info Bengkel</span>
+                    <div class="ket-kas" style="color: var(--text-light);">Pastikan alat bengkel dikembalikan ke lemari setelah praktik selesai.</div>
+                </li>`;
+            return;
+        }
+
+        listPengumumanEl.innerHTML = dataPengumuman.map((item, idx) => `
+            <li style="align-items: flex-start; gap: 8px;">
+                <div style="flex: 1;">
+                    <span style="color: #fbbf24; font-weight: 600; font-size: 0.82rem;">📌 ${item.waktu}</span>
+                    <div class="ket-kas" style="color: var(--text-light);">${item.teks}</div>
+                </div>
+                ${isAdm ? `<button type="button" class="btn-hapus-pengumuman btn-hapus-item" data-idx="${idx}">✕</button>` : ''}
+            </li>
+        `).join('');
+
+        document.querySelectorAll('.btn-hapus-pengumuman').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const i = parseInt(this.getAttribute('data-idx'));
+                dataPengumuman.splice(i, 1);
+                localStorage.setItem('pengumuman_xte1', JSON.stringify(dataPengumuman));
+                renderPengumuman();
+            });
+        });
+    }
+
+    if (btnPostingPengumuman) {
+        btnPostingPengumuman.addEventListener('click', () => {
+            const input = document.getElementById('inputPengumumanBaru');
+            const teks = input.value.trim();
+            if (!teks) return alert('Isi pengumuman terlebih dahulu!');
+            const waktu = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            dataPengumuman.unshift({ teks, waktu });
+            localStorage.setItem('pengumuman_xte1', JSON.stringify(dataPengumuman));
+            input.value = '';
+            renderPengumuman();
+            tampilkanToast('📌 Pengumuman dipasang!');
+        });
+    }
+    renderPengumuman();
+
+    // Lightbox Galeri Foto
+    document.querySelectorAll('.galeri-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const img = this.querySelector('img');
+            const overlay = this.querySelector('.overlay');
+            const lb = document.getElementById('galleryLightbox');
+            if (img && lb) {
+                document.getElementById('lightboxImg').src = img.src;
+                document.getElementById('lightboxCaption').textContent = overlay ? overlay.textContent : '';
+                lb.style.display = 'flex';
+            }
         });
     });
 
-    const searchInput = document.getElementById("searchSiswa");
-    if (searchInput) {
-        searchInput.addEventListener('keyup', function() {
-            const f = this.value.toLowerCase();
-            document.querySelectorAll("#tabelSiswa tbody tr").forEach(r => {
-                r.style.display = r.textContent.toLowerCase().includes(f) ? "" : "none";
-            });
-        });
-    }
-
-    // 5. KAS KELAS + MODE ADMIN BENDAHARA (FIREBASE AUTH & REALTIME DB)
-    let isAdmin = sessionStorage.getItem('admin_xte1') === 'true' && !!getAuthToken();
-    let dataKas = [];
-
-    function cekStatusAdmin() {
-        const btnToggle = document.getElementById('btnToggleAdmin');
-        document.querySelectorAll('.admin-only').forEach(el => {
-            el.style.display = isAdmin ? (el.classList.contains('kas-form') ? 'flex' : 'inline-block') : 'none';
-        });
-        if (btnToggle) {
-            btnToggle.textContent = isAdmin ? '🔓 Keluar Admin' : '🔒 Login Pengurus';
+    // Kuis Elektronika Interaktif
+    const bankSoalKuis = [
+        {
+            tanya: "Berapa nilai resistor dengan gelang warna: Cokelat - Hitam - Merah - Emas?",
+            opsi: ["100 Ω ±5%", "1 kΩ ±5%", "10 kΩ ±5%", "220 Ω ±5%"],
+            benar: 1,
+            visual: ['#8B4513', '#000000', '#ef4444', '#eab308']
+        },
+        {
+            tanya: "Jika tegangan V = 12 Volt dan hambatan R = 4 Ohm, berapa kuat arus (I) yang mengalir?",
+            opsi: ["48 Ampere", "0.33 Ampere", "3 Ampere", "8 Ampere"],
+            benar: 2
+        },
+        {
+            tanya: "Kode angka '104' pada badan kapasitor keramik memiliki nilai kapasitansi sebesar...",
+            opsi: ["104 pF", "10 nF", "100 nF (0.1 µF)", "10 µF"],
+            benar: 2
+        },
+        {
+            tanya: "Berapa nilai resistor dengan gelang warna: Merah - Merah - Cokelat - Emas?",
+            opsi: ["220 Ω ±5%", "2.2 kΩ ±5%", "22 Ω ±5%", "330 Ω ±5%"],
+            benar: 0,
+            visual: ['#ef4444', '#ef4444', '#8B4513', '#eab308']
+        },
+        {
+            tanya: "Komponen elektronika yang berfungsi menyearahkan arus AC menjadi DC adalah...",
+            opsi: ["Resistor", "Induktor", "Dioda", "Potensiometer"],
+            benar: 2
+        },
+        {
+            tanya: "Berapa nilai resistor dengan gelang warna: Kuning - Ungu - Oranye - Emas?",
+            opsi: ["4.7 kΩ ±5%", "47 kΩ ±5%", "470 Ω ±5%", "470 kΩ ±5%"],
+            benar: 1,
+            visual: ['#eab308', '#a855f7', '#f97316', '#eab308']
+        },
+        {
+            tanya: "Alat ukur yang digunakan untuk melihat bentuk gelombang sinyal listrik adalah...",
+            opsi: ["Avometer", "Osiloskop", "Tang Ampere", "Megger"],
+            benar: 1
         }
-    }
+    ];
 
-    const btnToggleAdmin = document.getElementById('btnToggleAdmin');
-    if (btnToggleAdmin) {
-        btnToggleAdmin.addEventListener('click', async function() {
-            if (isAdmin) {
-                isAdmin = false;
-                sessionStorage.removeItem('admin_xte1');
-                tutupBannerAdmin();
-                cekStatusAdmin();
-                renderKas();
-            } else {
-                const email = prompt('Masukkan Email Pengurus:');
-                if (!email) return;
-                const pass = prompt('Masukkan Password Pengurus:');
-                if (!pass) return;
+    let skorKuis = 0;
+    let streakKuis = 0;
+    let idxSoal = 0;
 
-                try {
-                    await loginFirebaseAuth(email.trim(), pass.trim());
-                    isAdmin = true;
-                    sessionStorage.setItem('admin_xte1', 'true');
-                    cekStatusAdmin();
-                    renderKas();
-                    renderTugas();
-                    renderPinjaman();
-                    renderSaran();
-                    alert('Mode Admin Aktif!');
-                } catch (err) {
-                    alert(err.message);
+    function muatSoalKuis() {
+        const qEl = document.getElementById('quizQuestion');
+        const optEl = document.getElementById('quizOptions');
+        const visEl = document.getElementById('quizVisual');
+        const fbEl = document.getElementById('quizFeedback');
+        const btnNext = document.getElementById('btnNextQuestion');
+        if (!qEl || !optEl) return;
+
+        const soal = bankSoalKuis[idxSoal % bankSoalKuis.length];
+        qEl.textContent = soal.tanya;
+        fbEl.textContent = '';
+        btnNext.style.display = 'none';
+
+        if (soal.visual) {
+            visEl.innerHTML = `
+                <div style="display:flex;align-items:center;">
+                    <div style="width:28px;height:5px;background:#94a3b8;"></div>
+                    <div style="width:150px;height:42px;background:#e2c08d;border-radius:10px;display:flex;justify-content:space-evenly;align-items:center;padding:0 12px;">
+                        <div style="width:10px;height:100%;background:${soal.visual[0]};"></div>
+                        <div style="width:10px;height:100%;background:${soal.visual[1]};"></div>
+                        <div style="width:10px;height:100%;background:${soal.visual[2]};"></div>
+                        <div style="width:10px;height:100%;background:${soal.visual[3]};margin-left:10px;"></div>
+                    </div>
+                    <div style="width:28px;height:5px;background:#94a3b8;"></div>
+                </div>`;
+        } else {
+            visEl.innerHTML = '';
+        }
+
+        optEl.innerHTML = '';
+        soal.opsi.forEach((teksOpsi, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt-btn';
+            btn.textContent = teksOpsi;
+            btn.addEventListener('click', (e) => {
+                const semuaBtn = optEl.querySelectorAll('button');
+                semuaBtn.forEach(b => b.disabled = true);
+
+                if (i === soal.benar) {
+                    btn.classList.add('correct');
+                    skorKuis += 10;
+                    streakKuis++;
+                    fbEl.style.color = '#10b981';
+                    fbEl.textContent = '✅ Tepat Sekali! +10 Poin';
+                    buatPercikanListrik(e.clientX, e.clientY);
+                } else {
+                    btn.classList.add('wrong');
+                    semuaBtn[soal.benar].classList.add('correct');
+                    streakKuis = 0;
+                    fbEl.style.color = '#ef4444';
+                    fbEl.textContent = `❌ Kurang tepat! Jawaban yang benar: ${soal.opsi[soal.benar]}`;
                 }
-            }
-        });
-    }
 
-    function formatRupiah(a = 0) {
-        const prefix = a < 0 ? '-Rp ' : 'Rp ';
-        return prefix + Math.abs(a).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    }
-
-    async function muatKasOnline() {
-        try {
-            const raw = await fbGet('kas');
-            if (raw && typeof raw === 'object') {
-                dataKas = Object.entries(raw).map(([id, val]) => ({ id, ...val })).reverse();
-            } else {
-                dataKas = [];
-            }
-            renderKas();
-        } catch (e) {
-            console.error('Gagal muat kas online:', e);
-        }
-    }
-
-    function renderKas() {
-        const listEl = document.getElementById('riwayatKas');
-        const saldoEl = document.getElementById('totalSaldo');
-        const updateEl = document.getElementById('lastUpdate');
-        if (!listEl) return;
-
-        let saldo = 0;
-        listEl.innerHTML = dataKas.length ? '' : '<li class="kosong-info">Belum ada riwayat transaksi.</li>';
-
-        dataKas.forEach((item) => {
-            saldo += item.jenis === 'masuk' ? item.nominal : -item.nominal;
-            const li = document.createElement('li');
-            const tombolHapus = isAdmin ? `<button type="button" class="btn-hapus-item" data-id="${item.id}">Hapus</button>` : '';
-            
-            li.innerHTML = `
-                <div>
-                    <span class="${item.jenis === 'masuk' ? 'plus' : 'minus'}">
-                        ${item.jenis === 'masuk' ? '+' : '-'} ${formatRupiah(item.nominal)}
-                    </span>
-                    <div class="ket-kas">${item.keterangan} <small style="opacity:0.7">${item.waktu ? '(' + item.waktu + ')' : ''}</small></div>
-                </div>
-                ${tombolHapus}
-            `;
-            listEl.appendChild(li);
-        });
-
-        if (saldoEl) saldoEl.textContent = formatRupiah(saldo);
-        if (updateEl) {
-            updateEl.textContent = dataKas.length > 0
-                ? `Terakhir diperbarui: ${dataKas[0].waktu || 'Baru saja'}`
-                : 'Belum ada transaksi';
-        }
-
-        document.querySelectorAll('.btn-hapus-item').forEach(b => {
-            b.addEventListener('click', function() {
-                if (!isAdmin) return;
-                const itemId = this.getAttribute('data-id');
-                konfirmasiModern('Hapus transaksi ini secara permanen?', async () => {
-                    try {
-                        await fbDelete('kas/' + itemId, true);
-                        await muatKasOnline();
-                        tampilkanToast('Transaksi berhasil dihapus');
-                    } catch (err) {
-                        alert('Gagal menghapus transaksi: ' + err.message);
-                    }
-                });
+                document.getElementById('quizScore').textContent = skorKuis;
+                document.getElementById('quizStreak').textContent = `${streakKuis} 🔥`;
+                btnNext.style.display = 'block';
             });
+            optEl.appendChild(btn);
         });
     }
 
-    const btnSimpan = document.getElementById('btnSimpanKas');
-    if (btnSimpan) {
-        btnSimpan.addEventListener('click', async function() {
-            if (!isAdmin) return alert('Akses ditolak! Login pengurus terlebih dahulu.');
-            const nom = parseInt(document.getElementById('nominalKas').value);
-            const ket = document.getElementById('keteranganKas').value.trim();
-
-            if (!nom || nom <= 0 || !ket) return alert('Lengkapi nominal dan keterangan!');
-
-            const sekarang = new Date().toLocaleDateString('id-ID', {
-                day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-            });
-
-            btnSimpan.disabled = true;
-            try {
-                await fbPost('kas', {
-                    jenis: document.getElementById('jenisTransaksi').value,
-                    nominal: nom,
-                    keterangan: ket,
-                    waktu: sekarang
-                }, true);
-
-                document.getElementById('nominalKas').value = '';
-                document.getElementById('keteranganKas').value = '';
-                await muatKasOnline();
-                alert('Transaksi berhasil disimpan ke database online!');
-            } catch (err) {
-                alert('Gagal menyimpan kas: ' + err.message);
-            } finally {
-                btnSimpan.disabled = false;
-            }
+    const btnNextQuestion = document.getElementById('btnNextQuestion');
+    if (btnNextQuestion) {
+        btnNextQuestion.addEventListener('click', () => {
+            idxSoal++;
+            muatSoalKuis();
         });
     }
+    muatSoalKuis();
 
-    const btnReset = document.getElementById('btnResetKas');
-    if (btnReset) {
-        btnReset.addEventListener('click', function() {
-            if (!isAdmin) return;
-            konfirmasiModern('Yakin ingin menghapus seluruh riwayat kas di database online?', async () => {
-                try {
-                    await fbDelete('kas', true);
-                    await muatKasOnline();
-                    tampilkanToast('Seluruh riwayat kas berhasil direset');
-                } catch (err) {
-                    alert('Gagal mereset kas: ' + err.message);
+    // Spin & Pick Siswa Acak
+    const btnSpinSiswa = document.getElementById('btnSpinSiswa');
+    if (btnSpinSiswa) {
+        btnSpinSiswa.addEventListener('click', (e) => {
+            const hasilEl = document.getElementById('hasilSpinSiswa');
+            const hintEl = document.getElementById('spinRoleHint');
+            btnSpinSiswa.disabled = true;
+            hintEl.textContent = 'Mengacak nama siswa...';
+
+            let putaran = 0;
+            const totalPutaran = 22;
+            const interval = setInterval(() => {
+                const s = daftarSiswa[Math.floor(Math.random() * daftarSiswa.length)];
+                hasilEl.textContent = `${s[0]}. ${s[2]}`;
+                putaran++;
+                if (putaran >= totalPutaran) {
+                    clearInterval(interval);
+                    hintEl.textContent = '🎉 Siswa Terpilih:';
+                    btnSpinSiswa.disabled = false;
+                    buatPercikanListrik(e.clientX, e.clientY);
                 }
-            });
+            }, 65);
         });
     }
 
-    cekStatusAdmin();
-    muatKasOnline();
-
-    // 6. WIDGET JADWAL & PIKET HARI INI OTOMATIS
+    // Jadwal & Piket Hari Ini
     const jadwalPiket = {
         "Senin": ["Faisal (Faizal Al-Farizi)", "Luis (Luis Vidik Nurkhalik)", "Ardi (Muhamad Ardiansyahbana)", "Septian (Pikri Septian)", "Alip (Alif Aliyudin)", "Nadin (Nadien Sulistia)", "Rafa (Muhamad Rafa Alfarizi)"],
         "Selasa": ["Mamat (Rahmat Hidayat)", "Putra (Nazril Noviana Putra)", "Firli (Muhamad Firli)", "Lia (Adelia Putri Febriani)", "Randi (Kaysa Azhar Randi)", "Ajil (Nazila Zaher Saputra)", "Zibril (Muhamad Zibril)"],
@@ -434,9 +613,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!labelHari || !listMapel || !listPiket) return;
 
         const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-        const sekarang = new Date();
-        const hariIni = namaHari[sekarang.getDay()];
-
+        const hariIni = namaHari[new Date().getDay()];
         labelHari.textContent = hariIni;
 
         if (jadwalPelajaran[hariIni]) {
@@ -447,794 +624,26 @@ document.addEventListener('DOMContentLoaded', function() {
             listPiket.innerHTML = `<li style="color: var(--text-muted);">Tidak ada jadwal piket hari ini.</li>`;
         }
     }
-
     renderHariIni();
 
-    // 7. FITUR DAFTAR TUGAS & PR + LINK GOOGLE DRIVE (DATABASE ONLINE FIREBASE)
-    let dataTugas = [];
-
-    async function muatTugasOnline() {
-        try {
-            const raw = await fbGet('tugas');
-            if (raw && typeof raw === 'object') {
-                dataTugas = Object.entries(raw).map(([id, val]) => ({ id, ...val })).reverse();
-            } else {
-                dataTugas = [];
-            }
-            renderTugas();
-        } catch (e) {
-            console.error('Gagal muat tugas online:', e);
-        }
-    }
-
-    function renderTugas() {
-        const listEl = document.getElementById('listTugas');
-        if (!listEl) return;
-        listEl.innerHTML = dataTugas.length ? '' : '<li class="kosong-info">Hore! Belum ada tugas atau PR aktif.</li>';
-
-        dataTugas.forEach((item) => {
-            const li = document.createElement('li');
-            li.style.alignItems = 'flex-start';
-
-            let driveHtml = '';
-            if (item.linkDrive) {
-                driveHtml = `
-                    <div style="margin-top: 8px;">
-                        <a href="${item.linkDrive}" target="_blank" rel="noopener noreferrer"
-                           style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 5px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; text-decoration: none; border: 1px solid var(--success);">
-                           📂 Buka File di Google Drive
-                        </a>
-                    </div>
-                `;
-            }
-
-            const btnSelesai = isAdmin ? `<button type="button" class="btn-hapus-tugas btn-hapus-item" data-id="${item.id}">Selesai</button>` : '';
-
-            li.innerHTML = `
-                <div style="flex: 1; padding-right: 10px;">
-                    <span style="color: var(--primary); font-weight: 600;">${item.mapel}</span>
-                    <div class="ket-kas" style="color: var(--text-light); margin-top: 4px;">${item.deskripsi}</div>
-                    <small style="color: #fbbf24; display: block; margin-top: 4px;">⏰ Deadline: ${item.deadline}</small>
-                    ${driveHtml}
-                </div>
-                ${btnSelesai}
-            `;
-            listEl.appendChild(li);
-        });
-
-        document.querySelectorAll('.btn-hapus-tugas').forEach(b => {
-            b.addEventListener('click', function() {
-                if (!isAdmin) return;
-                const itemId = this.getAttribute('data-id');
-                konfirmasiModern('Tandai tugas ini sudah selesai dan hapus dari database online?', async () => {
-                    try {
-                        await fbDelete('tugas/' + itemId, true);
-                        await muatTugasOnline();
-                        tampilkanToast('Tugas berhasil diselesaikan');
-                    } catch (err) {
-                        alert('Gagal menghapus tugas: ' + err.message);
-                    }
-                });
-            });
-        });
-    }
-
-    const btnTambahTugas = document.getElementById('btnTambahTugas');
-    if (btnTambahTugas) {
-        btnTambahTugas.addEventListener('click', async function() {
-            if (!isAdmin) return alert('Hanya pengurus yang dapat menambah tugas!');
-            const mapel = document.getElementById('mapelTugas').value.trim();
-            const desc = document.getElementById('deskripsiTugas').value.trim();
-            const deadline = document.getElementById('deadlineTugas').value;
-            let linkDrive = document.getElementById('linkDriveTugas').value.trim();
-
-            if (!mapel || !desc || !deadline) return alert('Lengkapi mata pelajaran, detail tugas, dan tanggal deadline!');
-
-            if (linkDrive && !/^https?:\/\//i.test(linkDrive)) {
-                linkDrive = 'https://' + linkDrive;
-            }
-
-            btnTambahTugas.disabled = true;
-            try {
-                await fbPost('tugas', { mapel, deskripsi: desc, deadline, linkDrive }, true);
-                document.getElementById('mapelTugas').value = '';
-                document.getElementById('deskripsiTugas').value = '';
-                document.getElementById('deadlineTugas').value = '';
-                document.getElementById('linkDriveTugas').value = '';
-                await muatTugasOnline();
-                alert('Tugas berhasil ditambahkan ke database online!');
-            } catch (err) {
-                alert('Gagal menambah tugas: ' + err.message);
-            } finally {
-                btnTambahTugas.disabled = false;
-            }
-        });
-    }
-    muatTugasOnline();
-
-    // 8. FITUR SARAN ANONIM (FIREBASE + CLOUDFLARE WORKER TELEGRAM + WHATSAPP)
-    let dataSaran = [];
-
-    async function muatSaranOnline() {
-        try {
-            const raw = await fbGet('saran');
-            if (raw && typeof raw === 'object') {
-                dataSaran = Object.entries(raw).map(([id, val]) => ({ id, ...val })).reverse();
-            } else {
-                dataSaran = [];
-            }
-            renderSaran();
-        } catch (e) {
-            console.error('Gagal muat saran online:', e);
-        }
-    }
-
-    function pastikanMenuHapusSaran(listEl) {
-        if (!listEl || !listEl.parentElement) return null;
-        let toolbar = document.getElementById('toolbarHapusSaran');
-        if (!toolbar) {
-            toolbar = document.createElement('div');
-            toolbar.id = 'toolbarHapusSaran';
-            toolbar.style.cssText = 'display: flex; justify-content: flex-end; margin-bottom: 10px;';
-
-            const btnHapusSemua = document.createElement('button');
-            btnHapusSemua.type = 'button';
-            btnHapusSemua.id = 'btnHapusSemuaSaran';
-            btnHapusSemua.textContent = '🗑️ Kosongkan Papan Saran';
-            btnHapusSemua.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;';
-
-            btnHapusSemua.addEventListener('click', function() {
-                if (!isAdmin) return alert('Hanya pengurus yang login yang dapat mengosongkan papan saran!');
-                konfirmasiModern('Yakin ingin menghapus seluruh saran di papan secara online?', async () => {
-                    try {
-                        await fbDelete('saran', true);
-                        await muatSaranOnline();
-                        alert('Papan saran berhasil dikosongkan!');
-                    } catch (err) {
-                        alert('Gagal mengosongkan papan saran: ' + err.message);
-                    }
-                });
-            });
-
-            toolbar.appendChild(btnHapusSemua);
-            listEl.parentElement.insertBefore(toolbar, listEl);
-        }
-        return toolbar;
-    }
-
-    function renderSaran() {
-        const listEl = document.getElementById('listSaran');
-        if (!listEl) return;
-
-        const toolbar = pastikanMenuHapusSaran(listEl);
-        if (toolbar) {
-            toolbar.style.display = (dataSaran.length > 0 && isAdmin) ? 'flex' : 'none';
-        }
-
-        listEl.innerHTML = '';
-        if (dataSaran.length === 0) {
-            listEl.innerHTML = '<li class="kosong-info">Belum ada saran masuk. Jadilah yang pertama!</li>';
-            return;
-        }
-
-        dataSaran.forEach((item) => {
-            const li = document.createElement('li');
-            li.style.cssText = 'display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;';
-
-            const contentWrap = document.createElement('div');
-            contentWrap.style.flex = '1';
-
-            const spanHeader = document.createElement('span');
-            spanHeader.style.cssText = 'font-size: 0.78rem; color: var(--primary); font-weight: 600; display: block;';
-            spanHeader.textContent = item.kategori + ' • ' + item.waktu;
-
-            const divPesan = document.createElement('div');
-            divPesan.className = 'ket-kas';
-            divPesan.style.cssText = 'color: var(--text-light); margin-top: 4px;';
-            divPesan.textContent = '"' + item.pesan + '"';
-
-            contentWrap.appendChild(spanHeader);
-            contentWrap.appendChild(divPesan);
-            li.appendChild(contentWrap);
-
-            if (isAdmin) {
-                const btnHapusSatu = document.createElement('button');
-                btnHapusSatu.type = 'button';
-                btnHapusSatu.textContent = 'Hapus';
-                btnHapusSatu.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; flex-shrink: 0;';
-
-                btnHapusSatu.addEventListener('click', function() {
-                    konfirmasiModern('Hapus saran ini dari database online?', async () => {
-                        try {
-                            await fbDelete('saran/' + item.id, true);
-                            await muatSaranOnline();
-                            tampilkanToast('Saran berhasil dihapus');
-                        } catch (err) {
-                            alert('Gagal menghapus saran: ' + err.message);
-                        }
-                    });
-                });
-                li.appendChild(btnHapusSatu);
-            }
-
-            listEl.appendChild(li);
-        });
-    }
-
-    async function kirimKeTelegram(kategori, pesan) {
-        if (!WORKER_TELEGRAM_URL || WORKER_TELEGRAM_URL.includes('username-anda')) {
-            console.warn('URL Cloudflare Worker Telegram belum dikonfigurasi.');
-            return;
-        }
-
-        const response = await fetch(WORKER_TELEGRAM_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ kategori, pesan })
-        });
-
-        const data = await response.json();
-        if (!data.ok) {
-            throw new Error(data.error || data.description || 'Gagal mengirim ke Telegram');
-        }
-    }
-
-    const btnKirimSaran = document.getElementById('btnKirimSaran');
-    if (btnKirimSaran) {
-        btnKirimSaran.addEventListener('click', async function () {
-            const kat = document.getElementById('kategoriSaran').value;
-            const inputPesan = document.getElementById('isiSaran');
-            const pesan = inputPesan.value.trim();
-
-            if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
-
-            const teksAsli = btnKirimSaran.textContent;
-            btnKirimSaran.disabled = true;
-            btnKirimSaran.textContent = 'Mengirim...';
-
-            try {
-                const waktu = new Date().toLocaleDateString('id-ID', {
-                    day: '2-digit',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
-
-                await fbPost('saran', { kategori: kat, pesan: pesan, waktu: waktu }, false);
-
-                try {
-                    await kirimKeTelegram(kat, pesan);
-                } catch (tgErr) {
-                    console.warn('Peringatan Telegram:', tgErr);
-                }
-
-                inputPesan.value = '';
-                await muatSaranOnline();
-
-                alert('Saran anonim berhasil diposting ke papan online & terkirim ke Ketua Kelas!');
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Gagal mengirim saran: ' + error.message);
-            } finally {
-                btnKirimSaran.disabled = false;
-                btnKirimSaran.textContent = teksAsli;
-            }
-        });
-    }
-
-    const btnKirimWaSaran = document.getElementById('btnKirimWaSaran');
-    if (btnKirimWaSaran) {
-        btnKirimWaSaran.addEventListener('click', function() {
-            const kat = document.getElementById('kategoriSaran').value;
-            const inputPesan = document.getElementById('isiSaran');
-            const pesan = inputPesan.value.trim();
-
-            if (!pesan) return alert('Tulis pesan saran terlebih dahulu!');
-
-            const nomorWaKetua = '6285643830478';
-
-            const teksWa = `*SARAN KELAS WEB X TE 1*\n\n` +
-                           `*Kategori:* ${kat}\n` +
-                           `*Pesan:*\n"${pesan}"`;
-
-            window.open(`https://wa.me/${nomorWaKetua}?text=${encodeURIComponent(teksWa)}`, '_blank');
-        });
-    }
-
-    muatSaranOnline();
-
-    // 9. KALKULATOR RESISTOR 4-GELANG
-    function hitungResistor() {
-        const g1 = document.getElementById('gelang1');
-        const g2 = document.getElementById('gelang2');
-        const g3 = document.getElementById('gelang3');
-        const g4 = document.getElementById('gelang4');
-        if (!g1 || !g2 || !g3 || !g4) return;
-
-        const [val1, col1] = g1.value.split('|');
-        const [val2, col2] = g2.value.split('|');
-        const [mult, col3] = g3.value.split('|');
-        const [tol, col4]  = g4.value.split('|');
-
-        document.getElementById('visGelang1').style.background = col1;
-        document.getElementById('visGelang2').style.background = col2;
-        document.getElementById('visGelang3').style.background = col3;
-        document.getElementById('visGelang4').style.background = col4;
-
-        const ohm = (parseInt(val1) * 10 + parseInt(val2)) * parseFloat(mult);
-        let tampil = '';
-
-        if (ohm >= 1000000) {
-            tampil = (ohm / 1000000) + ' MΩ';
-        } else if (ohm >= 1000) {
-            tampil = (ohm / 1000) + ' kΩ';
-        } else {
-            tampil = parseFloat(ohm.toFixed(2)) + ' Ω';
-        }
-
-        document.getElementById('hasilResistor').textContent = `${tampil} ${tol}`;
-    }
-
-    ['gelang1', 'gelang2', 'gelang3', 'gelang4'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', hitungResistor);
-    });
-
-    // 10. KALKULATOR HUKUM OHM
-    const btnHitungOhm = document.getElementById('btnHitungOhm');
-    if (btnHitungOhm) {
-        btnHitungOhm.addEventListener('click', function() {
-            let v = parseFloat(document.getElementById('ohmV').value);
-            let i = parseFloat(document.getElementById('ohmI').value);
-            let r = parseFloat(document.getElementById('ohmR').value);
-
-            const terisi = [!isNaN(v), !isNaN(i), !isNaN(r)].filter(Boolean).length;
-            if (terisi !== 2) {
-                return alert('Isi tepat 2 nilai (V, I, atau R) dan kosongkan 1 kolom yang dicari!');
-            }
-
-            if (isNaN(v)) {
-                v = i * r;
-            } else if (isNaN(i)) {
-                if (r === 0) return alert('Hambatan (R) tidak boleh 0!');
-                i = v / r;
-            } else if (isNaN(r)) {
-                if (i === 0) return alert('Arus (I) tidak boleh 0!');
-                r = v / i;
-            }
-
-            const p = v * i;
-            const fmt = (n = 0) => parseFloat(n.toFixed(3));
-
-            document.getElementById('hasilOhm').textContent = `V = ${fmt(v)} V  |  I = ${fmt(i)} A  |  R = ${fmt(r)} Ω`;
-            document.getElementById('hasilDaya').textContent = `Daya Listrik (P): ${fmt(p)} Watt`;
-        });
-    }
-
-    const btnResetOhm = document.getElementById('btnResetOhm');
-    if (btnResetOhm) {
-        btnResetOhm.addEventListener('click', function() {
-            document.getElementById('ohmV').value = '';
-            document.getElementById('ohmI').value = '';
-            document.getElementById('ohmR').value = '';
-            document.getElementById('hasilOhm').textContent = 'V = - | I = - | R = -';
-            document.getElementById('hasilDaya').textContent = 'Daya Listrik (P): - Watt';
-        });
-    }
-
-    // 11. FITUR INVENTARIS & PEMINJAMAN ALAT BENGKEL (DATABASE ONLINE FIREBASE)
-    const selectSiswaPinjam = document.getElementById('pilihSiswaPinjam');
-    if (selectSiswaPinjam) {
-        daftarSiswa.forEach(s => {
-            const opt = document.createElement('option');
-            opt.value = `${s[0]} - ${s[2]}`;
-            opt.textContent = `${s[0]}. ${s[2]}`;
-            selectSiswaPinjam.appendChild(opt);
-        });
-    }
-
-    let dataPinjaman = [];
-
-    async function muatPinjamanOnline() {
-        try {
-            const raw = await fbGet('pinjaman');
-            if (raw && typeof raw === 'object') {
-                dataPinjaman = Object.entries(raw).map(([id, val]) => ({ id, ...val })).reverse();
-            } else {
-                dataPinjaman = [];
-            }
-            renderPinjaman();
-        } catch (e) {
-            console.error('Gagal muat pinjaman online:', e);
-        }
-    }
-
-    function renderPinjaman() {
-        const listEl = document.getElementById('listPinjaman');
-        if (!listEl) return;
-
-        listEl.innerHTML = dataPinjaman.length ? '' : '<li class="kosong-info">Semua alat bengkel lengkap di lemari.</li>';
-
-        dataPinjaman.forEach((item) => {
-            const li = document.createElement('li');
-            const btnKembali = isAdmin ? `<button type="button" class="btn-kembali-alat btn-reset" data-id="${item.id}">Kembalikan</button>` : '';
-            li.innerHTML = `
-                <div>
-                    <span style="color: var(--primary); font-weight: 600;">${item.alat}</span>
-                    <div class="ket-kas" style="color: var(--text-light);">Peminjam: <strong>${item.peminjam}</strong></div>
-                    <small style="color: var(--text-muted);">🕒 Dipinjam: ${item.waktu}</small>
-                </div>
-                ${btnKembali}
-            `;
-            listEl.appendChild(li);
-        });
-
-        document.querySelectorAll('.btn-kembali-alat').forEach(btn => {
-            btn.addEventListener('click', function() {
-                if (!isAdmin) return;
-                const itemId = this.getAttribute('data-id');
-                konfirmasiModern('Konfirmasi bahwa alat ini sudah dikembalikan?', async () => {
-                    try {
-                        await fbDelete('pinjaman/' + itemId, true);
-                        await muatPinjamanOnline();
-                        alert('Alat berhasil dikembalikan!');
-                    } catch (err) {
-                        alert('Gagal memproses pengembalian: ' + err.message);
-                    }
-                });
-            });
-        });
-    }
-
-    const btnCatatPinjam = document.getElementById('btnCatatPinjam');
-    if (btnCatatPinjam) {
-        btnCatatPinjam.addEventListener('click', async function() {
-            if (!isAdmin) return alert('Hanya pengurus yang dapat mencatat peminjaman alat!');
-            const peminjam = document.getElementById('pilihSiswaPinjam').value;
-            const alat = document.getElementById('namaAlatPinjam').value.trim();
-
-            if (!peminjam || !alat) return alert('Pilih nama peminjam dan isi nama alat!');
-
-            const waktu = new Date().toLocaleDateString('id-ID', {
-                day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
-            });
-
-            btnCatatPinjam.disabled = true;
-            try {
-                await fbPost('pinjaman', { peminjam, alat, waktu }, true);
-                document.getElementById('pilihSiswaPinjam').value = '';
-                document.getElementById('namaAlatPinjam').value = '';
-                await muatPinjamanOnline();
-                alert('Peminjaman alat berhasil dicatat ke database online!');
-            } catch (err) {
-                alert('Gagal mencatat peminjaman: ' + err.message);
-            } finally {
-                btnCatatPinjam.disabled = false;
-            }
-        });
-    }
-    muatPinjamanOnline();
-
-    // 12. FITUR ABSENSI HARIAN ONLINE + PROTEKSI PENGURUS (FIREBASE)
-    let isSekretaris = sessionStorage.getItem('sekretaris_xte1') === 'true' && !!getAuthToken();
-
-    const nowObj = new Date();
-    const kodeTanggalHariIni = nowObj.getFullYear() + '-' +
-        String(nowObj.getMonth() + 1).padStart(2, '0') + '-' +
-        String(nowObj.getDate()).padStart(2, '0');
-
-    const tanggalAbsenEl = document.getElementById('tanggalAbsenHariIni');
-    const opsiTanggal = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-    const teksTanggalHariIni = nowObj.toLocaleDateString('id-ID', opsiTanggal);
-    if (tanggalAbsenEl) tanggalAbsenEl.textContent = teksTanggalHariIni;
-
-    let dataAbsen = {};
-    daftarSiswa.forEach(s => {
-        dataAbsen[s[0]] = 'H';
-    });
-
-    async function muatAbsensiOnline() {
-        try {
-            const raw = await fbGet('absensi/' + kodeTanggalHariIni);
-            if (raw && typeof raw === 'object') {
-                const sumberData = (raw.data && typeof raw.data === 'object') ? raw.data : raw;
-                daftarSiswa.forEach(s => {
-                    if (sumberData[s[0]]) dataAbsen[s[0]] = sumberData[s[0]];
-                });
-            }
-            renderAbsensi();
-        } catch (e) {
-            console.error('Gagal muat absensi online:', e);
-            renderAbsensi();
-        }
-    }
-
-    async function simpanAbsensiOnline() {
-        try {
-            await fbPut('absensi/' + kodeTanggalHariIni, {
-                tanggal: kodeTanggalHariIni,
-                data: dataAbsen
-            }, true);
-            tampilkanToast('Absensi tersimpan');
-        } catch (e) {
-            console.error('Gagal menyimpan absensi ke Firebase:', e);
-            alert('Gagal menyimpan absensi online: ' + e.message);
-        }
-    }
-
-    function cekStatusSekretaris() {
-        const btnToggle = document.getElementById('btnToggleSekretaris');
-        const btnReset = document.getElementById('btnResetAbsen');
-
-        if (btnToggle) {
-            btnToggle.textContent = isSekretaris ? '🔓 Keluar Sekretaris' : '🔒 Login Sekretaris';
-            btnToggle.style.borderColor = isSekretaris ? 'var(--success)' : 'var(--primary)';
-            btnToggle.style.color = isSekretaris ? 'var(--success)' : 'var(--primary)';
-        }
-        if (btnReset) {
-            btnReset.style.display = isSekretaris ? 'inline-block' : 'none';
-        }
-    }
-
-    const btnToggleSekretaris = document.getElementById('btnToggleSekretaris');
-    if (btnToggleSekretaris) {
-        btnToggleSekretaris.addEventListener('click', async function() {
-            if (isSekretaris) {
-                isSekretaris = false;
-                sessionStorage.removeItem('sekretaris_xte1');
-                cekStatusSekretaris();
-                renderAbsensi();
-            } else {
-                const email = prompt('Masukkan Email Sekretaris/Pengurus:');
-                if (!email) return;
-                const pass = prompt('Masukkan Password:');
-                if (!pass) return;
-
-                try {
-                    await loginFirebaseAuth(email.trim(), pass.trim());
-                    isSekretaris = true;
-                    isAdmin = true;
-                    sessionStorage.setItem('sekretaris_xte1', 'true');
-                    sessionStorage.setItem('admin_xte1', 'true');
-                    cekStatusSekretaris();
-                    cekStatusAdmin();
-                    renderAbsensi();
-                    alert('Mode Sekretaris Aktif!');
-                } catch (err) {
-                    alert(err.message);
-                }
-            }
-        });
-    }
-
-    function renderAbsensi() {
-        const tbody = document.getElementById('bodyAbsensi');
-        if (!tbody) return;
-
-        let cH = 0, cS = 0, cI = 0, cA = 0;
-        tbody.innerHTML = '';
-
-        daftarSiswa.forEach(s => {
-            const no = s[0];
-            const nama = s[2];
-            const status = dataAbsen[no] || 'H';
-
-            if (status === 'H') cH++;
-            else if (status === 'S') cS++;
-            else if (status === 'I') cI++;
-            else if (status === 'A') cA++;
-
-            const kunciAttr = isSekretaris ? '' : 'disabled style="opacity: 0.65; cursor: not-allowed;"';
-
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${no}</td>
-                <td>${nama}</td>
-                <td>
-                    <div class="absen-group">
-                        <button type="button" class="btn-status ${status === 'H' ? 'active-H' : ''}" data-no="${no}" data-st="H" ${kunciAttr}>H</button>
-                        <button type="button" class="btn-status ${status === 'S' ? 'active-S' : ''}" data-no="${no}" data-st="S" ${kunciAttr}>S</button>
-                        <button type="button" class="btn-status ${status === 'I' ? 'active-I' : ''}" data-no="${no}" data-st="I" ${kunciAttr}>I</button>
-                        <button type="button" class="btn-status ${status === 'A' ? 'active-A' : ''}" data-no="${no}" data-st="A" ${kunciAttr}>A</button>
-                    </div>
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-
-        const elH = document.getElementById('countHadir');
-        const elS = document.getElementById('countSakit');
-        const elI = document.getElementById('countIzin');
-        const elA = document.getElementById('countAlfa');
-        if (elH) elH.textContent = cH;
-        if (elS) elS.textContent = cS;
-        if (elI) elI.textContent = cI;
-        if (elA) elA.textContent = cA;
-
-        if (isSekretaris) {
-            document.querySelectorAll('.btn-status').forEach(btn => {
-                btn.addEventListener('click', async function() {
-                    const noSiswa = this.getAttribute('data-no');
-                    const statusBaru = this.getAttribute('data-st');
-                    dataAbsen[noSiswa] = statusBaru;
-                    renderAbsensi();
-                    await simpanAbsensiOnline();
-                });
-            });
-        }
-    }
-
-    const btnResetAbsen = document.getElementById('btnResetAbsen');
-    if (btnResetAbsen) {
-        btnResetAbsen.addEventListener('click', function() {
-            if (!isSekretaris) return alert('Aktifkan Mode Sekretaris terlebih dahulu!');
-            konfirmasiModern('Reset semua status kehadiran hari ini menjadi Hadir (H)?', async () => {
-                daftarSiswa.forEach(s => { dataAbsen[s[0]] = 'H'; });
-                renderAbsensi();
-                await simpanAbsensiOnline();
-            });
-        });
-    }
-
-    const btnKirimWaAbsen = document.getElementById('btnKirimWaAbsen');
-    if (btnKirimWaAbsen) {
-        btnKirimWaAbsen.addEventListener('click', function() {
-            let sakitList = [], izinList = [], alfaList = [];
-            let cH = 0;
-
-            daftarSiswa.forEach(s => {
-                const st = dataAbsen[s[0]];
-                if (st === 'H') cH++;
-                else if (st === 'S') sakitList.push(`- ${s[2]}`);
-                else if (st === 'I') izinList.push(`- ${s[2]}`);
-                else if (st === 'A') alfaList.push(`- ${s[2]}`);
-            });
-
-            let pesan = `*LAPORAN ABSENSI KELAS X TE 1*\n`;
-            pesan += `📅 ${teksTanggalHariIni}\n`;
-            pesan += `Total Siswa: ${daftarSiswa.length}\n\n`;
-            pesan += `✅ Hadir: ${cH}\n`;
-            pesan += `🤒 Sakit: ${sakitList.length}\n${sakitList.length ? sakitList.join('\n') + '\n' : ''}`;
-            pesan += `📩 Izin: ${izinList.length}\n${izinList.length ? izinList.join('\n') + '\n' : ''}`;
-            pesan += `❌ Alfa: ${alfaList.length}\n${alfaList.length ? alfaList.join('\n') + '\n' : ''}`;
-
-            window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank');
-        });
-    }
-
-    cekStatusSekretaris();
-    muatAbsensiOnline();
-
-    // 13. KALKULATOR KODE KAPASITOR (3 DIGIT)
-    const btnHitungKapasitor = document.getElementById('btnHitungKapasitor');
-    const inputKodeKap = document.getElementById('kodeKapasitor');
-
-    function hitungKapasitor() {
-        if (!inputKodeKap) return;
-        const kode = inputKodeKap.value.trim();
-        const tol = document.getElementById('toleransiKapasitor').value;
-
-        if (!/^\d{3}$/.test(kode)) {
-            return alert('Masukkan tepat 3 digit angka kode kapasitor (Contoh: 104, 223, 471)!');
-        }
-
-        const digit1 = parseInt(kode[0]);
-        const digit2 = parseInt(kode[1]);
-        const pengali = parseInt(kode[2]);
-
-        const nilaiPf = (digit1 * 10 + digit2) * Math.pow(10, pengali);
-        const nilaiNf = nilaiPf / 1000;
-        const nilaiUf = nilaiPf / 1000000;
-
-        const fmt = (num) => parseFloat(num.toPrecision(6)).toLocaleString('id-ID', { maximumFractionDigits: 6 });
-
-        let tampilUtama = '';
-        if (nilaiUf >= 1) {
-            tampilUtama = `${fmt(nilaiUf)} µF`;
-        } else if (nilaiNf >= 1) {
-            tampilUtama = `${fmt(nilaiNf)} nF (${fmt(nilaiUf)} µF)`;
-        } else {
-            tampilUtama = `${fmt(nilaiPf)} pF`;
-        }
-
-        document.getElementById('hasilKapasitorUtama').textContent = tampilUtama;
-        document.getElementById('hasilKapasitorDetail').textContent = `${fmt(nilaiPf)} pF  |  Toleransi: ${tol}`;
-    }
-
-    if (btnHitungKapasitor) {
-        btnHitungKapasitor.addEventListener('click', hitungKapasitor);
-    }
-
-    if (inputKodeKap) {
-        inputKodeKap.addEventListener('input', function() {
-            this.value = this.value.replace(/[^0-9]/g, '');
-            if (this.value.length === 3) {
-                hitungKapasitor();
-            }
-        });
-    }
-
-    // 14. GENERATOR KELOMPOK PRAKTIK OTOMATIS
-    let hasilKelompokTerakhir = [];
-
-    const btnAcakKelompok = document.getElementById('btnAcakKelompok');
-    if (btnAcakKelompok) {
-        btnAcakKelompok.addEventListener('click', function() {
-            const jmlKel = parseInt(document.getElementById('jumlahKelompok').value);
-            const gridEl = document.getElementById('hasilKelompokGrid');
-            const btnWa = document.getElementById('btnShareKelompokWa');
-
-            let siswaAcak = daftarSiswa.map(s => s[2]);
-            for (let i = siswaAcak.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [siswaAcak[i], siswaAcak[j]] = [siswaAcak[j], siswaAcak[i]];
-            }
-
-            hasilKelompokTerakhir = Array.from({ length: jmlKel }, () => []);
-
-            siswaAcak.forEach((nama, idx) => {
-                hasilKelompokTerakhir[idx % jmlKel].push(nama);
-            });
-
-            gridEl.innerHTML = hasilKelompokTerakhir.map((anggota, index) => `
-                <div class="jadwal-card">
-                    <h4>Kelompok ${index + 1} <small style="color: var(--text-muted); font-weight: 400;">(${anggota.length} orang)</small></h4>
-                    <ul>
-                        ${anggota.map((nama, i) => `<li>${i + 1}. ${nama}</li>`).join('')}
-                    </ul>
-                </div>
-            `).join('');
-
-            if (btnWa) btnWa.style.display = 'block';
-        });
-    }
-
-    const btnShareKelompokWa = document.getElementById('btnShareKelompokWa');
-    if (btnShareKelompokWa) {
-        btnShareKelompokWa.addEventListener('click', function() {
-            if (!hasilKelompokTerakhir.length) return;
-
-            let pesan = `*PEMBAGIAN KELOMPOK PRAKTIK X TE 1*\n\n`;
-            hasilKelompokTerakhir.forEach((anggota, index) => {
-                pesan += `*Kelompok ${index + 1}:*\n`;
-                anggota.forEach((nama, i) => {
-                    pesan += `${i + 1}. ${nama}\n`;
-                });
-                pesan += `\n`;
-            });
-
-            window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank');
-        });
-    }
-
-    // 15. SISTEM AUTENTIKASI LOGIN (PENGURUS VIA FIREBASE AUTH & SISWA VIA NIS)
+    // Sistem Login (Siswa & Pengurus)
     const loginOverlay = document.getElementById('loginOverlay');
     const labelUserAktif = document.getElementById('labelUserAktif');
     const btnLogout = document.getElementById('btnLogout');
     const btnOpenLogin = document.getElementById('btnOpenLogin');
     const btnCloseLogin = document.getElementById('btnCloseLogin');
+    const btnLandingLogin = document.getElementById('btnLandingLogin');
 
     if (btnOpenLogin && loginOverlay) {
-        btnOpenLogin.addEventListener('click', () => {
-            loginOverlay.classList.remove('hidden');
-        });
+        btnOpenLogin.addEventListener('click', () => loginOverlay.classList.remove('hidden'));
     }
-
-    if (btnCloseLogin && loginOverlay) {
-        btnCloseLogin.addEventListener('click', () => {
-            loginOverlay.classList.add('hidden');
-        });
-        loginOverlay.addEventListener('click', (e) => {
-            if (e.target === loginOverlay) {
-                loginOverlay.classList.add('hidden');
-            }
-        });
-    }
-
-    const btnLandingLogin = document.getElementById('btnLandingLogin');
     if (btnLandingLogin && loginOverlay) {
-        btnLandingLogin.addEventListener('click', () => {
-            loginOverlay.classList.remove('hidden');
+        btnLandingLogin.addEventListener('click', () => loginOverlay.classList.remove('hidden'));
+    }
+    if (btnCloseLogin && loginOverlay) {
+        btnCloseLogin.addEventListener('click', () => loginOverlay.classList.add('hidden'));
+        loginOverlay.addEventListener('click', (e) => {
+            if (e.target === loginOverlay) loginOverlay.classList.add('hidden');
         });
     }
 
@@ -1250,9 +659,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function terapkanSesiLogin() {
         const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
-        const boxTugas = document.getElementById('formTugasBox');
-        const boxAlat = document.getElementById('formInventarisBox');
-
         if (sesi) {
             if (loginOverlay) loginOverlay.classList.add('hidden');
             if (btnOpenLogin) btnOpenLogin.style.display = 'none';
@@ -1262,28 +668,14 @@ document.addEventListener('DOMContentLoaded', function() {
             if (sesi.role === 'admin' && getAuthToken()) {
                 document.body.classList.remove('role-siswa', 'role-guest');
                 document.body.classList.add('role-admin');
-                isAdmin = true;
-                isSekretaris = true;
                 sessionStorage.setItem('admin_xte1', 'true');
-                sessionStorage.setItem('sekretaris_xte1', 'true');
-
-                if (boxTugas) boxTugas.style.display = 'flex';
-                if (boxAlat) boxAlat.style.display = 'flex';
             } else {
                 document.body.classList.remove('role-admin', 'role-guest');
                 document.body.classList.add('role-siswa');
-                isAdmin = false;
-                isSekretaris = false;
                 tutupBannerAdmin();
                 sessionStorage.removeItem('admin_xte1');
-                sessionStorage.removeItem('sekretaris_xte1');
-                sessionStorage.removeItem('fb_id_token');
-                sessionStorage.removeItem('fb_refresh_token');
-
-                if (boxTugas) boxTugas.style.display = 'none';
-                if (boxAlat) boxAlat.style.display = 'none';
             }
-
+            renderPengumuman();
             bukaHalaman('home');
         } else {
             if (loginOverlay) loginOverlay.classList.add('hidden');
@@ -1293,25 +685,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
             document.body.classList.remove('role-siswa', 'role-admin');
             document.body.classList.add('role-guest');
-            isAdmin = false;
-            isSekretaris = false;
             tutupBannerAdmin();
             sessionStorage.removeItem('admin_xte1');
-            sessionStorage.removeItem('sekretaris_xte1');
-
-            if (boxTugas) boxTugas.style.display = 'none';
-            if (boxAlat) boxAlat.style.display = 'none';
-
+            renderPengumuman();
             bukaHalaman('landing');
         }
-
-        cekStatusAdmin();
-        renderKas();
-        cekStatusSekretaris();
-        renderAbsensi();
-        renderTugas();
-        renderPinjaman();
-        renderSaran();
     }
 
     const formLoginSiswa = document.getElementById('formLoginSiswa');
@@ -1320,13 +698,11 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             const nisInput = document.getElementById('inputNisSiswa').value.trim();
             const siswaCocok = daftarSiswa.find(s => s[1] === nisInput);
-
             if (siswaCocok) {
-                const namaPendek = siswaCocok[2].split(' ')[0];
                 sessionStorage.setItem('user_login_xte1', JSON.stringify({
                     role: 'siswa',
                     nis: siswaCocok[1],
-                    nama: namaPendek
+                    nama: siswaCocok[2].split(' ')[0]
                 }));
                 document.getElementById('inputNisSiswa').value = '';
                 terapkanSesiLogin();
@@ -1344,7 +720,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const email = document.getElementById('inputUserAdmin').value.trim();
             const password = document.getElementById('inputPinAdmin').value.trim();
             const btnSubmit = formLoginAdmin.querySelector('button[type="submit"]');
-
             if (btnSubmit) btnSubmit.disabled = true;
             try {
                 await loginFirebaseAuth(email, password);
@@ -1371,7 +746,6 @@ document.addEventListener('DOMContentLoaded', function() {
             konfirmasiModern('Yakin ingin keluar dari akun?', () => {
                 sessionStorage.removeItem('user_login_xte1');
                 sessionStorage.removeItem('admin_xte1');
-                sessionStorage.removeItem('sekretaris_xte1');
                 sessionStorage.removeItem('fb_id_token');
                 sessionStorage.removeItem('fb_refresh_token');
                 terapkanSesiLogin();
@@ -1380,203 +754,30 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     terapkanSesiLogin();
-
-    // 16. REGISTRASI SERVICE WORKER & TOMBOL INSTALL APLIKASI (PWA)
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js')
-                .then(reg => console.log('Service Worker terdaftar:', reg.scope))
-                .catch(err => console.error('Service Worker gagal:', err));
-        });
-    }
-
-    let deferredPrompt = null;
-    const btnInstallPwa = document.createElement('button');
-    btnInstallPwa.id = 'btnInstallPwa';
-    btnInstallPwa.type = 'button';
-    btnInstallPwa.innerHTML = '📲 Install Aplikasi';
-    btnInstallPwa.style.cssText = [
-        'position: fixed',
-        'bottom: 20px',
-        'right: 20px',
-        'z-index: 999',
-        'display: none',
-        'align-items: center',
-        'gap: 8px',
-        'padding: 12px 18px',
-        'background: linear-gradient(135deg, #0ea5e9, #0284c7)',
-        'color: #ffffff',
-        'border: none',
-        'border-radius: 50px',
-        'font-family: inherit',
-        'font-size: 0.9rem',
-        'font-weight: 700',
-        'cursor: pointer',
-        'box-shadow: 0 8px 20px rgba(14, 165, 233, 0.4)'
-    ].join(';');
-    document.body.appendChild(btnInstallPwa);
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        btnInstallPwa.style.display = 'inline-flex';
-    });
-
-    btnInstallPwa.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-            btnInstallPwa.style.display = 'none';
-        }
-        deferredPrompt = null;
-    });
-
-    window.addEventListener('appinstalled', () => {
-        btnInstallPwa.style.display = 'none';
-        deferredPrompt = null;
-    });
-
 });
 
-function buatLaporanPDF() {
-    const nama = document.getElementById('lapNama').value.trim();
-    const nis = document.getElementById('lapNis').value.trim();
-    const tanggal = document.getElementById('lapTanggal').value;
-    const judul = document.getElementById('lapJudul').value.trim();
-    const alat = document.getElementById('lapAlat').value.trim();
-    const dataRaw = document.getElementById('lapData').value.trim();
-    const kesimpulan = document.getElementById('lapKesimpulan').value.trim();
-
-    if (!nama || !judul || !dataRaw) {
-        alert('⚠️ Harap isi minimal Nama Siswa, Judul Praktikum, dan Data Hasil Pengukuran!');
-        return;
-    }
-
-    if (typeof html2pdf === 'undefined') {
-        alert('⚠️ Library PDF sedang dimuat atau koneksi terputus. Coba ulangi beberapa detik lagi.');
-        return;
-    }
-
-    document.getElementById('outNama').innerText = nama;
-    document.getElementById('outTtdNama').innerText = nama;
-    document.getElementById('outNis').innerText = nis || '-';
-    document.getElementById('outTanggal').innerText = tanggal || '-';
-    document.getElementById('outJudul').innerText = judul;
-    document.getElementById('outAlat').innerText = alat || '-';
-    document.getElementById('outKesimpulan').innerText = kesimpulan || '-';
-
-    const tbody = document.getElementById('outTabelData');
-    tbody.innerHTML = '';
-    const barisData = dataRaw.split('\n');
-
-    barisData.forEach((baris, index) => {
-        if (baris.trim() !== '') {
-            const kolom = baris.split('|');
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="text-align: center;">${index + 1}</td>
-                <td>${(kolom[0] || '-').trim()}</td>
-                <td>${(kolom[1] || '-').trim()}</td>
-                <td>${(kolom[2] || '-').trim()}</td>
-            `;
-            tbody.appendChild(tr);
-        }
-    });
-
-    const elemen = document.getElementById('template-pdf');
-    const opsi = {
-        margin: 10,
-        filename: `Laporan_Praktik_${nama.replace(/\s+/g, '_')}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-
-    html2pdf().set(opsi).from(elemen).save();
-}
-
-function eksporKasKeCSV() {
-    const daftarRiwayat = document.getElementById('riwayatKas');
-    const totalSaldoEl = document.getElementById('totalSaldo');
-
-    if (!daftarRiwayat) {
-        alert('⚠️ Elemen riwayat kas tidak ditemukan!');
-        return;
-    }
-
-    const itemList = daftarRiwayat.querySelectorAll('li:not(.kosong-info)');
-    if (itemList.length === 0) {
-        alert('⚠️ Riwayat transaksi kas masih kosong untuk diekspor.');
-        return;
-    }
-
-    let isiCSV = ['"No";"Detail Transaksi"'];
-    itemList.forEach((item, index) => {
-        let teksItem = item.innerText
-            .replace(/🗑️|Hapus|×/g, '')
-            .replace(/(\r\n|\n|\r)/gm, ' - ')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .replace(/"/g, '""');
-        isiCSV.push(`"${index + 1}";"${teksItem}"`);
-    });
-
-    const saldoSekarang = totalSaldoEl ? totalSaldoEl.innerText.trim() : 'Rp 0';
-    isiCSV.push('""');
-    isiCSV.push(`"Total Saldo Saat Ini";"${saldoSekarang}"`);
-
-    const hasilTeks = isiCSV.join('\n');
-
-    try {
-        const blob = new Blob(['\uFEFF' + hasilTeks], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `Rekap_Kas_X_TE_1_${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-    } catch (e) {
-        console.error(e);
-    }
-
-    if (navigator.clipboard) {
-        navigator.clipboard.writeText(hasilTeks).then(() => {
-            alert('✅ Data rekap kas berhasil diproses!\n\nJika file tidak otomatis terunduh, data juga sudah otomatis DISALIN ke clipboard dan siap ditempel (Paste) ke Excel / Google Sheets / WA.');
-        }).catch(() => {});
+function tutupLightbox(e) {
+    if (e.target.id === 'galleryLightbox') {
+        e.target.style.display = 'none';
     }
 }
 
 window.addEventListener('scroll', () => {
     const btnTop = document.getElementById('btnScrollTop');
     if (!btnTop) return;
-
-    if (document.body.scrollTop > 250 || document.documentElement.scrollTop > 250) {
-        btnTop.style.display = 'block';
-    } else {
-        btnTop.style.display = 'none';
-    }
+    btnTop.style.display = (document.body.scrollTop > 250 || document.documentElement.scrollTop > 250) ? 'block' : 'none';
 });
 
 function scrollToTop() {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function tampilkanToast(pesan, durasi = 3000) {
     const toast = document.getElementById('toastNotif');
     if (!toast) return;
-
     toast.innerText = pesan;
     toast.classList.add('show');
-
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, durasi);
+    setTimeout(() => toast.classList.remove('show'), durasi);
 }
 
 function tutupBannerAdmin() {
@@ -1597,12 +798,10 @@ function konfirmasiModern(pesan, callbackYa) {
 
     msgEl.innerText = pesan;
     overlay.style.display = 'flex';
-
     btnYes.onclick = function() {
         overlay.style.display = 'none';
         if (typeof callbackYa === 'function') callbackYa();
     };
-
     btnNo.onclick = function() {
         overlay.style.display = 'none';
     };

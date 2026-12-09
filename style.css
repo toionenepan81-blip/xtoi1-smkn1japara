@@ -74,6 +74,7 @@ body {
     font-size: 0.85rem;
     font-weight: 600;
     border: 1px solid var(--primary);
+    animation: pulseGlow 3s infinite ease-in-out;
 }
 
 .hero h1 { font-size: 2.6rem; margin: 1rem 0; }
@@ -90,11 +91,11 @@ body {
     cursor: pointer;
 }
 .btn-primary { background: var(--primary); color: var(--bg-darker); border: none; }
-.btn-primary:hover { opacity: 0.9; }
+.btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
 .btn-secondary { border: 1px solid var(--primary); color: var(--primary); background: transparent; }
 .btn-secondary:hover { background: rgba(0, 210, 255, 0.1); }
 .btn-success-action { background: var(--success); color: #060911; border: none; width: 100%; }
-.btn-success-action:hover { opacity: 0.9; }
+.btn-success-action:hover { opacity: 0.92; }
 
 .hero-buttons button {
     font-size: 0.95rem;
@@ -191,10 +192,10 @@ body {
 .jadwal-card { background: var(--card-bg); padding: 1.4rem; border-radius: 12px; border-top: 3px solid var(--primary); }
 .jadwal-card h4 { color: var(--primary); margin-bottom: 0.8rem; font-weight: 700; }
 .jadwal-card ul { list-style: none; }
-.jadwal-card ul li { 
-    padding: 0.45rem 0; 
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
-    font-size: 0.9rem; 
+.jadwal-card ul li {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.9rem;
     color: var(--text-light);
     font-weight: 600;
 }
@@ -358,7 +359,18 @@ body {
 
 /* Galeri */
 .galeri-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
-.galeri-item { position: relative; border-radius: 12px; overflow: hidden; height: 210px; }
+.galeri-item {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 210px;
+    cursor: pointer;
+    border: 1px solid rgba(0, 210, 255, 0.2);
+}
+.galeri-item:hover {
+    border-color: var(--primary);
+    box-shadow: 0 8px 24px rgba(0, 210, 255, 0.25);
+}
 .galeri-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.4s; }
 .galeri-item:hover img { transform: scale(1.1); }
 .galeri-item .overlay { position: absolute; bottom: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.9)); width: 100%; padding: 1rem; font-weight: 600; font-size: 0.95rem; }
@@ -574,7 +586,7 @@ body.role-guest .guest-hide {
 
 .public-subtitle span { color: var(--primary); }
 
-/* Tombol Melayang Kembali ke Atas (Ditempatkan di atas tombol Install PWA) */
+/* Tombol Melayang Kembali ke Atas */
 #btnScrollTop {
     display: none;
     position: fixed;
@@ -670,6 +682,10 @@ body.role-guest .guest-hide {
 
 @keyframes fadeInAlert { from { opacity: 0; } to { opacity: 1; } }
 @keyframes scaleUpAlert { from { transform: scale(0.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 5px rgba(0, 210, 255, 0.2); }
+    50% { box-shadow: 0 0 18px rgba(0, 210, 255, 0.6); }
+}
 
 /* Banner Status Mode Pengurus Aktif */
 .admin-status-banner {
@@ -697,6 +713,108 @@ body.role-guest .guest-hide {
     width: 24px;
     height: 24px;
     cursor: pointer;
+}
+
+/* Canvas Sirkuit & Jam Digital */
+.circuit-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+}
+
+.hero > *:not(.circuit-bg) {
+    position: relative;
+    z-index: 1;
+}
+
+.live-clock-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(17, 25, 46, 0.85);
+    border: 1px solid rgba(0, 210, 255, 0.4);
+    border-radius: 14px;
+    padding: 0.8rem 1.6rem;
+    margin-bottom: 1.8rem;
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.18);
+    backdrop-filter: blur(6px);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.live-clock-box:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 26px rgba(0, 210, 255, 0.32);
+}
+
+.clock-time {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 1.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-status {
+    font-size: 0.82rem;
+    color: #10b981;
+    margin-top: 0.2rem;
+    font-weight: 600;
+}
+
+/* Tombol Opsi Kuis & Efek Spark */
+.quiz-opt-btn {
+    background: var(--bg-dark);
+    color: var(--text-light);
+    border: 1px solid rgba(0, 210, 255, 0.35);
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.quiz-opt-btn:hover:not(:disabled) {
+    background: rgba(0, 210, 255, 0.15);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.quiz-opt-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.quiz-opt-btn.correct {
+    background: rgba(16, 185, 129, 0.25) !important;
+    border-color: var(--success) !important;
+    color: #34d399 !important;
+}
+
+.quiz-opt-btn.wrong {
+    background: rgba(239, 68, 68, 0.25) !important;
+    border-color: var(--danger) !important;
+    color: #f87171 !important;
+}
+
+.spark-particle {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    animation: sparkFly 0.9s ease-out forwards;
+}
+
+@keyframes sparkFly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
 }
 
 /* Mobile */
