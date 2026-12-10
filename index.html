@@ -244,6 +244,45 @@
         </div>
     </section>
 
+    
+    <section class="section" style="padding-top: 0; padding-bottom: 2.5rem;">
+        <div class="kas-container" style="max-width: 850px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem;">
+            <div class="info-box" style="border-left: 4px solid var(--primary);">
+                <div class="kas-header" style="margin-bottom: 0.4rem;">
+                    <h3 style="color: var(--primary); font-size: 1.1rem;">⏳ Hitung Mundur Agenda Kelas</h3>
+                </div>
+                <p id="countdownEventTitle" style="font-size: 0.85rem; color: var(--text-muted);">Penilaian Akhir / Evaluasi Praktik Bengkel</p>
+                <div class="countdown-grid">
+                    <div class="cd-box"><strong id="cdHari">00</strong><span>Hari</span></div>
+                    <div class="cd-box"><strong id="cdJam">00</strong><span>Jam</span></div>
+                    <div class="cd-box"><strong id="cdMenit">00</strong><span>Menit</span></div>
+                    <div class="cd-box"><strong id="cdDetik">00</strong><span>Detik</span></div>
+                </div>
+                <div id="adminCountdownBox" class="admin-only" style="display: none; margin-top: 0.8rem; gap: 6px; flex-direction: column;">
+                    <input type="text" id="inputNamaAgenda" placeholder="Nama agenda (misal: Ujian Praktik PLC)" style="padding: 0.5rem; border-radius: 6px; border: 1px solid rgba(0,210,255,0.35); background: var(--bg-dark); color: var(--text-light); font-size: 0.82rem;">
+                    <input type="datetime-local" id="inputWaktuAgenda" style="padding: 0.5rem; border-radius: 6px; border: 1px solid rgba(0,210,255,0.35); background: var(--bg-dark); color: var(--text-light); font-size: 0.82rem;">
+                    <button type="button" id="btnSimpanAgenda" class="btn-primary" style="padding: 0.45rem; font-size: 0.82rem;">💾 Atur Target Waktu</button>
+                </div>
+            </div>
+
+            <div class="info-box" style="border-left: 4px solid #fbbf24; display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
+                <div>
+                    <h3 style="color: #fbbf24; font-size: 1.1rem;">⚡ Suntikan Semangat X TE 1</h3>
+                    <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.3rem;">
+                        Klik tombol di bawah untuk kirim dukungan & energi positif ke seluruh warga kelas!
+                    </p>
+                </div>
+                <div style="margin: 0.9rem 0;">
+                    <span style="font-size: 2rem; font-weight: 700; color: var(--primary);" id="cheerCounterText">128</span>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">Total Energi Terkumpul ⚡</div>
+                </div>
+                <button type="button" id="btnKirimSemangat" class="btn-primary" style="width: 100%; background: linear-gradient(135deg, #00d2ff, #10b981);">
+                    🔥 Kirim Semangat (+1 Energi)
+                </button>
+            </div>
+        </div>
+    </section>
+
     <div class="ticker-wrap">
         <div class="ticker">
             <div class="ticker-item">📢 Info: Praktik bengkel wajib membawa wearpack, multimeter, dan solder!</div>
@@ -482,6 +521,48 @@
             </div>
         </div>
 
+
+        <!-- Simulator Gerbang Logika Digital -->
+        <div class="kas-container" style="margin-top: 2rem;">
+            <div class="info-box">
+                <div class="kas-header">
+                    <h3>🔌 Simulator Gerbang Logika Digital</h3>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.9rem;">
+                    Pilih jenis gerbang logika dan klik saklar Input A / B untuk melihat output LED & tabel kebenarannya secara langsung.
+                </p>
+                <div class="kas-form" style="margin-bottom: 0.8rem; padding-bottom: 0; border-bottom: none;">
+                    <select id="pilihGerbangLogika">
+                        <option value="AND">Gerbang AND (Y = A · B)</option>
+                        <option value="OR">Gerbang OR (Y = A + B)</option>
+                        <option value="NOT">Gerbang NOT / Inverter (Y = Ā)</option>
+                        <option value="NAND">Gerbang NAND (Y = ¬(A · B))</option>
+                        <option value="NOR">Gerbang NOR (Y = ¬(A + B))</option>
+                        <option value="XOR">Gerbang XOR (Y = A ⊕ B)</option>
+                        <option value="XNOR">Gerbang XNOR (Y = ¬(A ⊕ B))</option>
+                    </select>
+                </div>
+
+                <div class="logic-gate-wrap">
+                    <div class="logic-switches">
+                        <button type="button" id="btnInputA" class="logic-toggle-btn">Input A: 0 (LOW)</button>
+                        <button type="button" id="btnInputB" class="logic-toggle-btn">Input B: 0 (LOW)</button>
+                    </div>
+                    <div style="text-align: center;">
+                        <small style="color: var(--text-muted);">Output LED (Y)</small>
+                        <div id="logicLedOutput" class="logic-led">0</div>
+                        <div id="logicPersamaanText" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">0 AND 0 = 0</div>
+                    </div>
+                    <table class="truth-table">
+                        <thead>
+                            <tr><th>Input A</th><th id="thInputB">Input B</th><th>Output (Y)</th></tr>
+                        </thead>
+                        <tbody id="tbodyTruthTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- Cheat Sheet Praktik Elektronika -->
         <div class="kas-container" style="margin-top: 2rem;">
             <div class="info-box">
@@ -569,6 +650,23 @@
                 </div>
                 <button type="button" id="btnSpinSiswa" class="btn-primary" style="width: 100%; font-size: 1rem;">🎲 Putar & Pilih Siswa!</button>
             </div>
+
+            <div class="info-box" style="margin-top: 2rem; text-align: center;">
+                <h3 style="color: #fbbf24; margin-bottom: 0.35rem;">⚡ Speed Game: Tebak Gelang Resistor (30 Detik)</h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
+                    Uji ketangkasan matamu membaca kode warna resistor sebelum waktu 30 detik habis!
+                </p>
+                <div class="saldo-card" style="display: flex; justify-content: space-around; margin-bottom: 1rem;">
+                    <div><span>Sisa Waktu</span><h2 id="speedTimerText" style="color: #fbbf24; font-size: 1.5rem;">30d</h2></div>
+                    <div><span>Skor Speed</span><h2 id="speedScoreText" style="color: var(--success); font-size: 1.5rem;">0</h2></div>
+                </div>
+                <div id="speedResistorVisual" style="display: flex; justify-content: center; margin: 1rem 0;"></div>
+                <div id="speedOptionsGrid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem;"></div>
+                <button type="button" id="btnStartSpeedGame" class="btn-primary" style="width: 100%; background: linear-gradient(135deg, #f59e0b, #eab308); color: #060911;">
+                    🚀 Mulai Tantangan 30 Detik
+                </button>
+            </div>
+
         </div>
     </section>
 </div>
@@ -654,6 +752,11 @@
 <div id="page-siswa" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Daftar <span>Siswa (35)</span></h2>
+        <div class="filter-pill-row">
+            <button type="button" class="filter-pill-btn active" data-gender="ALL">Semua (35)</button>
+            <button type="button" class="filter-pill-btn" data-gender="L">Laki-laki (31)</button>
+            <button type="button" class="filter-pill-btn" data-gender="P">Perempuan (4)</button>
+        </div>
         <div class="search-box">
             <span>🔍</span>
             <input type="text" id="searchSiswa" placeholder="Cari nama atau NIS siswa...">

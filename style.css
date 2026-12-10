@@ -1115,3 +1115,141 @@ body.role-guest .guest-hide {
 #page-struktur .card {
     cursor: pointer;
 }
+
+
+/* ================= FITUR RAMAI V7: GERBANG LOGIKA, SPEED GAME & COUNTDOWN ================= */
+.logic-gate-wrap {
+    background: var(--bg-dark);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    border-radius: 12px;
+    padding: 1.1rem;
+    margin-top: 0.8rem;
+}
+
+.logic-switches {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.logic-toggle-btn {
+    padding: 0.65rem 1.2rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    background: #060911;
+    color: var(--text-muted);
+    transition: 0.2s ease;
+}
+
+.logic-toggle-btn.on {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--success);
+    color: #34d399;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+}
+
+.logic-led {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    margin: 0.5rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    background: #1e293b;
+    color: #94a3b8;
+    transition: 0.25s ease;
+}
+
+.logic-led.on {
+    background: radial-gradient(circle, #34d399 0%, #059669 80%);
+    border-color: #6ee7b7;
+    color: #060911;
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.75);
+}
+
+.truth-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.9rem;
+    font-size: 0.82rem;
+}
+
+.truth-table th, .truth-table td {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+}
+
+.truth-table th {
+    background: rgba(0, 210, 255, 0.14);
+    color: var(--primary);
+}
+
+.truth-table tr.active-row {
+    background: rgba(16, 185, 129, 0.18);
+    font-weight: 700;
+    color: #34d399;
+}
+
+.countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+}
+
+.cd-box {
+    background: var(--bg-dark);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    border-radius: 10px;
+    padding: 0.65rem 0.4rem;
+    text-align: center;
+}
+
+.cd-box strong {
+    display: block;
+    font-size: 1.25rem;
+    color: var(--primary);
+    line-height: 1.2;
+}
+
+.cd-box span {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.filter-pill-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+}
+
+.filter-pill-btn {
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 210, 255, 0.3);
+    background: var(--card-bg);
+    color: var(--text-light);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.filter-pill-btn.active {
+    background: var(--primary);
+    color: var(--bg-darker);
+    border-color: var(--primary);
+}

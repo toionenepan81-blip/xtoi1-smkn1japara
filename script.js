@@ -2267,6 +2267,282 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+
+    // =========================================================================
+    // 22. SIMULATOR GERBANG LOGIKA DIGITAL (ALAT HITUNG)
+    // =========================================================================
+    let logicA = 0;
+    let logicB = 0;
+
+    function hitungGerbang(jenis, a, b) {
+        switch (jenis) {
+            case 'AND': return a & b;
+            case 'OR': return a | b;
+            case 'NOT': return a ? 0 : 1;
+            case 'NAND': return (a & b) ? 0 : 1;
+            case 'NOR': return (a | b) ? 0 : 1;
+            case 'XOR': return a ^ b;
+            case 'XNOR': return (a ^ b) ? 0 : 1;
+            default: return 0;
+        }
+    }
+
+    function updateSimulatorLogika() {
+        const sel = document.getElementById('pilihGerbangLogika');
+        const btnA = document.getElementById('btnInputA');
+        const btnB = document.getElementById('btnInputB');
+        const led = document.getElementById('logicLedOutput');
+        const eqText = document.getElementById('logicPersamaanText');
+        const tbody = document.getElementById('tbodyTruthTable');
+        const thB = document.getElementById('thInputB');
+        if (!sel || !btnA || !btnB || !led || !eqText || !tbody) return;
+
+        const jenis = sel.value;
+        const isNot = jenis === 'NOT';
+
+        btnA.textContent = `Input A: ${logicA} (${logicA ? 'HIGH' : 'LOW'})`;
+        btnA.classList.toggle('on', logicA === 1);
+
+        btnB.style.display = isNot ? 'none' : 'inline-block';
+        if (thB) thB.style.display = isNot ? 'none' : '';
+        btnB.textContent = `Input B: ${logicB} (${logicB ? 'HIGH' : 'LOW'})`;
+        btnB.classList.toggle('on', logicB === 1);
+
+        const out = hitungGerbang(jenis, logicA, logicB);
+        led.textContent = out;
+        led.classList.toggle('on', out === 1);
+        eqText.textContent = isNot
+            ? `NOT ${logicA} = ${out}`
+            : `${logicA} ${jenis} ${logicB} = ${out}`;
+
+        const kombinasi = isNot ? [[0, 0], [1, 0]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+        tbody.innerHTML = kombinasi.map(([ca, cb]) => {
+            const y = hitungGerbang(jenis, ca, cb);
+            const aktif = isNot ? (ca === logicA) : (ca === logicA && cb === logicB);
+            return `<tr class="${aktif ? 'active-row' : ''}">
+                <td>${ca}</td>
+                ${isNot ? '' : `<td>${cb}</td>`}
+                <td>${y}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    const selGerbang = document.getElementById('pilihGerbangLogika');
+    const btnInputA = document.getElementById('btnInputA');
+    const btnInputB = document.getElementById('btnInputB');
+    if (selGerbang) selGerbang.addEventListener('change', updateSimulatorLogika);
+    if (btnInputA) btnInputA.addEventListener('click', () => { logicA = logicA ? 0 : 1; updateSimulatorLogika(); });
+    if (btnInputB) btnInputB.addEventListener('click', () => { logicB = logicB ? 0 : 1; updateSimulatorLogika(); });
+    updateSimulatorLogika();
+
+    // =========================================================================
+    // 23. SPEED GAME: TEBAK GELANG RESISTOR 30 DETIK (KUIS & GAME)
+    // =========================================================================
+    const warnaBandMap = [
+        { nama: 'Hitam', val: 0, hex: '#000000' },
+        { nama: 'Cokelat', val: 1, hex: '#8B4513' },
+        { nama: 'Merah', val: 2, hex: '#ef4444' },
+        { nama: 'Oranye', val: 3, hex: '#f97316' },
+        { nama: 'Kuning', val: 4, hex: '#eab308' },
+        { nama: 'Hijau', val: 5, hex: '#22c55e' },
+        { nama: 'Biru', val: 6, hex: '#3b82f6' },
+        { nama: 'Ungu', val: 7, hex: '#a855f7' }
+    ];
+    const pengaliBandMap = [
+        { mult: 1, hex: '#000000' },
+        { mult: 10, hex: '#8B4513' },
+        { mult: 100, hex: '#ef4444' },
+        { mult: 1000, hex: '#f97316' },
+        { mult: 10000, hex: '#eab308' }
+    ];
+
+    function formatOhmRingkas(ohm) {
+        if (ohm >= 1000000) return `${ohm / 1000000} MΩ`;
+        if (ohm >= 1000) return `${ohm / 1000} kΩ`;
+        return `${ohm} Ω`;
+    }
+
+    let speedTimer = null;
+    let speedSisa = 30;
+    let speedSkor = 0;
+
+    function buatSoalSpeedResistor() {
+        const vis = document.getElementById('speedResistorVisual');
+        const grid = document.getElementById('speedOptionsGrid');
+        if (!vis || !grid) return;
+
+        const b1 = warnaBandMap[Math.floor(Math.random() * (warnaBandMap.length - 1)) + 1];
+        const b2 = warnaBandMap[Math.floor(Math.random() * warnaBandMap.length)];
+        const b3 = pengaliBandMap[Math.floor(Math.random() * pengaliBandMap.length)];
+        const nilaiBenar = (b1.val * 10 + b2.val) * b3.mult;
+        const teksBenar = formatOhmRingkas(nilaiBenar);
+
+        vis.innerHTML = `
+            <div style="display:flex;align-items:center;">
+                <div style="width:32px;height:5px;background:#94a3b8;"></div>
+                <div style="width:170px;height:46px;background:#e2c08d;border-radius:12px;display:flex;justify-content:space-evenly;align-items:center;padding:0 14px;">
+                    <div style="width:11px;height:100%;background:${b1.hex};"></div>
+                    <div style="width:11px;height:100%;background:${b2.hex};"></div>
+                    <div style="width:11px;height:100%;background:${b3.hex};"></div>
+                    <div style="width:11px;height:100%;background:#eab308;margin-left:12px;"></div>
+                </div>
+                <div style="width:32px;height:5px;background:#94a3b8;"></div>
+            </div>
+        `;
+
+        const pilihanSet = new Set([teksBenar]);
+        while (pilihanSet.size < 4) {
+            const r1 = warnaBandMap[Math.floor(Math.random() * (warnaBandMap.length - 1)) + 1];
+            const r2 = warnaBandMap[Math.floor(Math.random() * warnaBandMap.length)];
+            const r3 = pengaliBandMap[Math.floor(Math.random() * pengaliBandMap.length)];
+            pilihanSet.add(formatOhmRingkas((r1.val * 10 + r2.val) * r3.mult));
+        }
+
+        const opsiAcak = Array.from(pilihanSet).sort(() => Math.random() - 0.5);
+        grid.innerHTML = '';
+        opsiAcak.forEach(teks => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt-btn';
+            btn.textContent = teks;
+            btn.addEventListener('click', (e) => {
+                if (speedSisa <= 0) return;
+                if (teks === teksBenar) {
+                    speedSkor += 15;
+                    document.getElementById('speedScoreText').textContent = speedSkor;
+                    buatPercikanListrik(e.clientX, e.clientY);
+                    buatSoalSpeedResistor();
+                } else {
+                    btn.classList.add('wrong');
+                    speedSkor = Math.max(0, speedSkor - 5);
+                    document.getElementById('speedScoreText').textContent = speedSkor;
+                }
+            });
+            grid.appendChild(btn);
+        });
+    }
+
+    const btnStartSpeedGame = document.getElementById('btnStartSpeedGame');
+    if (btnStartSpeedGame) {
+        btnStartSpeedGame.addEventListener('click', () => {
+            if (speedTimer) clearInterval(speedTimer);
+            speedSisa = 30;
+            speedSkor = 0;
+            document.getElementById('speedTimerText').textContent = '30d';
+            document.getElementById('speedScoreText').textContent = '0';
+            btnStartSpeedGame.textContent = '⏱️ Sedang Berlangsung...';
+            btnStartSpeedGame.disabled = true;
+            buatSoalSpeedResistor();
+
+            speedTimer = setInterval(() => {
+                speedSisa--;
+                document.getElementById('speedTimerText').textContent = `${speedSisa}d`;
+                if (speedSisa <= 0) {
+                    clearInterval(speedTimer);
+                    speedTimer = null;
+                    btnStartSpeedGame.disabled = false;
+                    btnStartSpeedGame.textContent = '🔄 Main Lagi (30 Detik)';
+                    document.getElementById('speedOptionsGrid').innerHTML =
+                        `<div style="grid-column:1/-1; color:var(--primary); font-weight:700; padding:0.8rem;">🏁 Waktu Habis! Skor Akhir Kamu: ${speedSkor} Poin</div>`;
+                    if (speedSkor > 0) simpanSkorLeaderboard(speedSkor);
+                }
+            }, 1000);
+        });
+    }
+
+    // =========================================================================
+    // 24. COUNTDOWN AGENDA KELAS & SUNTIKAN SEMANGAT (BERANDA)
+    // =========================================================================
+    const AGENDA_STORAGE_KEY = 'agenda_countdown_xte1';
+    function muatAgendaTarget() {
+        const saved = JSON.parse(localStorage.getItem(AGENDA_STORAGE_KEY) || 'null');
+        if (saved && saved.waktu) return saved;
+        const defaultDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        return { nama: 'Evaluasi Praktik Bengkel Elektronika', waktu: defaultDate.toISOString() };
+    }
+
+    function updateCountdownAgenda() {
+        const titleEl = document.getElementById('countdownEventTitle');
+        const hEl = document.getElementById('cdHari');
+        const jEl = document.getElementById('cdJam');
+        const mEl = document.getElementById('cdMenit');
+        const dEl = document.getElementById('cdDetik');
+        if (!titleEl || !hEl) return;
+
+        const agenda = muatAgendaTarget();
+        titleEl.textContent = agenda.nama;
+        const diff = new Date(agenda.waktu).getTime() - Date.now();
+        if (diff <= 0) {
+            hEl.textContent = '00'; jEl.textContent = '00'; mEl.textContent = '00'; dEl.textContent = '00';
+            return;
+        }
+        const hari = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const jam = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const menit = Math.floor((diff / (1000 * 60)) % 60);
+        const detik = Math.floor((diff / 1000) % 60);
+        hEl.textContent = String(hari).padStart(2, '0');
+        jEl.textContent = String(jam).padStart(2, '0');
+        mEl.textContent = String(menit).padStart(2, '0');
+        dEl.textContent = String(detik).padStart(2, '0');
+    }
+    setInterval(updateCountdownAgenda, 1000);
+    updateCountdownAgenda();
+
+    const btnSimpanAgenda = document.getElementById('btnSimpanAgenda');
+    if (btnSimpanAgenda) {
+        btnSimpanAgenda.addEventListener('click', () => {
+            if (!isAdmin) return alert('Hanya pengurus yang dapat mengatur countdown!');
+            const nama = document.getElementById('inputNamaAgenda').value.trim();
+            const waktu = document.getElementById('inputWaktuAgenda').value;
+            if (!nama || !waktu) return alert('Isi nama agenda dan target waktu!');
+            localStorage.setItem(AGENDA_STORAGE_KEY, JSON.stringify({ nama, waktu }));
+            updateCountdownAgenda();
+            tampilkanToast('⏳ Agenda hitung mundur diperbarui!');
+        });
+    }
+
+    const CHEER_KEY = 'cheer_counter_xte1';
+    let cheerCount = parseInt(localStorage.getItem(CHEER_KEY) || '128', 10);
+    const cheerTextEl = document.getElementById('cheerCounterText');
+    const btnKirimSemangat = document.getElementById('btnKirimSemangat');
+    if (cheerTextEl) cheerTextEl.textContent = cheerCount;
+    if (btnKirimSemangat) {
+        btnKirimSemangat.addEventListener('click', (e) => {
+            cheerCount++;
+            localStorage.setItem(CHEER_KEY, String(cheerCount));
+            if (cheerTextEl) cheerTextEl.textContent = cheerCount;
+            buatPercikanListrik(e.clientX, e.clientY);
+            tampilkanToast('⚡ +1 Energi untuk X TE 1!');
+        });
+    }
+
+    // =========================================================================
+    // 25. FILTER JENIS KELAMIN DI HALAMAN DAFTAR SISWA
+    // =========================================================================
+    let filterGenderAktif = 'ALL';
+    function terapkanFilterSiswa() {
+        const keyword = (document.getElementById('searchSiswa')?.value || '').toLowerCase();
+        document.querySelectorAll('#tabelSiswa tbody tr').forEach(tr => {
+            const cocokTeks = tr.textContent.toLowerCase().includes(keyword);
+            const kolomGender = tr.children[3] ? tr.children[3].textContent.trim() : '';
+            const cocokGender = filterGenderAktif === 'ALL' || kolomGender === filterGenderAktif;
+            tr.style.display = (cocokTeks && cocokGender) ? '' : 'none';
+        });
+    }
+
+    document.querySelectorAll('.filter-pill-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-pill-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            filterGenderAktif = this.getAttribute('data-gender') || 'ALL';
+            terapkanFilterSiswa();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('keyup', terapkanFilterSiswa);
+    }
+
 });
 
 function buatLaporanPDF() {
