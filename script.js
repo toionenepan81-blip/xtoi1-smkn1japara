@@ -185,7 +185,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const bodySiswa = document.getElementById('bodySiswa');
     if (bodySiswa) {
-        bodySiswa.innerHTML = daftarSiswa.map(s => `<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td></tr>`).join('');
+        bodySiswa.innerHTML = daftarSiswa.map(s => `
+            <tr class="row-siswa-item" data-nis="${s[1]}" style="cursor: pointer;">
+                <td>${s[0]}</td>
+                <td>${s[1]}</td>
+                <td><span class="clickable-name" style="font-weight: 600;">${s[2]}</span></td>
+                <td>${s[3]}</td>
+            </tr>
+        `).join('');
     }
 
     // 2. DATA JADWAL PELAJARAN
@@ -2117,6 +2124,149 @@ document.addEventListener('DOMContentLoaded', function() {
     muatSoalKuis();
     renderLeaderboard();
 
+
+    // =========================================================================
+    // 21. POP-UP ID CARD SAAT NAMA DI STRUKTUR & DAFTAR SISWA DIKLIK
+    // =========================================================================
+    const petaJabatanStruktur = {
+        "RAMADAN": { jabatan: "Ketua Kelas X TE 1", foto: "ketua.jpg" },
+        "YAFI ZUBAIR ADITYA": { jabatan: "Wakil Ketua Kelas", foto: "wakil.jpg" },
+        "RAHMAT HIDAYAT": { jabatan: "Sekretaris 1", foto: "sekretaris1.jpg" },
+        "AZKIYA SAHRUL FITRIYAH": { jabatan: "Sekretaris 2", foto: "sekretaris2.jpg" },
+        "JESSIKA AULIA EPINA": { jabatan: "Bendahara 1", foto: "bendahara1.jpg" },
+        "ADELIA PUTRI FEBRIANI": { jabatan: "Bendahara 2", foto: "bendahara2.jpg" },
+        "NADIEN SULISTIA": { jabatan: "Sekbid Keamanan", foto: "keamanan.jpg" },
+        "TUBAGUS JAYA RASPATI": { jabatan: "Sekbid Kebersihan", foto: "kebersihan.jpg" },
+        "KAYSA AZHAR RANDI": { jabatan: "Sekbid Kerohanian", foto: "kerohanian.jpg" },
+        "HAIKAL KEANU PUTRA IRAWAN": { jabatan: "Sekbid Olahraga", foto: "olahraga.jpg" },
+        "LINTANG WIDIYANSYAH": { jabatan: "Sekbid Humas", foto: "humas.jpg" },
+        "DAVID DWI BAGASKARA": { jabatan: "Sekbid Perpustakaan", foto: "perpus1.jpg" },
+        "ABDUL RONI SIHABUDIN": { jabatan: "Sekbid Perpustakaan", foto: "perpus2.jpg" }
+    };
+
+    function cariHariPiketSiswa(namaLengkap) {
+        const namaLower = namaLengkap.toLowerCase();
+        for (const [hari, anggota] of Object.entries(jadwalPiket)) {
+            const cocok = anggota.some(entry => {
+                const namaDalamKurung = entry.includes('(') ? entry.split('(')[1].replace(')', '').trim().toLowerCase() : entry.toLowerCase();
+                return namaDalamKurung === namaLower || namaLower.includes(namaDalamKurung);
+            });
+            if (cocok) return hari;
+        }
+        return '-';
+    }
+
+    function tampilkanIdCard(opsi) {
+        const overlay = document.getElementById('idCardModalOverlay');
+        const avatarWrap = document.getElementById('idCardAvatarWrap');
+        const namaEl = document.getElementById('idCardNama');
+        const jabatanEl = document.getElementById('idCardJabatan');
+        const detailsEl = document.getElementById('idCardDetails');
+        if (!overlay || !avatarWrap || !namaEl || !jabatanEl || !detailsEl) return;
+
+        const inisial = (opsi.nama || 'X')
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(k => k[0].toUpperCase())
+            .join('');
+
+        if (opsi.foto) {
+            avatarWrap.innerHTML = `<img src="${opsi.foto}" alt="${opsi.nama}" class="idcard-avatar" onerror="this.outerHTML='<div class=\'idcard-avatar-fallback\'>${inisial}</div>'">`;
+        } else {
+            avatarWrap.innerHTML = `<div class="idcard-avatar-fallback">${inisial}</div>`;
+        }
+
+        namaEl.textContent = opsi.nama;
+        jabatanEl.textContent = opsi.jabatan || 'Siswa Kelas X TE 1';
+
+        detailsEl.innerHTML = opsi.rows.map(r => `
+            <div class="idcard-info-row">
+                <span>${r.label}</span>
+                <strong>${r.value}</strong>
+            </div>
+        `).join('');
+
+        overlay.style.display = 'flex';
+    }
+
+    function bukaIdCardSiswaByNis(nis, fotoOverride = '') {
+        const s = daftarSiswa.find(item => item[1] === nis);
+        if (!s) return;
+        const [noAbsen, nisSiswa, namaLengkap, gender] = s;
+        const infoPengurus = petaJabatanStruktur[namaLengkap.toUpperCase()];
+        const hariPiket = cariHariPiketSiswa(namaLengkap);
+
+        tampilkanIdCard({
+            nama: namaLengkap,
+            jabatan: infoPengurus ? infoPengurus.jabatan : 'Siswa Aktif X TE 1',
+            foto: fotoOverride || (infoPengurus ? infoPengurus.foto : ''),
+            rows: [
+                { label: 'Nomor Absen', value: `#${noAbsen}` },
+                { label: 'NIS', value: nisSiswa },
+                { label: 'Kelas / Jurusan', value: 'X TE 1 • Teknik Elektronika' },
+                { label: 'Jenis Kelamin', value: gender === 'P' ? 'Perempuan' : 'Laki-laki' },
+                { label: 'Jadwal Piket', value: hariPiket }
+            ]
+        });
+    }
+
+    // Klik baris / nama di halaman Daftar Siswa
+    if (bodySiswa) {
+        bodySiswa.addEventListener('click', function(e) {
+            const row = e.target.closest('tr.row-siswa-item');
+            if (!row) return;
+            const nis = row.getAttribute('data-nis');
+            if (nis) bukaIdCardSiswaByNis(nis);
+        });
+    }
+
+    // Klik kartu / nama di halaman Struktur Kelas
+    document.querySelectorAll('#page-struktur .card').forEach(card => {
+        card.addEventListener('click', function() {
+            const h3 = this.querySelector('h3');
+            const roleEl = this.querySelector('.role');
+            const imgEl = this.querySelector('img.foto-profil');
+            if (!h3) return;
+
+            const teksNama = h3.textContent.trim();
+            const teksRole = roleEl ? roleEl.textContent.trim() : 'Pengurus Kelas';
+            const fotoSrc = imgEl ? imgEl.getAttribute('src') : '';
+
+            // Kasus khusus Wali Kelas
+            if (teksRole.toLowerCase().includes('wali kelas')) {
+                tampilkanIdCard({
+                    nama: teksNama,
+                    jabatan: 'Wali Kelas X TE 1',
+                    foto: fotoSrc || 'wali.jpg',
+                    rows: [
+                        { label: 'Instansi', value: 'SMK Negeri 1 Japara' },
+                        { label: 'Kelas Binaan', value: 'X Teknik Elektronika 1' },
+                        { label: 'Jumlah Siswa', value: '35 Siswa Aktif' }
+                    ]
+                });
+                return;
+            }
+
+            // Kasus kartu gabungan (misal: "David Dwi Bagaskara & Abdul Roni Sihabudin")
+            const namaPertama = teksNama.split('&')[0].trim().toUpperCase();
+            const siswaCocok = daftarSiswa.find(s => s[2].toUpperCase() === namaPertama);
+            if (siswaCocok) {
+                bukaIdCardSiswaByNis(siswaCocok[1], fotoSrc);
+            } else {
+                tampilkanIdCard({
+                    nama: teksNama,
+                    jabatan: teksRole,
+                    foto: fotoSrc,
+                    rows: [
+                        { label: 'Kelas / Jurusan', value: 'X TE 1 • Teknik Elektronika' },
+                        { label: 'Sekolah', value: 'SMK Negeri 1 Japara' }
+                    ]
+                });
+            }
+        });
+    });
+
 });
 
 function buatLaporanPDF() {
@@ -2292,4 +2442,11 @@ function konfirmasiModern(pesan, callbackYa) {
     btnNo.onclick = function() {
         overlay.style.display = 'none';
     };
+}
+
+
+function tutupModalIdCard(e) {
+    if (e.target.id === 'idCardModalOverlay') {
+        e.target.style.display = 'none';
+    }
 }

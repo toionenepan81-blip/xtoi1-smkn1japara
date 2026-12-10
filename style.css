@@ -957,3 +957,157 @@ body.role-guest .guest-hide {
     margin-bottom: 0.45rem;
     font-size: 0.85rem;
 }
+
+
+/* ================= MODAL ID CARD WARGA X TE 1 ================= */
+.idcard-modal-box {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    background: linear-gradient(155deg, #11192e 0%, #0a0f1c 60%, #162447 100%);
+    border: 1.5px solid var(--primary);
+    border-radius: 20px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(0, 210, 255, 0.3);
+    text-align: center;
+    animation: scaleUpAlert 0.25s ease;
+}
+
+.idcard-banner {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.25), rgba(58, 123, 213, 0.25));
+    padding: 1rem 1.2rem 2.6rem;
+    border-bottom: 1px solid rgba(0, 210, 255, 0.25);
+    position: relative;
+}
+
+.idcard-banner span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--primary);
+    text-transform: uppercase;
+}
+
+.idcard-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(6, 9, 17, 0.65);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.idcard-close-btn:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+.idcard-avatar-wrap {
+    margin-top: -2.2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.idcard-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary);
+    background: var(--bg-darker);
+    box-shadow: 0 6px 18px rgba(0, 210, 255, 0.35);
+}
+
+.idcard-avatar-fallback {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 3px solid var(--primary);
+    background: linear-gradient(135deg, #162447, #0a0f1c);
+    color: var(--primary);
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0, 210, 255, 0.35);
+}
+
+.idcard-body {
+    padding: 0.9rem 1.4rem 1.4rem;
+}
+
+.idcard-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-bottom: 0.2rem;
+}
+
+.idcard-role-badge {
+    display: inline-block;
+    padding: 0.25rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(0, 210, 255, 0.15);
+    border: 1px solid rgba(0, 210, 255, 0.4);
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.idcard-info-list {
+    background: rgba(6, 9, 17, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.84rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.idcard-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    padding-bottom: 0.35rem;
+}
+
+.idcard-info-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.idcard-info-row span {
+    color: var(--text-muted);
+}
+
+.idcard-info-row strong {
+    color: var(--text-light);
+    text-align: right;
+}
+
+.clickable-name {
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.clickable-name:hover {
+    color: var(--primary) !important;
+    text-decoration: underline;
+}
+
+#page-struktur .card {
+    cursor: pointer;
+}
