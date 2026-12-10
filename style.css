@@ -1337,3 +1337,8 @@ body.role-guest .guest-hide {
     flex-wrap: wrap;
     justify-content: center;
 }
+
+.idcard-modal-box {
+    max-height: 88vh;
+    overflow-y: auto;
+}

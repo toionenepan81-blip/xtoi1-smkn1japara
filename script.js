@@ -185,6 +185,44 @@ document.addEventListener('DOMContentLoaded', function() {
         ["35","262725289","YAFI ZUBAIR ADITYA","L"]
     ];
 
+    const biodataSiswaPdf = {
+        "262725254": {"nisn": "0108565837", "ttl": "Kuningan, 12 September 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "", "sekolahAsal": "MTsS NURUL HUDA TIMBANG", "tanggalDiterima": "13 Juli 2026", "ayah": "CASTA ADIPRATAMA", "ibu": "Euis Trisnawati"},
+        "262725255": {"nisn": "0105125504", "ttl": "Cirebon, 20 September 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "3", "noTelp": "10. Sekolah Asal : SMP NEGERI 1 SEDONG", "sekolahAsal": "SMP NEGERI 1 SEDONG", "tanggalDiterima": "13 Juli 2026", "ayah": "Abdul Rozi", "ibu": "Iin Ruinah"},
+        "262725256": {"nisn": "0113054482", "ttl": "MAGELANG, 17 Februari 2011", "jk": "Perempuan", "agama": "Islam", "anakKe": "1", "noTelp": "", "sekolahAsal": "SMP NEGERI 1 JALAKSANA", "tanggalDiterima": "13 Juli 2026", "ayah": "DIDI MULYADI", "ibu": "SURYANI"},
+        "262725257": {"nisn": "0104850779", "ttl": "Kuningan, 01 Oktober 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "3", "noTelp": "083180137830", "sekolahAsal": "SMP NEGERI 1 JAPARA", "tanggalDiterima": "01 Juli 2026", "ayah": "Jumali", "ibu": "Yeti"},
+        "262725258": {"nisn": "3106446405", "ttl": "KUNINGAN, 08 Agustus 2010", "jk": "Perempuan", "agama": "Islam", "anakKe": "2", "noTelp": "10. Sekolah Asal : SMP NEGERI 1 JALAKSANA", "sekolahAsal": "SMP NEGERI 1 JALAKSANA", "tanggalDiterima": "13 Juli 2026", "ayah": "DIRJA", "ibu": "EEN SUHAENI"},
+        "262725259": {"nisn": "3103134225", "ttl": "KUNINGAN, 29 Oktober 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "085860036680", "sekolahAsal": "SMP NEGERI 1 JAPARA", "tanggalDiterima": "01 Juli 2026", "ayah": "OHIM ABDUROHIM", "ibu": "IKA RISKAWATI"},
+        "262725260": {"nisn": "0107476241", "ttl": "KUNINGAN, 19 Juli 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "10. Sekolah Asal : MTsN 7 Kuningan", "sekolahAsal": "MTsN 7 Kuningan", "tanggalDiterima": "15 Juli 2026", "ayah": "ANIS SUDIANA", "ibu": "EUIS LISNAWATI"},
+        "262725261": {"nisn": "0119661088", "ttl": "Kuningan, 08 Januari 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "085810899939", "sekolahAsal": "SMP NEGERI 1 JAPARA", "tanggalDiterima": "27 Agustus 2026", "ayah": "Gopur", "ibu": "Yani"},
+        "262725262": {"nisn": "3119437232", "ttl": "Tangerang, 02 April 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "0885794727517", "sekolahAsal": "SMP NEGERI 1 JAPARA", "tanggalDiterima": "01 Juli 2026", "ayah": "Candra Irawan", "ibu": "FERA KURNIAWATI"},
+        "262725263": {"nisn": "0115415080", "ttl": "Kuningan, 21 Januari 2011", "jk": "Perempuan", "agama": "Islam", "anakKe": "1", "noTelp": "10. Sekolah Asal : MTsN 10 Kuningan", "sekolahAsal": "MTsN 10 Kuningan", "tanggalDiterima": "15 Juli 2026", "ayah": "ERWIN NOVIANTONI", "ibu": "Putri Kuaman NIngsih"},
+        "262725264": {"nisn": "0111829984", "ttl": "KUNINGAN, 28 Januari 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "089636548274", "sekolahAsal": "SMP NEGERI 3 CILIMUS", "tanggalDiterima": "13 Juli 2026", "ayah": "SUHAMIDROJI", "ibu": "JUMINI"},
+        "262725265": {"nisn": "0114435801", "ttl": "KUNINGAN, 13 November 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "085759759079", "sekolahAsal": "SMP NEGERI 2 JAPARA", "tanggalDiterima": "13 Juli 2026", "ayah": "DARSIM", "ibu": "SRI HATI"},
+        "262725266": {"nisn": "0105061202", "ttl": "CIREBON, 14 November 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "082117344478", "sekolahAsal": "SMP NEGERI 3 CILIMUS", "tanggalDiterima": "01 Juli 2026", "ayah": "DAELIMI", "ibu": "SRI ANTINIWATI"},
+        "262725267": {"nisn": "0114315478", "ttl": "Kota Cirebon, 26 Maret 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "", "sekolahAsal": "MTsS AL MUNTHOHIR", "tanggalDiterima": "13 Juli 2026", "ayah": "SARMIDI", "ibu": "Nur Amah"},
+        "262725268": {"nisn": "0109140917", "ttl": "KUNINGAN, 09 Desember 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "082118924481", "sekolahAsal": "SMP NEGERI 1 JAPARA", "tanggalDiterima": "01 Juli 2026", "ayah": "SUHANI", "ibu": "KESIH"},
+        "262725269": {"nisn": "0102495508", "ttl": "Cirebon, 03 Agustus 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "3", "noTelp": "085793390500", "sekolahAsal": "SMP NEGERI 1 GREGED", "tanggalDiterima": "13 Juli 2026", "ayah": "MISKAM", "ibu": "ONAH SAONAH"},
+        "262725270": {"nisn": "0109447826", "ttl": "KUNINGAN, 11 Oktober 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "083823168428", "sekolahAsal": "SMP NEGERI 1 JAPARA", "tanggalDiterima": "13 Juli 2026", "ayah": "SAID", "ibu": "KARMAH"},
+        "262725271": {"nisn": "0109053166", "ttl": "KUNINGAN, 30 Juli 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "3", "noTelp": "085797331721", "sekolahAsal": "SMP NEGERI 1 JAPARA", "tanggalDiterima": "01 Juli 2026", "ayah": "SOLEH", "ibu": "ELI NURLAELI"},
+        "262725272": {"nisn": "0108162468", "ttl": "CIREBON, 10 November 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "10. Sekolah Asal : MTsS AL MA MUR", "sekolahAsal": "MTsS AL MA MUR", "tanggalDiterima": "15 Juli 2026", "ayah": "DAUD HARDADI", "ibu": "YATI JUMIYATI"},
+        "262725273": {"nisn": "0116751989", "ttl": "Kuningan, 20 Juni 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "10. Sekolah Asal : MTsS PUI CILIMUS", "sekolahAsal": "MTsS PUI CILIMUS", "tanggalDiterima": "15 Juli 2026", "ayah": "Sudirman", "ibu": "Nurminah"},
+        "262725274": {"nisn": "3111071929", "ttl": "CIREBON, 07 April 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "3", "noTelp": "6285794955663", "sekolahAsal": "MTsS NURUL HUDA TIMBANG", "tanggalDiterima": "15 Juli 2026", "ayah": "SUKATMA", "ibu": "SARTINAH"},
+        "262725275": {"nisn": "0104075058", "ttl": "KUNINGAN, 06 September 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "085150541791", "sekolahAsal": "SMP NEGERI 1 JAPARA", "tanggalDiterima": "13 Juli 2026", "ayah": "SUPANDI", "ibu": "SULIYAH"},
+        "262725276": {"nisn": "0106290319", "ttl": "Cirebon, 29 Oktober 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "4", "noTelp": "083801934633", "sekolahAsal": "SMP NEGERI 1 GREGED", "tanggalDiterima": "13 Juli 2026", "ayah": "DURAHIM", "ibu": "SAYATI"},
+        "262725277": {"nisn": "0106890394", "ttl": "Kuningan, 03 September 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "081929716796", "sekolahAsal": "SMP ISLAM AINURRAFIQ", "tanggalDiterima": "01 Juli 2026", "ayah": "Nurjono", "ibu": "Siti Puji Yanti"},
+        "262725279": {"nisn": "0105871666", "ttl": "KUNINGAN, 22 November 2010", "jk": "Perempuan", "agama": "Islam", "anakKe": "2", "noTelp": "10. Sekolah Asal : MTsS DARUSSALAM JAPARA", "sekolahAsal": "MTsS DARUSSALAM JAPARA", "tanggalDiterima": "15 Juli 2026", "ayah": "JUHANA", "ibu": "SUSIANAH"},
+        "262725280": {"nisn": "0116571617", "ttl": "PALEMBANG, 18 September 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "10. Sekolah Asal : MTsS PUI CIWEDUS TIMBANG", "sekolahAsal": "MTsS PUI CIWEDUS TIMBANG", "tanggalDiterima": "15 Juli 2026", "ayah": "SUDIRJO", "ibu": "SUMIATI"},
+        "262725281": {"nisn": "0104059049", "ttl": "CIREBON, 08 November 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "6283167890331", "sekolahAsal": "MTsS AL MA MUR", "tanggalDiterima": "15 Juli 2026", "ayah": "NANA SURYANA", "ibu": "WATI SUSILAWATI"},
+        "262725282": {"nisn": "3116255916", "ttl": "CIREBON, 15 September 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "6283184811823", "sekolahAsal": "MTsS PUI CIWEDUS TIMBANG", "tanggalDiterima": "15 Juli 2026", "ayah": "SUHENDI", "ibu": "KARNATI"},
+        "262725283": {"nisn": "0115536998", "ttl": "KUNINGAN, 23 Juni 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "1", "noTelp": "", "sekolahAsal": "MTsS Daarul Huffaazh Kuningan", "tanggalDiterima": "13 Juli 2026", "ayah": "Soleman", "ibu": "NUNUNG NURYAMAH"},
+        "262725284": {"nisn": "0105756119", "ttl": "Cirebon, 05 November 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "087811084366", "sekolahAsal": "SMP IT MIFTAHUTTHOLIBIN", "tanggalDiterima": "13 Juli 2026", "ayah": "Masduki", "ibu": "Sukarti"},
+        "262725285": {"nisn": "0105339167", "ttl": "Cirebon, 08 September 2010", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "4", "noTelp": "083879807978", "sekolahAsal": "SMP NEGERI 1 GREGED", "tanggalDiterima": "01 Juli 2026", "ayah": "AHMAD MUNIR", "ibu": "NASWI"},
+        "262725286": {"nisn": "0113942314", "ttl": "Kuningan, 22 Juni 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "085523694639", "sekolahAsal": "SMP NEGERI 2 JAPARA", "tanggalDiterima": "13 Juli 2026", "ayah": "Maman", "ibu": "EPRIYANA"},
+        "262725287": {"nisn": "0114271645", "ttl": "KUNINGAN, 29 Juni 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "083893311988", "sekolahAsal": "SMP NEGERI 2 MANDIRANCAN", "tanggalDiterima": "13 Juli 2026", "ayah": "YUSUP", "ibu": "IIN MASINAH"},
+        "262725288": {"nisn": "0111110196", "ttl": "Kuningan, 08 Januari 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "4", "noTelp": "085721208371", "sekolahAsal": "SMP NEGERI 1 CIGANDAMEKAR", "tanggalDiterima": "01 Juli 2026", "ayah": "Acim Diah Sunanta", "ibu": "SUPIYANAH"},
+        "262725289": {"nisn": "0112770033", "ttl": "Cirebon, 25 Mei 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "08814599249", "sekolahAsal": "SMPIT IBNU KHALDUN", "tanggalDiterima": "13 Juli 2026", "ayah": "YANTO ADITYA", "ibu": "YATI NURHAYATI"},
+    };
+
     const bodySiswa = document.getElementById('bodySiswa');
     if (bodySiswa) {
         bodySiswa.innerHTML = daftarSiswa.map(s => `
@@ -2202,20 +2240,30 @@ document.addEventListener('DOMContentLoaded', function() {
         const s = daftarSiswa.find(item => item[1] === nis);
         if (!s) return;
         const [noAbsen, nisSiswa, namaLengkap, gender] = s;
+        const bio = biodataSiswaPdf[nisSiswa] || {};
         const infoPengurus = petaJabatanStruktur[namaLengkap.toUpperCase()];
         const hariPiket = cariHariPiketSiswa(namaLengkap);
+
+        const rows = [
+            { label: 'Nomor Absen', value: `#${noAbsen}` },
+            { label: 'NIS / NISN', value: `${nisSiswa} / ${bio.nisn || '-'}` },
+            { label: 'Kelas / Jurusan', value: 'X TE 1 • Teknik Elektronika' },
+            { label: 'Tempat, Tgl Lahir', value: bio.ttl || '-' },
+            { label: 'Jenis Kelamin', value: bio.jk || (gender === 'P' ? 'Perempuan' : 'Laki-laki') },
+            { label: 'Agama', value: bio.agama || '-' },
+            { label: 'Anak Ke', value: bio.anakKe || '-' },
+            { label: 'Sekolah Asal', value: bio.sekolahAsal || '-' },
+            { label: 'Tanggal Diterima', value: bio.tanggalDiterima || '-' },
+            { label: 'No. Telepon', value: bio.noTelp || '-' },
+            { label: 'Orang Tua', value: (bio.ayah || bio.ibu) ? `${bio.ayah || '-'} & ${bio.ibu || '-'}` : '-' },
+            { label: 'Jadwal Piket', value: hariPiket }
+        ];
 
         tampilkanIdCard({
             nama: namaLengkap,
             jabatan: infoPengurus ? infoPengurus.jabatan : 'Siswa Aktif X TE 1',
             foto: fotoOverride || (infoPengurus ? infoPengurus.foto : ''),
-            rows: [
-                { label: 'Nomor Absen', value: `#${noAbsen}` },
-                { label: 'NIS', value: nisSiswa },
-                { label: 'Kelas / Jurusan', value: 'X TE 1 • Teknik Elektronika' },
-                { label: 'Jenis Kelamin', value: gender === 'P' ? 'Perempuan' : 'Laki-laki' },
-                { label: 'Jadwal Piket', value: hariPiket }
-            ]
+            rows
         });
     }
 
