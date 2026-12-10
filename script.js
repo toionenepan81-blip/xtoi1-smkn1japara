@@ -2751,6 +2751,64 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // =========================================================================
+    // 29. SPOTLIGHT KOMPONEN & FAQ ACCORDION DI LANDING PAGE
+    // =========================================================================
+    const spotlightData = {
+        resistor: {
+            judul: 'Resistor (Penghambat Arus)',
+            deskripsi: 'Membatasi kuat arus listrik dan membagi tegangan pada rangkaian. Nilai hambatannya dapat dibaca dari gelang warna atau kode angka.',
+            tags: ['Satuan: Ohm (Ω)', 'Hukum Ohm: V = I × R', 'Gelang 4 & 5 Warna']
+        },
+        kapasitor: {
+            judul: 'Kapasitor (Penyimpan Muatan Listrik)',
+            deskripsi: 'Menyimpan energi sementara dalam medan listrik, menyaring riak tegangan (filtering), serta menjaga kestabilan catu daya.',
+            tags: ['Satuan: Farad (pF / nF / µF)', 'Perhatikan Polaritas Elco (+/-)', 'Kode 3 Digit']
+        },
+        multimeter: {
+            judul: 'Multimeter (Alat Ukur Utama Bengkel)',
+            deskripsi: 'Dipakai untuk mengukur tegangan (AC/DC), kuat arus, hambatan, serta mengecek kontinuitas jalur dan kondisi komponen.',
+            tags: ['Cek Skala Sebelum Ukur', 'Probe Merah (+) & Hitam (-)', 'Wajib Kalibrasi/Zero']
+        },
+        k3: {
+            judul: 'K3 & Keselamatan Kerja Bengkel',
+            deskripsi: 'Menjaga keamanan diri dan peralatan selama praktik elektronika, otomasi, dan perakitan rangkaian di bengkel maupun laboratorium.',
+            tags: ['Gunakan Wearpack & APD', 'Matikan Daya Saat Merakit', 'Rapikan Alat Usai Praktik']
+        }
+    };
+
+    const spotlightPanel = document.getElementById('landingSpotlightContent');
+    function renderSpotlight(topicKey = 'resistor') {
+        if (!spotlightPanel) return;
+        const item = spotlightData[topicKey] || spotlightData.resistor;
+        spotlightPanel.innerHTML = `
+            <h3>${item.judul}</h3>
+            <p>${item.deskripsi}</p>
+            <div class="spotlight-meta">
+                ${item.tags.map(t => `<span class="student-pill">${t}</span>`).join('')}
+            </div>
+        `;
+    }
+
+    document.querySelectorAll('.spotlight-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.spotlight-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            renderSpotlight(this.getAttribute('data-topic'));
+        });
+    });
+    renderSpotlight('resistor');
+
+    document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const item = this.closest('.faq-item');
+            if (!item) return;
+            const isOpen = item.classList.toggle('open');
+            const icon = this.querySelector('.faq-icon');
+            if (icon) icon.textContent = isOpen ? '−' : '+';
+        });
+    });
+
 });
 
 function buatLaporanPDF() {
