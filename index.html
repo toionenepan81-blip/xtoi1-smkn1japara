@@ -222,6 +222,28 @@
         </div>
     </section>
 
+    
+    <section id="studentBadgeSection" class="section" style="padding-top: 0; padding-bottom: 1.5rem; display: none;">
+        <div class="kas-container" style="max-width: 850px;">
+            <div id="studentBadgeCard" class="student-badge-card"></div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0; padding-bottom: 2.5rem;">
+        <div class="kas-container" style="max-width: 850px;">
+            <div class="info-box" style="border-left: 4px solid var(--success);">
+                <div class="kas-header" style="margin-bottom: 0.5rem; flex-wrap: wrap; gap: 8px;">
+                    <div>
+                        <h3 style="color: var(--success); font-size: 1.12rem;">🗳️ Polling Cepat Warga X TE 1</h3>
+                        <small id="pollQuestionLabel" style="color: var(--text-muted);">Pilih opsi favoritmu untuk kegiatan kelas berikutnya!</small>
+                    </div>
+                    <span id="pollTotalVotes" class="student-pill">0 suara</span>
+                </div>
+                <div id="pollOptionsContainer" style="margin-top: 0.8rem;"></div>
+            </div>
+        </div>
+    </section>
+
     <div class="ticker-wrap">
         <div class="ticker">
             <div class="ticker-item">📢 Info: Praktik bengkel wajib membawa wearpack, multimeter, dan solder!</div>
@@ -427,6 +449,81 @@
     </section>
 </div>
 
+
+        <!-- Kalkulator Seri & Paralel (Resistor & Kapasitor) -->
+        <div class="kas-container" style="margin-top: 2rem;">
+            <div class="info-box">
+                <div class="kas-header">
+                    <h3>🔗 Kalkulator Rangkaian Seri & Paralel</h3>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
+                    Hitung nilai total 2 komponen (pisahkan dengan koma atau spasi, misal: <code>1000, 1000</code> atau <code>220, 330</code>).
+                </p>
+                <div class="kas-form" style="margin-bottom: 1rem;">
+                    <select id="jenisKomponenSP">
+                        <option value="resistor">Resistor (Ω) — Seri: R1+R2 | Paralel: (R1×R2)/(R1+R2)</option>
+                        <option value="kapasitor">Kapasitor (µF) — Seri: (C1×C2)/(C1+C2) | Paralel: C1+C2</option>
+                    </select>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem;">
+                        <input type="number" step="any" id="nilaiCompA" placeholder="Nilai Komponen 1 (misal: 1000)">
+                        <input type="number" step="any" id="nilaiCompB" placeholder="Nilai Komponen 2 (misal: 1000)">
+                    </div>
+                    <button type="button" id="btnHitungSeriParalel" class="btn-primary">🧮 Hitung Seri & Paralel</button>
+                </div>
+                <div class="saldo-card" style="margin-bottom: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; text-align: center;">
+                    <div>
+                        <span>Susunan Seri</span>
+                        <h3 id="hasilSeri" style="color: var(--primary); font-size: 1.3rem; margin-top: 0.25rem;">-</h3>
+                    </div>
+                    <div>
+                        <span>Susunan Paralel</span>
+                        <h3 id="hasilParalel" style="color: var(--success); font-size: 1.3rem; margin-top: 0.25rem;">-</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cheat Sheet Praktik Elektronika -->
+        <div class="kas-container" style="margin-top: 2rem;">
+            <div class="info-box">
+                <div class="kas-header" style="margin-bottom: 0.4rem;">
+                    <h3>📘 Cheat Sheet Praktik Bengkel X TE 1</h3>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.8rem;">
+                    Contekan cepat gelang warna, kode kapasitor, dan rumus dasar saat praktik.
+                </p>
+                <div class="cheat-grid">
+                    <div class="cheat-box">
+                        <h5>🎨 Gelang Warna (0–9)</h5>
+                        <ul>
+                            <li>0 Hitam • 1 Cokelat • 2 Merah</li>
+                            <li>3 Oranye • 4 Kuning • 5 Hijau</li>
+                            <li>6 Biru • 7 Ungu • 8 Abu • 9 Putih</li>
+                            <li>Emas: ×0.1 (±5%) • Perak: ×0.01 (±10%)</li>
+                        </ul>
+                    </div>
+                    <div class="cheat-box">
+                        <h5>🔋 Kode Kapasitor Populer</h5>
+                        <ul>
+                            <li><code>102</code> = 1.000 pF = 1 nF</li>
+                            <li><code>103</code> = 10.000 pF = 10 nF</li>
+                            <li><code>104</code> = 100.000 pF = 100 nF (0,1 µF)</li>
+                            <li><code>473</code> = 47.000 pF = 47 nF</li>
+                        </ul>
+                    </div>
+                    <div class="cheat-box">
+                        <h5>⚡ Rumus Kilat</h5>
+                        <ul>
+                            <li>Tegangan: $V = I 	imes R$</li>
+                            <li>Arus: $I = V / R$</li>
+                            <li>Hambatan: $R = V / I$</li>
+                            <li>Daya: $P = V 	imes I = I^2 R$</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
 <!-- 3b. KUIS & GAME -->
 <div id="page-kuis" class="page-view">
     <section class="section page-top">
@@ -446,6 +543,16 @@
                     <h4 id="quizQuestion" style="font-size: 1.1rem; margin-bottom: 1.2rem; color: var(--text-light);">Memuat pertanyaan...</h4>
                     <div id="quizOptions" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem;"></div>
                 </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-top: 0.8rem; flex-wrap: wrap;">
+                    <span id="quizTimerBadge" class="student-pill">⏱️ Waktu: 20d</span>
+                    <button type="button" id="btnResetLeaderboard" class="btn-reset" style="font-size: 0.75rem;">Reset Skor</button>
+                </div>
+                <div style="margin-top: 1.2rem; text-align: left;">
+                    <h4 class="riwayat-title" style="font-size: 0.92rem;">🏆 Papan Skor Terbaik Perangkat Ini</h4>
+                    <ul id="quizLeaderboardList" class="leaderboard-list"></ul>
+                </div>
+
                 <div id="quizFeedback" style="min-height: 28px; font-weight: 600; margin-bottom: 1rem;"></div>
                 <button type="button" id="btnNextQuestion" class="btn-primary" style="display: none; width: 100%;">Soal Berikutnya ➡️</button>
             </div>

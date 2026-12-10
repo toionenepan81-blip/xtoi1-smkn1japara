@@ -1832,6 +1832,291 @@ document.addEventListener('DOMContentLoaded', function() {
         deferredPrompt = null;
     });
 
+
+    // =========================================================================
+    // 17. KARTU IDENTITAS / BADGE WARGA X TE 1 (SAAT LOGIN SISWA)
+    // =========================================================================
+    function renderStudentBadge() {
+        const sectionEl = document.getElementById('studentBadgeSection');
+        const cardEl = document.getElementById('studentBadgeCard');
+        if (!sectionEl || !cardEl) return;
+
+        const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
+        if (!sesi || sesi.role !== 'siswa' || !sesi.nis) {
+            sectionEl.style.display = 'none';
+            cardEl.innerHTML = '';
+            return;
+        }
+
+        const dataLengkap = daftarSiswa.find(s => s[1] === sesi.nis);
+        if (!dataLengkap) {
+            sectionEl.style.display = 'none';
+            return;
+        }
+
+        const [noAbsen, nisSiswa, namaLengkap, gender] = dataLengkap;
+        const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const hariIni = namaHari[new Date().getDay()];
+        const piketHari = jadwalPiket[hariIni] || [];
+        const kenaPiketHariIni = piketHari.some(p =>
+            namaLengkap.toLowerCase().includes(p.split(' (')[0].toLowerCase()) ||
+            p.toLowerCase().includes(namaLengkap.toLowerCase())
+        );
+
+        sectionEl.style.display = 'block';
+        cardEl.innerHTML = `
+            <div>
+                <span class="badge" style="font-size: 0.72rem; padding: 0.25rem 0.7rem;">KARTU WARGA X TE 1</span>
+                <h3 style="margin-top: 0.5rem; font-size: 1.15rem; color: var(--text-light);">${namaLengkap}</h3>
+                <div class="student-badge-meta">
+                    <span class="student-pill">Absen #${noAbsen}</span>
+                    <span class="student-pill">NIS: ${nisSiswa}</span>
+                    <span class="student-pill">${gender === 'P' ? 'Siswi' : 'Siswa'}</span>
+                    <span class="student-pill" style="border-color: ${kenaPiketHariIni ? '#fbbf24' : 'rgba(16,185,129,0.4)'}; color: ${kenaPiketHariIni ? '#fbbf24' : '#34d399'};">
+                        ${kenaPiketHariIni ? '🧹 Piket Hari Ini (' + hariIni + ')' : '✨ Bebas Piket (' + hariIni + ')'}
+                    </span>
+                </div>
+            </div>
+            <button type="button" class="btn-secondary nav-jump" data-page="alat" style="padding: 0.55rem 1rem; font-size: 0.85rem;">
+                ⚡ Buka Alat Hitung
+            </button>
+        `;
+
+        cardEl.querySelectorAll('.nav-jump').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                bukaHalaman(this.getAttribute('data-page') || 'alat');
+            });
+        });
+    }
+
+    const _origTerapkanSesiLogin = terapkanSesiLogin;
+    terapkanSesiLogin = function() {
+        _origTerapkanSesiLogin();
+        renderStudentBadge();
+    };
+    renderStudentBadge();
+
+    // =========================================================================
+    // 18. POLLING CEPAT WARGA X TE 1 (BERANDA)
+    // =========================================================================
+    const pollConfig = {
+        question: 'Topik praktik & kegiatan seru berikutnya yang paling kamu tunggu?',
+        options: [
+            { id: 'esp32', label: '🤖 Proyek Sensor & Mikrokontroler / LED' },
+            { id: 'plc', label: '🏭 Simulasi Logika & Panel Kendali Industri' },
+            { id: 'turnamen', label: '🎮 Turnamen Kuis Elektronika Antar-Meja' },
+            { id: 'kas_snack', label: '🥤 Kas & Jajan Bareng / Kerja Bakti Seru' }
+        ]
+    };
+
+    const POLL_STORAGE_KEY = 'poll_xte1_v1';
+    const POLL_VOTED_KEY = 'poll_xte1_voted_v1';
+
+    function muatDataPoll() {
+        const saved = JSON.parse(localStorage.getItem(POLL_STORAGE_KEY) || '{}');
+        const counts = {};
+        pollConfig.options.forEach(opt => {
+            counts[opt.id] = Number(saved[opt.id] || 0);
+        });
+        return counts;
+    }
+
+    function renderPoll() {
+        const container = document.getElementById('pollOptionsContainer');
+        const totalEl = document.getElementById('pollTotalVotes');
+        const qEl = document.getElementById('pollQuestionLabel');
+        if (!container || !totalEl || !qEl) return;
+
+        qEl.textContent = pollConfig.question;
+        const counts = muatDataPoll();
+        const votedId = localStorage.getItem(POLL_VOTED_KEY) || '';
+        const totalSuara = Object.values(counts).reduce((a, b) => a + b, 0);
+
+        totalEl.textContent = `${totalSuara} suara`;
+        container.innerHTML = '';
+
+        pollConfig.options.forEach(opt => {
+            const suara = counts[opt.id] || 0;
+            const persen = totalSuara > 0 ? Math.round((suara / totalSuara) * 100) : 0;
+            const isVoted = votedId === opt.id;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `poll-option-btn ${isVoted ? 'voted' : ''}`;
+            btn.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.88rem; font-weight:600;">
+                    <span>${opt.label} ${isVoted ? '✓' : ''}</span>
+                    <span style="color:var(--primary); font-size:0.8rem;">${suara} (${persen}%)</span>
+                </div>
+                <div class="poll-bar-track">
+                    <div class="poll-bar-fill" style="width:${persen}%;"></div>
+                </div>
+            `;
+            btn.addEventListener('click', (e) => {
+                const terbaru = muatDataPoll();
+                terbaru[opt.id] = (terbaru[opt.id] || 0) + 1;
+                localStorage.setItem(POLL_STORAGE_KEY, JSON.stringify(terbaru));
+                localStorage.setItem(POLL_VOTED_KEY, opt.id);
+                renderPoll();
+                buatPercikanListrik(e.clientX, e.clientY);
+                tampilkanToast('🗳️ Suaramu sudah tercatat!');
+            });
+            container.appendChild(btn);
+        });
+    }
+    renderPoll();
+
+    // =========================================================================
+    // 19. KALKULATOR RANGKAIAN SERI & PARALEL (RESISTOR & KAPASITOR)
+    // =========================================================================
+    function formatSatuanKomponen(nilai, jenis) {
+        if (!isFinite(nilai) || nilai <= 0) return '-';
+        if (jenis === 'resistor') {
+            if (nilai >= 1000000) return `${parseFloat((nilai / 1000000).toFixed(3))} MΩ`;
+            if (nilai >= 1000) return `${parseFloat((nilai / 1000).toFixed(3))} kΩ`;
+            return `${parseFloat(nilai.toFixed(3))} Ω`;
+        } else {
+            if (nilai >= 1) return `${parseFloat(nilai.toFixed(3))} µF`;
+            if (nilai >= 0.001) return `${parseFloat((nilai * 1000).toFixed(3))} nF`;
+            return `${parseFloat((nilai * 1000000).toFixed(2))} pF`;
+        }
+    }
+
+    const btnHitungSeriParalel = document.getElementById('btnHitungSeriParalel');
+    if (btnHitungSeriParalel) {
+        btnHitungSeriParalel.addEventListener('click', () => {
+            const jenis = document.getElementById('jenisKomponenSP').value;
+            const a = parseFloat(document.getElementById('nilaiCompA').value);
+            const b = parseFloat(document.getElementById('nilaiCompB').value);
+
+            if (isNaN(a) || isNaN(b) || a <= 0 || b <= 0) {
+                return alert('Masukkan dua nilai komponen positif yang valid!');
+            }
+
+            let seriVal = 0;
+            let paralelVal = 0;
+
+            if (jenis === 'resistor') {
+                seriVal = a + b;
+                paralelVal = (a * b) / (a + b);
+            } else {
+                seriVal = (a * b) / (a + b);
+                paralelVal = a + b;
+            }
+
+            document.getElementById('hasilSeri').textContent = formatSatuanKomponen(seriVal, jenis);
+            document.getElementById('hasilParalel').textContent = formatSatuanKomponen(paralelVal, jenis);
+        });
+    }
+
+    // =========================================================================
+    // 20. TIMER KUIS & PAPAN SKOR TERBAIK LOKAL
+    // =========================================================================
+    const LEADERBOARD_KEY = 'quiz_leaderboard_xte1';
+    let quizTimerInterval = null;
+    let sisaWaktuSoal = 20;
+
+    function muatLeaderboard() {
+        return JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '[]');
+    }
+
+    function simpanSkorLeaderboard(poin) {
+        if (poin <= 0) return;
+        const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
+        const namaPemain = sesi && sesi.nama ? sesi.nama : 'Warga X TE 1';
+        const tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+        const list = muatLeaderboard();
+        list.push({ nama: namaPemain, skor: poin, tanggal });
+        list.sort((x, y) => y.skor - x.skor);
+        localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list.slice(0, 5)));
+        renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+        const ul = document.getElementById('quizLeaderboardList');
+        if (!ul) return;
+        const list = muatLeaderboard();
+        if (!list.length) {
+            ul.innerHTML = '<li style="color:var(--text-muted); justify-content:center;">Belum ada skor tercatat. Jawab soal untuk masuk papan skor!</li>';
+            return;
+        }
+        const medali = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+        ul.innerHTML = list.map((item, idx) => `
+            <li>
+                <span>${medali[idx] || '⚡'} <strong>${item.nama}</strong> <small style="color:var(--text-muted);">(${item.tanggal})</small></span>
+                <strong style="color:var(--success);">${item.skor} Poin</strong>
+            </li>
+        `).join('');
+    }
+
+    function hentikanTimerKuis() {
+        if (quizTimerInterval) {
+            clearInterval(quizTimerInterval);
+            quizTimerInterval = null;
+        }
+    }
+
+    function mulaiTimerKuis() {
+        hentikanTimerKuis();
+        sisaWaktuSoal = 20;
+        const badge = document.getElementById('quizTimerBadge');
+        if (badge) badge.textContent = `⏱️ Waktu: ${sisaWaktuSoal}d`;
+
+        quizTimerInterval = setInterval(() => {
+            sisaWaktuSoal--;
+            const b = document.getElementById('quizTimerBadge');
+            if (b) {
+                b.textContent = `⏱️ Waktu: ${sisaWaktuSoal}d`;
+                b.style.color = sisaWaktuSoal <= 5 ? '#f87171' : 'var(--text-light)';
+            }
+            if (sisaWaktuSoal <= 0) {
+                hentikanTimerKuis();
+                streakKuis = 0;
+                const streakEl = document.getElementById('quizStreak');
+                if (streakEl) streakEl.textContent = `${streakKuis} 🔥`;
+                const fbEl = document.getElementById('quizFeedback');
+                if (fbEl) {
+                    fbEl.style.color = '#fbbf24';
+                    fbEl.textContent = '⏰ Waktu habis! Klik Soal Berikutnya untuk lanjut.';
+                }
+                document.querySelectorAll('#quizOptions button').forEach(btn => { btn.disabled = true; });
+                const btnNext = document.getElementById('btnNextQuestion');
+                if (btnNext) btnNext.style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    const _origMuatSoalKuis = muatSoalKuis;
+    muatSoalKuis = function() {
+        _origMuatSoalKuis();
+        mulaiTimerKuis();
+    };
+
+    const optContainerHook = document.getElementById('quizOptions');
+    if (optContainerHook) {
+        optContainerHook.addEventListener('click', (e) => {
+            if (e.target && e.target.matches('button.quiz-opt-btn')) {
+                hentikanTimerKuis();
+                if (skorKuis > 0) {
+                    simpanSkorLeaderboard(skorKuis);
+                }
+            }
+        }, true);
+    }
+
+    const btnResetLeaderboard = document.getElementById('btnResetLeaderboard');
+    if (btnResetLeaderboard) {
+        btnResetLeaderboard.addEventListener('click', () => {
+            localStorage.removeItem(LEADERBOARD_KEY);
+            renderLeaderboard();
+            tampilkanToast('Papan skor direset');
+        });
+    }
+
+    muatSoalKuis();
+    renderLeaderboard();
+
 });
 
 function buatLaporanPDF() {

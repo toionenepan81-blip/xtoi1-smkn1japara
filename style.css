@@ -837,3 +837,123 @@ body.role-guest .guest-hide {
     .nav-links.active { display: flex; }
     .hero h1 { font-size: 2rem; }
 }
+
+
+/* ================= FITUR TAMBAHAN PORTAL X TE 1 ================= */
+.student-badge-card {
+    background: linear-gradient(135deg, rgba(17, 25, 46, 0.96), rgba(22, 36, 71, 0.96));
+    border: 1px solid rgba(0, 210, 255, 0.45);
+    border-radius: 14px;
+    padding: 1.1rem 1.3rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 8px 24px rgba(0, 210, 255, 0.14);
+}
+
+.student-badge-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+}
+
+.student-pill {
+    background: rgba(0, 210, 255, 0.12);
+    border: 1px solid rgba(0, 210, 255, 0.3);
+    color: var(--text-light);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.poll-option-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--bg-dark);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: 0.2s ease;
+    margin-bottom: 0.65rem;
+}
+
+.poll-option-btn:hover {
+    border-color: var(--primary);
+    background: rgba(0, 210, 255, 0.08);
+}
+
+.poll-option-btn.voted {
+    border-color: var(--success);
+    background: rgba(16, 185, 129, 0.12);
+}
+
+.poll-bar-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 0.45rem;
+}
+
+.poll-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+.cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+    margin-top: 0.8rem;
+}
+
+.cheat-box {
+    background: var(--bg-dark);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 0.9rem;
+    font-size: 0.84rem;
+}
+
+.cheat-box h5 {
+    color: var(--primary);
+    margin-bottom: 0.45rem;
+    font-size: 0.92rem;
+}
+
+.cheat-box ul {
+    list-style: none;
+    color: var(--text-muted);
+}
+
+.cheat-box ul li {
+    padding: 0.22rem 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+}
+
+.leaderboard-list {
+    list-style: none;
+    margin-top: 0.6rem;
+}
+
+.leaderboard-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    background: var(--bg-dark);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    margin-bottom: 0.45rem;
+    font-size: 0.85rem;
+}
