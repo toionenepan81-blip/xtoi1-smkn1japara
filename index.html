@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>X TE 1 - SMKN 1 Japara</title>
-    <link rel="stylesheet" href="style.css?v=7.2">
+    <link rel="stylesheet" href="style.css?v=7.3">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0ea5e9">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -279,6 +279,10 @@
                 <button type="button" id="btnKirimSemangat" class="btn-primary" style="width: 100%; background: linear-gradient(135deg, #00d2ff, #10b981);">
                     🔥 Kirim Semangat (+1 Energi)
                 </button>
+                <button type="button" id="btnSalinInfoKelas" class="btn-secondary" style="width: 100%; margin-top: 0.5rem; font-size: 0.82rem;">
+                    📋 Salin Ringkasan Info X TE 1
+                </button>
+
             </div>
         </div>
     </section>
@@ -559,6 +563,85 @@
                         </thead>
                         <tbody id="tbodyTruthTable"></tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Kalkulator Pembagi Tegangan (Voltage Divider) & Konverter Satuan -->
+        <div class="kas-container" style="margin-top: 2rem;">
+            <div class="info-box">
+                <div class="kas-header">
+                    <h3>⚡ Kalkulator Pembagi Tegangan (Voltage Divider)</h3>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.9rem;">
+                    Hitung tegangan keluaran (V<sub>out</sub>) pada rangkaian seri dua resistor: <strong>V<sub>out</sub> = V<sub>in</sub> × [R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)]</strong>.
+                </p>
+                <div class="mini-grid-2">
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.8rem; color: var(--text-muted);">Tegangan Masuk V<sub>in</sub> (Volt)</label>
+                        <input type="number" step="any" id="vdVin" placeholder="Contoh: 12">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.8rem; color: var(--text-muted);">Resistor Atas R<sub>1</sub> (Ω)</label>
+                        <input type="number" step="any" id="vdR1" placeholder="Contoh: 1000">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.8rem; color: var(--text-muted);">Resistor Bawah R<sub>2</sub> (Ω)</label>
+                        <input type="number" step="any" id="vdR2" placeholder="Contoh: 2000">
+                    </div>
+                </div>
+                <div style="margin-top: 0.9rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                    <button type="button" id="btnHitungVD" class="btn-primary">Hitung V<sub>out</sub></button>
+                    <button type="button" id="btnResetVD" class="btn-reset">Reset</button>
+                </div>
+                <div class="result-chip-box">
+                    <strong id="hasilVD" style="color: var(--success); font-size: 1rem;">V<sub>out</sub> = - Volt</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="kas-container" style="margin-top: 2rem;">
+            <div class="info-box">
+                <div class="kas-header">
+                    <h3>🔄 Konverter Satuan Elektronika</h3>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.9rem;">
+                    Ubah satuan tegangan (V, mV, kV), arus (A, mA, µA), atau hambatan (Ω, kΩ, MΩ) secara instan.
+                </p>
+                <div class="kas-form" style="margin-bottom: 0.7rem; padding-bottom: 0; border-bottom: none;">
+                    <select id="kategoriKonversi">
+                        <option value="tegangan">Tegangan (V / mV / kV)</option>
+                        <option value="arus">Arus Listrik (A / mA / µA)</option>
+                        <option value="hambatan">Hambatan (Ω / kΩ / MΩ)</option>
+                    </select>
+                    <select id="satuanAsalKonversi">
+                        <option value="V">Volt (V)</option>
+                        <option value="mV">Milivolt (mV)</option>
+                        <option value="kV">Kilovolt (kV)</option>
+                    </select>
+                    <input type="number" step="any" id="nilaiKonversi" placeholder="Masukkan angka (misal: 5)">
+                    <button type="button" id="btnKonversiSatuan" class="btn-primary">Konversi</button>
+                </div>
+                <div class="result-chip-box" id="hasilKonversiList" style="font-size: 0.88rem; color: var(--text-light);">
+                    Masukkan nilai dan klik Konversi untuk melihat hasil satuan lainnya.
+                </div>
+            </div>
+        </div>
+
+        <div class="kas-container" style="margin-top: 2rem;">
+            <div class="info-box" style="text-align: center;">
+                <div class="kas-header" style="justify-content: center;">
+                    <h3>🍅 Timer Fokus Belajar / Praktik (25 Menit)</h3>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">
+                    Gunakan sesi fokus 25 menit saat mengerjakan tugas, membaca datasheet, atau latihan soal.
+                </p>
+                <div id="pomodoroTimerDisplay" class="pomodoro-display">25:00</div>
+                <div class="pomodoro-controls">
+                    <button type="button" id="btnStartPomodoro" class="btn-primary">▶️ Mulai</button>
+                    <button type="button" id="btnPausePomodoro" class="btn-secondary">⏸️ Jeda</button>
+                    <button type="button" id="btnResetPomodoro" class="btn-reset">↺ Reset</button>
                 </div>
             </div>
         </div>
@@ -1138,6 +1221,6 @@
     </div>
 </div>
 
-<script src="script.js?v=7.2"></script>
+<script src="script.js?v=7.3"></script>
 </body>
 </html>

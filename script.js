@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     window.PORTAL_XTE1_VERSION = 'v7.1';
-    console.log('Portal X TE 1 v7.2 aktif');
+    console.log('Portal X TE 1 v7.3 aktif');
 
     // =========================================================================
     // KONFIGURASI DATABASE ONLINE (FIREBASE REALTIME DATABASE) & AUTHENTICATION
@@ -2549,6 +2549,158 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (searchInput) {
         searchInput.addEventListener('keyup', terapkanFilterSiswa);
+    }
+
+
+    // =========================================================================
+    // 26. KALKULATOR PEMBAGI TEGANGAN (VOLTAGE DIVIDER)
+    // =========================================================================
+    const btnHitungVD = document.getElementById('btnHitungVD');
+    const btnResetVD = document.getElementById('btnResetVD');
+    if (btnHitungVD) {
+        btnHitungVD.addEventListener('click', () => {
+            const vin = parseFloat(document.getElementById('vdVin').value);
+            const r1 = parseFloat(document.getElementById('vdR1').value);
+            const r2 = parseFloat(document.getElementById('vdR2').value);
+            if (isNaN(vin) || isNaN(r1) || isNaN(r2) || (r1 + r2) === 0 || r1 < 0 || r2 < 0) {
+                return alert('Isi V_in, R1, dan R2 dengan nilai valid (R1 + R2 tidak boleh 0).');
+            }
+            const vout = vin * (r2 / (r1 + r2));
+            const arusMa = ((vin / (r1 + r2)) * 1000);
+            document.getElementById('hasilVD').innerHTML =
+                `V<sub>out</sub> = ${parseFloat(vout.toFixed(4))} Volt <small style="color:var(--text-muted); font-weight:400;">(Arus seri: ${parseFloat(arusMa.toFixed(3))} mA)</small>`;
+        });
+    }
+    if (btnResetVD) {
+        btnResetVD.addEventListener('click', () => {
+            document.getElementById('vdVin').value = '';
+            document.getElementById('vdR1').value = '';
+            document.getElementById('vdR2').value = '';
+            document.getElementById('hasilVD').innerHTML = 'V<sub>out</sub> = - Volt';
+        });
+    }
+
+    // =========================================================================
+    // 27. KONVERTER SATUAN ELEKTRONIKA
+    // =========================================================================
+    const opsiSatuanMap = {
+        tegangan: [
+            { val: 'V', label: 'Volt (V)', faktor: 1 },
+            { val: 'mV', label: 'Milivolt (mV)', faktor: 0.001 },
+            { val: 'kV', label: 'Kilovolt (kV)', faktor: 1000 }
+        ],
+        arus: [
+            { val: 'A', label: 'Ampere (A)', faktor: 1 },
+            { val: 'mA', label: 'Miliampere (mA)', faktor: 0.001 },
+            { val: 'uA', label: 'Mikroampere (µA)', faktor: 0.000001 }
+        ],
+        hambatan: [
+            { val: 'Ohm', label: 'Ohm (Ω)', faktor: 1 },
+            { val: 'kOhm', label: 'Kilo-ohm (kΩ)', faktor: 1000 },
+            { val: 'MOhm', label: 'Mega-ohm (MΩ)', faktor: 1000000 }
+        ]
+    };
+
+    const selKategoriKonv = document.getElementById('kategoriKonversi');
+    const selSatuanAsal = document.getElementById('satuanAsalKonversi');
+
+    function isiPilihanSatuanAsal() {
+        if (!selKategoriKonv || !selSatuanAsal) return;
+        const daftar = opsiSatuanMap[selKategoriKonv.value] || opsiSatuanMap.tegangan;
+        selSatuanAsal.innerHTML = daftar.map(s => `<option value="${s.val}">${s.label}</option>`).join('');
+    }
+
+    if (selKategoriKonv) {
+        selKategoriKonv.addEventListener('change', isiPilihanSatuanAsal);
+        isiPilihanSatuanAsal();
+    }
+
+    const btnKonversiSatuan = document.getElementById('btnKonversiSatuan');
+    if (btnKonversiSatuan) {
+        btnKonversiSatuan.addEventListener('click', () => {
+            const kat = selKategoriKonv.value;
+            const asal = selSatuanAsal.value;
+            const angka = parseFloat(document.getElementById('nilaiKonversi').value);
+            const hasilBox = document.getElementById('hasilKonversiList');
+            if (isNaN(angka)) return alert('Masukkan angka yang ingin dikonversi!');
+
+            const daftar = opsiSatuanMap[kat];
+            const itemAsal = daftar.find(d => d.val === asal) || daftar[0];
+            const nilaiDasar = angka * itemAsal.faktor;
+
+            hasilBox.innerHTML = daftar.map(d => {
+                const terkonversi = nilaiDasar / d.faktor;
+                const fmt = Number(terkonversi.toPrecision(6));
+                return `<div style="padding: 2px 0;">• <strong>${d.label}:</strong> <span style="color: var(--primary); font-weight: 700;">${fmt}</span></div>`;
+            }).join('');
+        });
+    }
+
+    // =========================================================================
+    // 28. POMODORO TIMER 25 MENIT & SALIN RINGKASAN INFO KELAS
+    // =========================================================================
+    let pomodoroDetik = 25 * 60;
+    let pomodoroInterval = null;
+
+    function updateTampilanPomodoro() {
+        const el = document.getElementById('pomodoroTimerDisplay');
+        if (!el) return;
+        const m = String(Math.floor(pomodoroDetik / 60)).padStart(2, '0');
+        const d = String(pomodoroDetik % 60).padStart(2, '0');
+        el.textContent = `${m}:${d}`;
+    }
+
+    const btnStartPom = document.getElementById('btnStartPomodoro');
+    const btnPausePom = document.getElementById('btnPausePomodoro');
+    const btnResetPom = document.getElementById('btnResetPomodoro');
+
+    if (btnStartPom) {
+        btnStartPom.addEventListener('click', () => {
+            if (pomodoroInterval) return;
+            pomodoroInterval = setInterval(() => {
+                if (pomodoroDetik > 0) {
+                    pomodoroDetik--;
+                    updateTampilanPomodoro();
+                } else {
+                    clearInterval(pomodoroInterval);
+                    pomodoroInterval = null;
+                    alert('🍅 Waktu fokus 25 menit selesai! Saatnya istirahat sebentar.');
+                }
+            }, 1000);
+        });
+    }
+
+    if (btnPausePom) {
+        btnPausePom.addEventListener('click', () => {
+            clearInterval(pomodoroInterval);
+            pomodoroInterval = null;
+        });
+    }
+
+    if (btnResetPom) {
+        btnResetPom.addEventListener('click', () => {
+            clearInterval(pomodoroInterval);
+            pomodoroInterval = null;
+            pomodoroDetik = 25 * 60;
+            updateTampilanPomodoro();
+        });
+    }
+
+    const btnSalinInfoKelas = document.getElementById('btnSalinInfoKelas');
+    if (btnSalinInfoKelas) {
+        btnSalinInfoKelas.addEventListener('click', () => {
+            const saldoTeks = document.getElementById('totalSaldo')?.textContent || 'Rp 0';
+            const ringkasan = `Portal Kelas X TE 1 - SMKN 1 Japara\nJumlah Siswa: 35 Siswa\nSaldo Kas Terkini: ${saldoTeks}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(ringkasan).then(() => {
+                    tampilkanToast('📋 Ringkasan info kelas disalin!');
+                }).catch(() => {
+                    alert(ringkasan);
+                });
+            } else {
+                alert(ringkasan);
+            }
+        });
     }
 
 });

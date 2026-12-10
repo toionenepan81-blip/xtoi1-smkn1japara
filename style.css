@@ -1305,3 +1305,35 @@ body.role-guest .guest-hide {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+
+/* ================= FITUR BARU V7.3: KONVERTER SATUAN, PEMBAGI TEGANGAN & POMODORO ================= */
+.mini-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+}
+
+.result-chip-box {
+    background: var(--bg-dark);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.75rem;
+}
+
+.pomodoro-display {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-align: center;
+    margin: 0.6rem 0;
+    letter-spacing: 2px;
+}
+
+.pomodoro-controls {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
