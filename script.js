@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
+    window.PORTAL_XTE1_VERSION = 'v7.1';
+    console.log('Portal X TE 1 v7.2 aktif');
 
     // =========================================================================
     // KONFIGURASI DATABASE ONLINE (FIREBASE REALTIME DATABASE) & AUTHENTICATION
@@ -2172,7 +2174,13 @@ document.addEventListener('DOMContentLoaded', function() {
             .join('');
 
         if (opsi.foto) {
-            avatarWrap.innerHTML = `<img src="${opsi.foto}" alt="${opsi.nama}" class="idcard-avatar" onerror="this.outerHTML='<div class=\'idcard-avatar-fallback\'>${inisial}</div>'">`;
+            avatarWrap.innerHTML = `<img src="${opsi.foto}" alt="${opsi.nama}" class="idcard-avatar">`;
+            const imgEl = avatarWrap.querySelector('img');
+            if (imgEl) {
+                imgEl.addEventListener('error', function() {
+                    avatarWrap.innerHTML = `<div class="idcard-avatar-fallback">${inisial}</div>`;
+                }, { once: true });
+            }
         } else {
             avatarWrap.innerHTML = `<div class="idcard-avatar-fallback">${inisial}</div>`;
         }

@@ -1253,3 +1253,55 @@ body.role-guest .guest-hide {
     color: var(--bg-darker);
     border-color: var(--primary);
 }
+
+
+/* ================= PENGUATAN STYLE FITUR INTERAKTIF (V7.2) ================= */
+.quiz-opt-btn {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 210, 255, 0.3);
+    background: var(--bg-dark);
+    color: var(--text-light);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.quiz-opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: rgba(0, 210, 255, 0.14);
+    transform: translateY(-1px);
+}
+
+.quiz-opt-btn.correct {
+    border-color: var(--success) !important;
+    background: rgba(16, 185, 129, 0.22) !important;
+    color: #34d399 !important;
+}
+
+.quiz-opt-btn.wrong {
+    border-color: var(--danger) !important;
+    background: rgba(239, 68, 68, 0.22) !important;
+    color: #f87171 !important;
+}
+
+.logic-switches .logic-toggle-btn {
+    min-width: 150px;
+}
+
+.countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.55rem;
+    margin-top: 0.75rem;
+}
+
+@media (max-width: 480px) {
+    .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
