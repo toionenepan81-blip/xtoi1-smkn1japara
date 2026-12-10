@@ -1,4 +1,4 @@
-const CACHE_NAME = 'web-xte1-v4';
+const CACHE_NAME = 'web-xte1-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
