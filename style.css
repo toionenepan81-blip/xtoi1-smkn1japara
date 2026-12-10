@@ -975,18 +975,20 @@ body.role-guest .guest-hide {
 }
 
 .idcard-banner {
-    background: linear-gradient(135deg, rgba(0, 210, 255, 0.25), rgba(58, 123, 213, 0.25));
-    padding: 1rem 1.2rem 2.6rem;
-    border-bottom: 1px solid rgba(0, 210, 255, 0.25);
+    background: linear-gradient(180deg, rgba(0, 210, 255, 0.34) 0%, rgba(14, 165, 233, 0.26) 68%, rgba(17, 25, 46, 0.96) 68%, rgba(17, 25, 46, 0.96) 100%);
+    padding: 1rem 1.2rem 0.6rem;
+    border-bottom: 1px solid rgba(0, 210, 255, 0.2);
     position: relative;
 }
 
 .idcard-banner span {
+    display: block;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 1px;
     color: var(--primary);
     text-transform: uppercase;
+    margin-bottom: 0.9rem;
 }
 
 .idcard-close-btn {
@@ -1010,9 +1012,11 @@ body.role-guest .guest-hide {
 }
 
 .idcard-avatar-wrap {
-    margin-top: -2.2rem;
+    margin-top: 0;
     display: flex;
     justify-content: center;
+    position: relative;
+    z-index: 2;
 }
 
 .idcard-avatar {
@@ -1041,7 +1045,7 @@ body.role-guest .guest-hide {
 }
 
 .idcard-body {
-    padding: 0.9rem 1.4rem 1.4rem;
+    padding: 0.65rem 1.4rem 1.4rem;
 }
 
 .idcard-name {
