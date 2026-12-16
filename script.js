@@ -2927,15 +2927,17 @@ window.addEventListener('scroll', () => {
         btnTop.style.display = 'none';
     }
 });
-
 function scrollToTop() {
     window.scrollTo({
         top: 0,
         behavior: 'smooth'
-    
-    // =========================================================================
-    // 30. VALIDASI LOKASI GPS SEKOLAH UNTUK STATUS HADIR (H) DI ABSENSI
-    // =========================================================================
+    });
+}
+
+// =========================================================================
+// 30. VALIDASI LOKASI GPS SEKOLAH UNTUK STATUS HADIR (H) DI ABSENSI
+// =========================================================================
+document.addEventListener('DOMContentLoaded', function() {
     const LOKASI_SEKOLAH_KEY = 'lokasi_sekolah_xte1_v1';
     const DEFAULT_LOKASI_SEKOLAH = {
         lat: -6.8452,
@@ -2943,10 +2945,10 @@ function scrollToTop() {
         radiusMeter: 150
     };
 
-    let configLokasiSekolah = muatConfigLokasiSekolah();
+    let configLokasiSekolah = muatConfigLokasiSekolahLocal();
     let posisiPenggunaSaatIni = null; // { lat, lng, accuracy, jarakMeter, diDalamArea, timestamp }
 
-    function muatConfigLokasiSekolah() {
+    function muatConfigLokasiSekolahLocal() {
         try {
             const saved = JSON.parse(localStorage.getItem(LOKASI_SEKOLAH_KEY) || 'null');
             if (saved && typeof saved.lat === 'number' && typeof saved.lng === 'number' && typeof saved.radiusMeter === 'number') {
@@ -2956,20 +2958,65 @@ function scrollToTop() {
         return { ...DEFAULT_LOKASI_SEKOLAH };
     }
 
-    function simpanConfigLokasiSekolah(baru) {
+    async function muatConfigLokasiSekolahOnline() {
+        try {
+            const res = await fetch('https://web-xte1-default-rtdb.firebaseio.com/pengaturan/lokasi_sekolah.json');
+            if (res.ok) {
+                const data = await res.json();
+                if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
+                    configLokasiSekolah = {
+                        lat: Number(data.lat),
+                        lng: Number(data.lng),
+                        radiusMeter: Math.max(20, Number(data.radiusMeter) || 150)
+                    };
+                    localStorage.setItem(LOKASI_SEKOLAH_KEY, JSON.stringify(configLokasiSekolah));
+                    perbaruiJarakPosisiSaatIni();
+                    renderInfoLokasiSekolah();
+                    kunciTombolHadirBerdasarkanLokasi();
+                }
+            }
+        } catch (e) {
+            console.warn('Menggunakan konfigurasi lokasi sekolah lokal:', e);
+        }
+    }
+
+    async function simpanConfigLokasiSekolah(baru) {
         configLokasiSekolah = {
             lat: Number(baru.lat),
             lng: Number(baru.lng),
             radiusMeter: Math.max(20, Number(baru.radiusMeter) || 150)
         };
         localStorage.setItem(LOKASI_SEKOLAH_KEY, JSON.stringify(configLokasiSekolah));
-        if (posisiPenggunaSaatIni) {
-            const jarak = hitungJarakMeter(posisiPenggunaSaatIni.lat, posisiPenggunaSaatIni.lng, configLokasiSekolah.lat, configLokasiSekolah.lng);
-            posisiPenggunaSaatIni.jarakMeter = jarak;
-            posisiPenggunaSaatIni.diDalamArea = jarak <= configLokasiSekolah.radiusMeter;
+
+        // Sinkronkan ke Firebase agar berlaku di semua HP/perangkat pengurus
+        const token = sessionStorage.getItem('fb_id_token') || '';
+        if (token) {
+            try {
+                await fetch(`https://web-xte1-default-rtdb.firebaseio.com/pengaturan/lokasi_sekolah.json?auth=${encodeURIComponent(token)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(configLokasiSekolah)
+                });
+            } catch (e) {
+                console.warn('Gagal menyinkronkan lokasi sekolah ke Firebase:', e);
+            }
         }
+
+        perbaruiJarakPosisiSaatIni();
         renderInfoLokasiSekolah();
-        renderAbsensi();
+        kunciTombolHadirBerdasarkanLokasi();
+    }
+
+    function perbaruiJarakPosisiSaatIni() {
+        if (!posisiPenggunaSaatIni) return;
+        const jarak = hitungJarakMeter(
+            posisiPenggunaSaatIni.lat,
+            posisiPenggunaSaatIni.lng,
+            configLokasiSekolah.lat,
+            configLokasiSekolah.lng
+        );
+        posisiPenggunaSaatIni.jarakMeter = jarak;
+        posisiPenggunaSaatIni.diDalamArea = jarak <= configLokasiSekolah.radiusMeter;
     }
 
     function hitungJarakMeter(lat1, lon1, lat2, lon2) {
@@ -2985,6 +3032,10 @@ function scrollToTop() {
         return R * c;
     }
 
+    function cekStatusSekretarisAktif() {
+        return sessionStorage.getItem('sekretaris_xte1') === 'true' && !!(sessionStorage.getItem('fb_id_token') || '');
+    }
+
     function renderInfoLokasiSekolah() {
         const statusEl = document.getElementById('statusLokasiSekolah');
         const detailEl = document.getElementById('detailJarakSekolah');
@@ -2994,7 +3045,7 @@ function scrollToTop() {
         const inputRad = document.getElementById('inputRadiusSekolah');
 
         if (panelAdminEl) {
-            panelAdminEl.style.display = isSekretaris ? 'block' : 'none';
+            panelAdminEl.style.display = cekStatusSekretarisAktif() ? 'block' : 'none';
         }
         if (inputLat && document.activeElement !== inputLat) inputLat.value = configLokasiSekolah.lat;
         if (inputLng && document.activeElement !== inputLng) inputLng.value = configLokasiSekolah.lng;
@@ -3005,7 +3056,7 @@ function scrollToTop() {
         if (!posisiPenggunaSaatIni) {
             statusEl.textContent = '📍 Lokasi belum diverifikasi. Klik "Cek Lokasi GPS" sebelum menandai status Hadir (H).';
             statusEl.style.color = '#fbbf24';
-            detailEl.innerHTML = `Koordinat Sekolah: ${configLokasiSekolah.lat.toFixed(5)}, ${configLokasiSekolah.lng.toFixed(5)} • Radius: <strong>${configLokasiSekolah.radiusMeter}m</strong>`;
+            detailEl.innerHTML = `Koordinat Sekolah: ${configLokasiSekolah.lat.toFixed(6)}, ${configLokasiSekolah.lng.toFixed(6)} • Radius: <strong>${configLokasiSekolah.radiusMeter}m</strong>`;
             return;
         }
 
@@ -3019,7 +3070,27 @@ function scrollToTop() {
             statusEl.textContent = `❌ Di luar area sekolah (${jarakBulat}m dari titik sekolah, batas ${configLokasiSekolah.radiusMeter}m). Status Hadir (H) dikunci; pilih S, I, atau A.`;
             statusEl.style.color = '#fda4af';
         }
-        detailEl.innerHTML = `Akurasi GPS: ±${akurasiBulat}m • Target: ${configLokasiSekolah.lat.toFixed(5)}, ${configLokasiSekolah.lng.toFixed(5)} • Radius: <strong>${configLokasiSekolah.radiusMeter}m</strong>`;
+        detailEl.innerHTML = `Akurasi GPS: ±${akurasiBulat}m • Target: ${configLokasiSekolah.lat.toFixed(6)}, ${configLokasiSekolah.lng.toFixed(6)} • Radius: <strong>${configLokasiSekolah.radiusMeter}m</strong>`;
+    }
+
+    function kunciTombolHadirBerdasarkanLokasi() {
+        const aktifSekretaris = cekStatusSekretarisAktif();
+        const bolehHadirLokasi = !!(posisiPenggunaSaatIni && posisiPenggunaSaatIni.diDalamArea);
+
+        document.querySelectorAll('#bodyAbsensi .btn-status[data-st="H"]').forEach(btn => {
+            if (!aktifSekretaris) return;
+            if (!bolehHadirLokasi) {
+                btn.disabled = true;
+                btn.style.opacity = '0.45';
+                btn.style.cursor = 'not-allowed';
+                btn.title = 'Status Hadir (H) hanya bisa dipilih saat berada di lokasi sekolah (klik Cek Lokasi GPS)';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+                btn.title = 'Tandai Hadir (Terverifikasi di lokasi sekolah)';
+            }
+        });
     }
 
     function cekLokasiGpsSekolah(tampilkanPesan = true) {
@@ -3031,9 +3102,14 @@ function scrollToTop() {
             }
 
             const btnCek = document.getElementById('btnCekLokasiSekolah');
+            const btnPakai = document.getElementById('btnPakaiPosisiSekarang');
             if (btnCek) {
                 btnCek.disabled = true;
                 btnCek.textContent = '⏳ Mendeteksi...';
+            }
+            if (btnPakai) {
+                btnPakai.disabled = true;
+                btnPakai.textContent = '⏳ Mengambil GPS...';
             }
 
             navigator.geolocation.getCurrentPosition(
@@ -3054,11 +3130,15 @@ function scrollToTop() {
                     };
 
                     renderInfoLokasiSekolah();
-                    renderAbsensi();
+                    kunciTombolHadirBerdasarkanLokasi();
 
                     if (btnCek) {
                         btnCek.disabled = false;
                         btnCek.textContent = '📡 Cek Lokasi GPS';
+                    }
+                    if (btnPakai) {
+                        btnPakai.disabled = false;
+                        btnPakai.textContent = '📌 Pakai Lokasi Saya';
                     }
 
                     if (tampilkanPesan) {
@@ -3075,15 +3155,20 @@ function scrollToTop() {
                         btnCek.disabled = false;
                         btnCek.textContent = '📡 Cek Lokasi GPS';
                     }
+                    if (btnPakai) {
+                        btnPakai.disabled = false;
+                        btnPakai.textContent = '📌 Pakai Lokasi Saya';
+                    }
+
                     let pesanErr = 'Gagal mengambil lokasi GPS.';
-                    if (err && err.code === 1) pesanErr = 'Izin lokasi GPS ditolak. Aktifkan izin lokasi browser untuk menandai Hadir (H).';
-                    else if (err && err.code === 2) pesanErr = 'Sinyal GPS tidak tersedia. Coba di area terbuka atau periksa layanan lokasi.';
+                    if (err && err.code === 1) pesanErr = 'Izin lokasi GPS ditolak. Aktifkan izin lokasi browser (ikon gembok di bilah alamat) lalu coba lagi.';
+                    else if (err && err.code === 2) pesanErr = 'Sinyal GPS tidak tersedia. Pastikan GPS / Lokasi HP aktif dan coba di area terbuka.';
                     else if (err && err.code === 3) pesanErr = 'Waktu deteksi GPS habis. Silakan coba lagi.';
 
                     if (tampilkanPesan) alert(`⚠️ ${pesanErr}`);
                     resolve(null);
                 },
-                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
         });
     }
@@ -3093,24 +3178,32 @@ function scrollToTop() {
         btnCekLokasiSekolah.addEventListener('click', () => cekLokasiGpsSekolah(true));
     }
 
+    // Tombol "📌 Pakai Lokasi Saya": Mengambil koordinat GPS terkini & langsung mengisi form
     const btnPakaiPosisiSekarang = document.getElementById('btnPakaiPosisiSekarang');
     if (btnPakaiPosisiSekarang) {
         btnPakaiPosisiSekarang.addEventListener('click', async () => {
-            if (!isSekretaris) return alert('Hanya sekretaris / pengurus yang dapat mengatur koordinat sekolah!');
+            if (!cekStatusSekretarisAktif()) {
+                return alert('Hanya sekretaris / pengurus yang dapat mengatur koordinat sekolah!');
+            }
             const pos = await cekLokasiGpsSekolah(false);
             if (!pos) return;
+
             const inputLat = document.getElementById('inputLatSekolah');
             const inputLng = document.getElementById('inputLngSekolah');
             if (inputLat) inputLat.value = pos.lat.toFixed(6);
             if (inputLng) inputLng.value = pos.lng.toFixed(6);
-            tampilkanToast('📌 Koordinat posisi saat ini diisikan ke form');
+
+            tampilkanToast(`📌 Lokasi terdeteksi (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}). Klik "Simpan Lokasi" untuk menerapkan.`);
         });
     }
 
+    // Tombol "💾 Simpan Lokasi": Menyimpan koordinat & radius ke lokal + Firebase
     const btnSimpanLokasiSekolah = document.getElementById('btnSimpanLokasiSekolah');
     if (btnSimpanLokasiSekolah) {
-        btnSimpanLokasiSekolah.addEventListener('click', () => {
-            if (!isSekretaris) return alert('Hanya sekretaris / pengurus yang dapat menyimpan lokasi sekolah!');
+        btnSimpanLokasiSekolah.addEventListener('click', async () => {
+            if (!cekStatusSekretarisAktif()) {
+                return alert('Hanya sekretaris / pengurus yang dapat menyimpan lokasi sekolah!');
+            }
             const latVal = parseFloat(document.getElementById('inputLatSekolah')?.value);
             const lngVal = parseFloat(document.getElementById('inputLngSekolah')?.value);
             const radVal = parseFloat(document.getElementById('inputRadiusSekolah')?.value);
@@ -3122,45 +3215,42 @@ function scrollToTop() {
                 return alert('Radius sekolah minimal 20 meter!');
             }
 
-            simpanConfigLokasiSekolah({ lat: latVal, lng: lngVal, radiusMeter: radVal });
-            alert('✅ Koordinat dan radius lokasi sekolah berhasil disimpan!');
+            btnSimpanLokasiSekolah.disabled = true;
+            btnSimpanLokasiSekolah.textContent = '⏳ Menyimpan...';
+            try {
+                await simpanConfigLokasiSekolah({ lat: latVal, lng: lngVal, radiusMeter: radVal });
+                alert('✅ Koordinat dan radius lokasi sekolah berhasil disimpan!');
+            } finally {
+                btnSimpanLokasiSekolah.disabled = false;
+                btnSimpanLokasiSekolah.textContent = '💾 Simpan Lokasi';
+            }
         });
     }
 
-    // Hook renderAbsensi so status 'H' requires verified school GPS location
-    const _origRenderAbsensi = renderAbsensi;
-    renderAbsensi = function() {
-        _origRenderAbsensi();
-        renderInfoLokasiSekolah();
-
-        const bolehHadirLokasi = !!(posisiPenggunaSaatIni && posisiPenggunaSaatIni.diDalamArea);
-        document.querySelectorAll('#bodyAbsensi .btn-status[data-st="H"]').forEach(btn => {
-            if (!isSekretaris) return;
-            if (!bolehHadirLokasi) {
-                btn.disabled = true;
-                btn.style.opacity = '0.45';
-                btn.style.cursor = 'not-allowed';
-                btn.title = 'Status Hadir (H) hanya bisa dipilih saat berada di lokasi sekolah (klik Cek Lokasi GPS)';
-            } else {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-                btn.style.cursor = 'pointer';
-                btn.title = 'Tandai Hadir (Terverifikasi di lokasi sekolah)';
-            }
+    // Pantau perubahan tabel absensi & status login sekretaris secara otomatis
+    const bodyAbsensiEl = document.getElementById('bodyAbsensi');
+    if (bodyAbsensiEl) {
+        const observerAbsensi = new MutationObserver(() => {
+            renderInfoLokasiSekolah();
+            kunciTombolHadirBerdasarkanLokasi();
         });
-    };
+        observerAbsensi.observe(bodyAbsensiEl, { childList: true });
+    }
 
-    const _origCekStatusSekretaris = cekStatusSekretaris;
-    cekStatusSekretaris = function() {
-        _origCekStatusSekretaris();
-        renderInfoLokasiSekolah();
-    };
+    const btnToggleSek = document.getElementById('btnToggleSekretaris');
+    if (btnToggleSek) {
+        btnToggleSek.addEventListener('click', () => {
+            setTimeout(() => {
+                renderInfoLokasiSekolah();
+                kunciTombolHadirBerdasarkanLokasi();
+            }, 300);
+        });
+    }
 
     renderInfoLokasiSekolah();
-    renderAbsensi();
-
+    kunciTombolHadirBerdasarkanLokasi();
+    muatConfigLokasiSekolahOnline();
 });
-}
 
 function tampilkanToast(pesan, durasi = 3000) {
     const toast = document.getElementById('toastNotif');
@@ -3203,9 +3293,9 @@ function konfirmasiModern(pesan, callbackYa) {
     };
 }
 
-
 function tutupModalIdCard(e) {
     if (e.target.id === 'idCardModalOverlay') {
         e.target.style.display = 'none';
     }
-}
+                    }
+                    
