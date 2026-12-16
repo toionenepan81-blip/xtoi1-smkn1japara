@@ -4,14 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>X TE 1 - SMKN 1 Japara</title>
-    <link rel="stylesheet" href="style.css?v=8.2">
+    <link rel="stylesheet" href="style.css?v=8.1">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0ea5e9">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <!-- Library html2pdf.js yang valid -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
-<div id="loginOverlay" class="login-overlay hidden" style="display: none;">
+<!-- HALAMAN LOGIN -->
+<div id="loginOverlay" class="login-overlay hidden">
     <div class="login-box">
         <button type="button" id="btnCloseLogin" class="btn-close-login" title="Tutup">✕</button>
 
@@ -21,11 +23,13 @@
             <p>Silakan masuk sesuai peran Anda</p>
         </div>
 
+        <!-- Tab Pilihan Role -->
         <div class="login-tabs">
             <button type="button" class="login-tab active" data-role="siswa">👨‍🎓 Siswa</button>
             <button type="button" class="login-tab" data-role="admin">🔐 Admin / Pengurus</button>
         </div>
 
+        <!-- Form Login Siswa -->
         <form id="formLoginSiswa" class="login-form active">
             <div class="input-group">
                 <label for="inputNisSiswa">Nomor Induk Siswa (NIS)</label>
@@ -35,6 +39,7 @@
             <small class="login-hint">*Gunakan NIS masing-masing yang terdaftar di kelas</small>
         </form>
 
+        <!-- Form Login Admin / Pengurus (Firebase Auth) -->
         <form id="formLoginAdmin" class="login-form">
             <div class="input-group">
                 <label for="inputUserAdmin">Email Pengurus</label>
@@ -170,6 +175,7 @@
     </div>
 </section>
 
+<!-- 1. BERANDA -->
 <div id="page-home" class="page-view">
     <header class="hero" style="position: relative; overflow: hidden;">
         <canvas id="circuitCanvasHome" class="circuit-bg"></canvas>
@@ -260,6 +266,7 @@
         </div>
     </section>
 
+    
     <section id="studentBadgeSection" class="section" style="padding-top: 0; padding-bottom: 1.5rem; display: none;">
         <div class="kas-container" style="max-width: 850px;">
             <div id="studentBadgeCard" class="student-badge-card"></div>
@@ -281,6 +288,7 @@
         </div>
     </section>
 
+    
     <section class="section" style="padding-top: 0; padding-bottom: 2.5rem;">
         <div class="kas-container" style="max-width: 850px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem;">
             <div class="info-box" style="border-left: 4px solid var(--primary);">
@@ -318,6 +326,7 @@
                 <button type="button" id="btnSalinInfoKelas" class="btn-secondary" style="width: 100%; margin-top: 0.5rem; font-size: 0.82rem;">
                     📋 Salin Ringkasan Info X TE 1
                 </button>
+
             </div>
         </div>
     </section>
@@ -330,6 +339,7 @@
     </div>
 </div>
 
+<!-- 2. ABSENSI HARIAN -->
 <section id="page-absensi" class="page-view page-top section">
     <h2 class="section-title">Absensi Harian <span>X TE 1</span></h2>
 
@@ -345,11 +355,12 @@
                         🔒 Mode Sekretaris
                     </button>
                     <button type="button" id="btnResetAbsen" class="btn-reset" style="display: none;">
-                        🔄 Reset Absensi
+                        🔄 Reset Hadir
                     </button>
                 </div>
             </div>
 
+            <!-- Validasi Lokasi GPS Sekolah untuk Status Hadir (H) -->
             <div id="gpsLokasiSekolahBox" class="gps-lokasi-box">
                 <div class="gps-lokasi-header">
                     <div>
@@ -362,6 +373,7 @@
                     </button>
                 </div>
 
+                <!-- Pengaturan Koordinat & Radius Sekolah (Khusus Sekretaris / Pengurus) -->
                 <div id="pengaturanLokasiSekolah" class="admin-only gps-admin-panel" style="display: none;">
                     <div class="gps-admin-title">⚙️ Atur Titik Koordinat & Radius Sekolah (Sekretaris)</div>
                     <div class="mini-grid-2" style="margin-top: 0.5rem;">
@@ -385,9 +397,10 @@
                 </div>
             </div>
 
+            <!-- Ringkasan Kehadiran -->
             <div class="saldo-card" style="display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 10px;">
                 <div>
-                    <span style="color: var(--success); font-weight: 700; font-size: 1.4rem;" id="countHadir">0</span>
+                    <span style="color: var(--success); font-weight: 700; font-size: 1.4rem;" id="countHadir">35</span>
                     <div style="font-size: 0.8rem; color: var(--text-muted);">Hadir</div>
                 </div>
                 <div>
@@ -402,12 +415,9 @@
                     <span style="color: var(--danger); font-weight: 700; font-size: 1.4rem;" id="countAlfa">0</span>
                     <div style="font-size: 0.8rem; color: var(--text-muted);">Alfa</div>
                 </div>
-                <div>
-                    <span style="color: var(--text-muted); font-weight: 700; font-size: 1.4rem;" id="countBelum">35</span>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);">Belum Absen</div>
-                </div>
             </div>
 
+            <!-- Tabel Absensi -->
             <div class="table-container" style="max-height: 450px; overflow-y: auto; margin-bottom: 1.5rem;">
                 <table class="data-table">
                     <thead>
@@ -421,6 +431,7 @@
                 </table>
             </div>
 
+            <!-- Tombol Kirim Laporan WA -->
             <button type="button" id="btnKirimWaAbsen" class="btn-primary" style="width: 100%; border: none; cursor: pointer; font-size: 1rem;">
                 📲 Kirim Rekap Absensi ke WhatsApp
             </button>
@@ -428,10 +439,12 @@
     </div>
 </section>
 
+<!-- 3. ALAT HITUNG -->
 <div id="page-alat" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Alat Hitung <span>Elektronika</span></h2>
 
+        <!-- Kalkulator Resistor -->
         <div class="kas-container" style="margin-bottom: 2rem;">
             <div class="info-box" style="text-align: center;">
                 <h3 style="color: var(--primary); margin-bottom: 0.5rem;">🎨 Kalkulator Resistor (4 Gelang)</h3>
@@ -500,6 +513,7 @@
             </div>
         </div>
 
+        <!-- Kalkulator Kode Kapasitor -->
         <div class="kas-container" style="margin-bottom: 2rem;">
             <div class="info-box">
                 <div class="kas-header">
@@ -533,6 +547,7 @@
             </div>
         </div>
 
+        <!-- Kalkulator Hukum Ohm -->
         <div class="kas-container">
             <div class="info-box" style="text-align: center;">
                 <h3 style="color: var(--primary); margin-bottom: 0.5rem;">⚡ Kalkulator Hukum Ohm</h3>
@@ -556,6 +571,9 @@
             </div>
         </div>
 
+
+
+        <!-- Kalkulator Seri & Paralel (Resistor & Kapasitor) -->
         <div class="kas-container" style="margin-top: 2rem;">
             <div class="info-box">
                 <div class="kas-header">
@@ -588,6 +606,8 @@
             </div>
         </div>
 
+
+        <!-- Simulator Gerbang Logika Digital -->
         <div class="kas-container" style="margin-top: 2rem;">
             <div class="info-box">
                 <div class="kas-header">
@@ -628,6 +648,8 @@
             </div>
         </div>
 
+
+        <!-- Kalkulator Pembagi Tegangan (Voltage Divider) & Konverter Satuan -->
         <div class="kas-container" style="margin-top: 2rem;">
             <div class="info-box">
                 <div class="kas-header">
@@ -705,6 +727,7 @@
             </div>
         </div>
 
+        <!-- Cheat Sheet Praktik Elektronika -->
         <div class="kas-container" style="margin-top: 2rem;">
             <div class="info-box">
                 <div class="kas-header" style="margin-bottom: 0.4rem;">
@@ -747,6 +770,7 @@
     </section>
 </div>
 
+<!-- 3b. KUIS & GAME -->
 <div id="page-kuis" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Arena <span>Kuis & Game</span></h2>
@@ -806,10 +830,12 @@
                     🚀 Mulai Tantangan 30 Detik
                 </button>
             </div>
+
         </div>
     </section>
 </div>
 
+<!-- 4. STRUKTUR KELAS -->
 <div id="page-struktur" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Struktur <span>Kelas</span></h2>
@@ -886,6 +912,7 @@
     </section>
 </div>
 
+<!-- 5. DAFTAR SISWA -->
 <div id="page-siswa" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Daftar <span>Siswa (35)</span></h2>
@@ -907,6 +934,7 @@
     </section>
 </div>
 
+<!-- 6. JADWAL KELAS -->
 <div id="page-jadwal" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Jadwal <span>Kelas</span></h2>
@@ -937,6 +965,7 @@
     </section>
 </div>
 
+<!-- 7. DAFTAR TUGAS & GENERATOR LAPORAN -->
 <div id="page-tugas" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Daftar <span>Tugas & PR</span></h2>
@@ -956,6 +985,7 @@
             </div>
         </div>
 
+        <!-- Generator Laporan Praktikum PDF -->
         <div class="kas-container">
             <div class="info-box card-tool">
                 <h3 style="color: var(--primary); margin-bottom: 0.4rem;">📄 Generator Laporan Praktikum PDF</h3>
@@ -1005,6 +1035,7 @@
             </div>
         </div>
 
+        <!-- Area Tersembunyi untuk Desain Kertas A4 PDF -->
         <div style="display: none;">
             <div id="template-pdf" style="padding: 30px; font-family: 'Times New Roman', serif; color: #000; background: #fff; line-height: 1.5;">
                 <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 20px;">
@@ -1055,6 +1086,7 @@
     </section>
 </div>
 
+<!-- 8. INVENTARIS ALAT -->
 <section id="page-inventaris" class="page-view page-top section">
     <h2 class="section-title">Inventaris & <span>Peminjaman Alat</span></h2>
     
@@ -1064,6 +1096,7 @@
                 <h3>🛠️ Log Peminjaman Bengkel</h3>
             </div>
             
+            <!-- Form Peminjaman (Hanya Pengurus) -->
             <div id="formInventarisBox" class="kas-form">
                 <select id="pilihSiswaPinjam">
                     <option value="">-- Pilih Nama Peminjam --</option>
@@ -1072,12 +1105,14 @@
                 <button type="button" id="btnCatatPinjam" class="btn-primary">+ Catat Peminjaman</button>
             </div>
 
+            <!-- Daftar Alat yang Sedang Dipinjam -->
             <h4 class="riwayat-title">Alat yang Sedang Dipinjam:</h4>
             <ul id="listPinjaman" class="log-list"></ul>
         </div>
     </div>
 </section>
 
+<!-- 9. KELOMPOK PRAKTIK -->
 <section id="page-kelompok" class="page-view page-top section">
     <h2 class="section-title">Generator <span>Kelompok Praktik</span></h2>
 
@@ -1100,12 +1135,14 @@
                 </button>
             </div>
 
+            <!-- Wadah Hasil Kelompok -->
             <div id="hasilKelompokGrid" class="jadwal-grid" style="margin-bottom: 1.5rem;">
                 <p class="kosong-info" style="grid-column: 1 / -1; text-align: center;">
                     Pilih jumlah kelompok lalu klik tombol <strong>Acak Sekarang</strong>.
                 </p>
             </div>
 
+            <!-- Tombol Bagikan ke WhatsApp -->
             <button type="button" id="btnShareKelompokWa" class="btn-secondary" style="width: 100%; display: none; cursor: pointer;">
                 📲 Bagikan Pembagian Kelompok ke WhatsApp
             </button>
@@ -1113,6 +1150,7 @@
     </div>
 </section>
 
+<!-- 10. KAS KELAS -->
 <div id="page-kas" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Kas <span>Kelas X TE 1</span></h2>
@@ -1155,6 +1193,7 @@
     </section>
 </div>
 
+<!-- 11. GALERI -->
 <div id="page-galeri" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Galeri <span>Kegiatan</span></h2>
@@ -1166,6 +1205,7 @@
     </section>
 </div>
 
+<!-- 12. KOTAK SARAN -->
 <div id="page-saran" class="page-view">
     <section class="section page-top">
         <h2 class="section-title">Kotak <span>Saran Anonim</span></h2>
@@ -1193,7 +1233,8 @@
     </section>
 </div>
 
-<div id="galleryLightbox" class="custom-alert-overlay" style="display: none;" onclick="tutupLightbox(event)">
+<!-- Lightbox Galeri -->
+<div id="galleryLightbox" class="custom-alert-overlay" onclick="tutupLightbox(event)">
     <div style="position: relative; max-width: 90%; max-height: 85vh; text-align: center;">
         <button type="button" onclick="document.getElementById('galleryLightbox').style.display='none'" style="position: absolute; top: -38px; right: 0; background: var(--danger); color: #fff; border: none; border-radius: 50%; width: 32px; height: 32px; font-weight: bold; cursor: pointer;">✕</button>
         <img id="lightboxImg" src="" alt="Preview" style="max-width: 100%; max-height: 75vh; border-radius: 12px; border: 2px solid var(--primary); box-shadow: 0 10px 30px rgba(0,210,255,0.3);">
@@ -1209,11 +1250,14 @@
     </div>
 </footer>
 
+<!-- Tombol Kembali ke Atas -->
 <button type="button" id="btnScrollTop" onclick="scrollToTop()" title="Kembali ke Atas">⬆️</button>
 
+<!-- Notifikasi Toast Modern -->
 <div id="toastNotif" class="toast-notif">Notifikasi berhasil!</div>
 
-<div id="customAlertOverlay" class="custom-alert-overlay" style="display: none;">
+<!-- Custom Modal Alert Modern -->
+<div id="customAlertOverlay" class="custom-alert-overlay">
     <div class="custom-alert-box">
         <div id="customAlertIcon" class="custom-alert-icon">⚡</div>
         <h4 id="customAlertTitle" class="custom-alert-title">Pemberitahuan</h4>
@@ -1222,12 +1266,14 @@
     </div>
 </div>
 
+<!-- Banner Indikator Mode Admin Aktif -->
 <div id="adminStatusBanner" class="admin-status-banner" style="display: none;">
     <span>🛡️ <strong>Mode Pengurus Aktif</strong> — Akses Edit Terbuka</span>
     <button type="button" onclick="tutupBannerAdmin()" class="btn-close-banner">✕</button>
 </div>
 
-<div id="customConfirmOverlay" class="custom-alert-overlay" style="display: none;">
+<!-- Custom Modal Konfirmasi -->
+<div id="customConfirmOverlay" class="custom-alert-overlay">
     <div class="custom-alert-box">
         <div class="custom-alert-icon">❓</div>
         <h4 class="custom-alert-title" style="color: var(--primary);">Konfirmasi Tindakan</h4>
@@ -1239,7 +1285,9 @@
     </div>
 </div>
 
-<div id="idCardModalOverlay" class="custom-alert-overlay" style="display: none;" onclick="tutupModalIdCard(event)">
+
+<!-- Modal ID Card Siswa & Pengurus -->
+<div id="idCardModalOverlay" class="custom-alert-overlay" onclick="tutupModalIdCard(event)">
     <div class="idcard-modal-box">
         <div class="idcard-banner">
             <button type="button" class="idcard-close-btn" onclick="document.getElementById('idCardModalOverlay').style.display='none'">✕</button>
@@ -1254,6 +1302,6 @@
     </div>
 </div>
 
-<script src="script.js?v=8.2"></script>
+<script src="script.js?v=8.1"></script>
 </body>
 </html>

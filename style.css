@@ -47,6 +47,7 @@ code, .clock-time, .pomodoro-display {
     font-family: 'JetBrains Mono', monospace;
 }
 
+/* ================= MODERN GLASS NAVBAR ================= */
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -128,6 +129,7 @@ code, .clock-time, .pomodoro-display {
     color: var(--primary);
 }
 
+/* ================= HERO & LANDING ================= */
 .hero {
     min-height: auto;
     display: flex;
@@ -143,7 +145,6 @@ code, .clock-time, .pomodoro-display {
     min-height: 92vh;
     padding-top: 7.6rem;
     padding-bottom: 4.5rem;
-    position: relative;
 }
 
 .badge {
@@ -186,8 +187,6 @@ code, .clock-time, .pomodoro-display {
     gap: 0.85rem;
     justify-content: center;
     flex-wrap: wrap;
-    position: relative;
-    z-index: 5;
 }
 
 .btn-primary, .btn-secondary, .btn-success-action {
@@ -245,6 +244,7 @@ code, .clock-time, .pomodoro-display {
     filter: brightness(1.06);
 }
 
+/* ================= TICKER ================= */
 .ticker-wrap {
     background: linear-gradient(90deg, #0284c7, #0ea5e9, #22d3ee);
     color: #04070d;
@@ -271,6 +271,7 @@ code, .clock-time, .pomodoro-display {
     100% { transform: translateX(-100%); }
 }
 
+/* ================= SECTIONS & PAGE TRANSITIONS ================= */
 .section {
     padding: 4.5rem 5%;
 }
@@ -312,6 +313,7 @@ code, .clock-time, .pomodoro-display {
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* ================= CARDS & STRUKTUR ================= */
 .struktur-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -370,6 +372,7 @@ code, .clock-time, .pomodoro-display {
     box-shadow: 0 0 18px rgba(56, 189, 248, 0.32);
 }
 
+/* ================= SEARCH & TABLES ================= */
 .search-box {
     max-width: 520px;
     margin: 0 auto 1.5rem;
@@ -440,6 +443,7 @@ code, .clock-time, .pomodoro-display {
     background: rgba(56, 189, 248, 0.06);
 }
 
+/* ================= TABS & JADWAL ================= */
 .tab-buttons {
     display: flex;
     justify-content: center;
@@ -526,6 +530,7 @@ code, .clock-time, .pomodoro-display {
     border-bottom: none;
 }
 
+/* ================= KAS & FORM CONTAINERS ================= */
 .kas-container {
     max-width: 680px;
     margin: 0 auto;
@@ -681,6 +686,7 @@ code, .clock-time, .pomodoro-display {
     justify-content: center !important;
 }
 
+/* ================= ABSENSI BUTTONS ================= */
 .absen-group {
     display: flex;
     gap: 5px;
@@ -704,6 +710,7 @@ code, .clock-time, .pomodoro-display {
 .btn-status.active-I { background: var(--primary); color: #030712; border-color: var(--primary); }
 .btn-status.active-A { background: var(--danger); color: #ffffff; border-color: var(--danger); }
 
+/* ================= GALERI ================= */
 .galeri-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -748,6 +755,7 @@ code, .clock-time, .pomodoro-display {
     font-size: 0.92rem;
 }
 
+/* ================= FOOTER ================= */
 footer {
     background: var(--bg-darker);
     text-align: center;
@@ -775,6 +783,7 @@ footer p {
     border-top: 1px solid rgba(148, 163, 184, 0.06);
 }
 
+/* ================= LOGIN OVERLAY ================= */
 .login-overlay {
     position: fixed;
     inset: 0;
@@ -788,7 +797,7 @@ footer p {
 }
 
 .login-overlay.hidden {
-    display: none !important;
+    display: none;
 }
 
 .login-box {
@@ -932,6 +941,7 @@ footer p {
     border-color: transparent;
 }
 
+/* Role visibility */
 body.role-siswa .admin-only,
 body.role-siswa #btnToggleSekretaris,
 body.role-siswa #btnToggleAdmin,
@@ -959,6 +969,7 @@ body.role-guest .guest-hide {
     display: none !important;
 }
 
+/* ================= STATS & LANDING SECTIONS ================= */
 .stats-bar {
     display: flex;
     justify-content: space-around;
@@ -1014,6 +1025,7 @@ body.role-guest .guest-hide {
     -webkit-text-fill-color: transparent;
 }
 
+/* ================= SCROLL TOP, TOAST & MODALS ================= */
 #btnScrollTop {
     display: none;
     position: fixed;
@@ -1136,6 +1148,7 @@ body.role-guest .guest-hide {
     cursor: pointer;
 }
 
+/* ================= CIRCUIT CANVAS & CLOCK ================= */
 .circuit-bg {
     position: absolute;
     inset: 0;
@@ -1148,7 +1161,7 @@ body.role-guest .guest-hide {
 
 .hero > *:not(.circuit-bg) {
     position: relative;
-    z-index: 2;
+    z-index: 1;
 }
 
 .live-clock-box {
@@ -1184,6 +1197,7 @@ body.role-guest .guest-hide {
     font-weight: 600;
 }
 
+/* ================= QUIZ & SPARK ================= */
 .quiz-opt-btn {
     width: 100%;
     background: rgba(7, 11, 20, 0.85);
@@ -1231,6 +1245,7 @@ body.role-guest .guest-hide {
     100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
 }
 
+/* ================= RESPONSIVE MOBILE NAV ================= */
 @media (max-width: 960px) {
     body:not(.role-guest) .menu-toggle { display: block; }
     .nav-links {
@@ -1258,6 +1273,7 @@ body.role-guest .guest-hide {
     .hero h1 { font-size: 2.05rem; }
 }
 
+/* ================= BADGE, POLL, CHEAT & LEADERBOARD ================= */
 .student-badge-card {
     background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.35));
     backdrop-filter: blur(14px);
@@ -1378,6 +1394,7 @@ body.role-guest .guest-hide {
     font-size: 0.85rem;
 }
 
+/* ================= ID CARD MODAL ================= */
 .idcard-modal-box {
     position: relative;
     width: 100%;
@@ -1532,6 +1549,7 @@ body.role-guest .guest-hide {
     cursor: pointer;
 }
 
+/* ================= LOGIC SIMULATOR, COUNTDOWN & FILTERS ================= */
 .logic-gate-wrap {
     background: rgba(7, 11, 20, 0.82);
     border: 1px solid var(--border-glass);
@@ -1681,6 +1699,7 @@ body.role-guest .guest-hide {
     font-weight: 700;
 }
 
+/* ================= CONVERTER, VOLTAGE DIVIDER & POMODORO ================= */
 .mini-grid-2 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1711,6 +1730,7 @@ body.role-guest .guest-hide {
     justify-content: center;
 }
 
+/* ================= LANDING SPOTLIGHT & FAQ ================= */
 .landing-spotlight-box {
     background: var(--card-bg);
     backdrop-filter: blur(14px);
@@ -1840,6 +1860,8 @@ body.role-guest .guest-hide {
     display: block;
 }
 
+
+/* ================= GPS LOKASI SEKOLAH (ABSENSI) ================= */
 .gps-lokasi-box {
     background: rgba(7, 11, 20, 0.78);
     border: 1px solid var(--border-glow);
@@ -1880,10 +1902,4 @@ body.role-guest .guest-hide {
     font-size: 0.82rem;
     font-weight: 700;
     color: var(--accent-cyan);
-}
-
-#btnLandingLogin, .hero-buttons button {
-    position: relative;
-    z-index: 5;
-    pointer-events: auto;
 }
