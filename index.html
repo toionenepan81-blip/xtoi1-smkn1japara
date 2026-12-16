@@ -56,30 +56,38 @@
 </div>
 
 <nav class="navbar">
-    <div class="logo" data-page="home" style="cursor: pointer;">⚡ X <span>TE 1</span></div>
-    <ul class="nav-links guest-hide" id="navLinks">
-        <li><a href="javascript:void(0)" class="nav-item active" data-page="home">Beranda</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="absensi">Absensi Harian</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="alat">Alat Hitung</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="kuis">Kuis & Game</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="struktur">Struktur</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="siswa">Daftar Siswa</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="jadwal">Jadwal</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="tugas">Tugas</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="kelompok">Kelompok Praktik</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="inventaris">Inventaris Alat</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="kas">Kas Kelas</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="galeri">Galeri</a></li>
-        <li><a href="javascript:void(0)" class="nav-item" data-page="saran">Saran</a></li>
-        <li><a href="javascript:void(0)" id="btnLogout" style="color: var(--danger); font-weight: 600;">🚪 Keluar (<span id="labelUserAktif">Guest</span>)</a></li>
-    </ul>
-    <div class="nav-actions">
-        <button type="button" id="btnOpenLogin" class="btn-icon-login" title="Masuk Akun">
-            👤 <span>Login</span>
-        </button>
-        <div class="menu-toggle guest-hide" id="mobileMenu">☰</div>
-    </div>
-</nav>
+<!-- NAVBAR PERBAIKAN -->
+    <nav class="navbar">
+        <div class="logo">
+            <i>⚡</i> <span>X TE 1</span>
+        </div>
+        
+        <!-- Tombol Menu Mobile -->
+        <div class="menu-toggle" id="mobileMenu">☰</div>
+
+        <!-- Link Navigasi (Sudah Diperbaiki menjadi Tag <a> yang Benar) -->
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#" class="nav-item active" data-page="home">Beranda</a></li>
+            <li><a href="#" class="nav-item" data-page="absensi">Absensi</a></li>
+            <li><a href="#" class="nav-item" data-page="alat">Alat Hitung</a></li>
+            <li><a href="#" class="nav-item" data-page="kuis">Kuis & Game</a></li>
+            <li><a href="#" class="nav-item" data-page="struktur">Struktur</a></li>
+            <li><a href="#" class="nav-item" data-page="siswa">Daftar Siswa</a></li>
+            <li><a href="#" class="nav-item" data-page="jadwal">Jadwal</a></li>
+            <li><a href="#" class="nav-item" data-page="tugas">Tugas</a></li>
+            <li><a href="#" class="nav-item" data-page="kelompok">Kelompok</a></li>
+            <li><a href="#" class="nav-item" data-page="inventaris">Inventaris</a></li>
+            <li><a href="#" class="nav-item" data-page="kas">Kas Kelas</a></li>
+            <li><a href="#" class="nav-item" data-page="galeri">Galeri</a></li>
+            <li><a href="#" class="nav-item" data-page="saran">Saran</a></li>
+            
+            <!-- Tombol Login/Logout -->
+            <li class="nav-actions">
+                <a href="#" id="btnOpenLogin" class="btn-icon-login guest-hide" style="display:none;">👤 Login</a>
+                <a href="#" id="btnLogout" class="btn-icon-login" style="display:none;">🚪 Keluar (<span id="labelUserAktif">Guest</span>)</a>
+            </li>
+        </ul>
+    </nav>
 
 <section id="page-landing" class="page-view active">
     <div class="hero landing-hero" style="position: relative; overflow: hidden;">
