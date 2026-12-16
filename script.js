@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', function() {
         "262725287": {"nisn": "0114271645", "ttl": "KUNINGAN, 29 Juni 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "083893311988", "sekolahAsal": "SMP NEGERI 2 MANDIRANCAN", "tanggalDiterima": "13 Juli 2026", "ayah": "YUSUP", "ibu": "IIN MASINAH"},
         "262725288": {"nisn": "0111110196", "ttl": "Kuningan, 08 Januari 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "4", "noTelp": "085721208371", "sekolahAsal": "SMP NEGERI 1 CIGANDAMEKAR", "tanggalDiterima": "01 Juli 2026", "ayah": "Acim Diah Sunanta", "ibu": "SUPIYANAH"},
         "262725289": {"nisn": "0112770033", "ttl": "Cirebon, 25 Mei 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "08814599249", "sekolahAsal": "SMPIT IBNU KHALDUN", "tanggalDiterima": "13 Juli 2026", "ayah": "YANTO ADITYA", "ibu": "YATI NURHAYATI"},
-    };
+    ];
 
     const bodySiswa = document.getElementById('bodySiswa');
     if (bodySiswa) {
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // =========================================================================
-    // FITUR BERANDA INTERAKTIF (dari versi baru): percikan, canvas, jam, fakta,
+    // FITUR BERANDA INTERAKTIF: percikan, canvas, jam, fakta,
     // pengumuman, lightbox, kuis & pemilih siswa acak
     // =========================================================================
 
@@ -307,8 +307,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Canvas Partikel Sirkuit
-    // Catatan: canvas di halaman yang sedang disembunyikan berukuran 0, jadi ukuran
-    // & partikel dihitung ulang setiap halaman dibuka (lihat bukaHalaman) dan saat resize.
     function initCircuitCanvas(canvasId) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
@@ -1556,32 +1554,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 else belumList.push(`- ${s[2]}`);
             });
 
-            let pesan = `*LAPORAN ABSENSI KELAS X TE 1*
-`;
-            pesan += `📅 ${teksTanggalHariIni}
-`;
-            pesan += `Total Siswa: ${daftarSiswa.length}
-
-`;
-            pesan += `✅ Hadir: ${cH}
-`;
-            pesan += `🤒 Sakit: ${sakitList.length}
-${sakitList.length ? sakitList.join('
-') + '
-' : ''}`;
-            pesan += `📩 Izin: ${izinList.length}
-${izinList.length ? izinList.join('
-') + '
-' : ''}`;
-            pesan += `❌ Alfa: ${alfaList.length}
-${alfaList.length ? alfaList.join('
-') + '
-' : ''}`;
+            let pesan = `*LAPORAN ABSENSI KELAS X TE 1*\n`;
+            pesan += `📅 ${teksTanggalHariIni}\n`;
+            pesan += `Total Siswa: ${daftarSiswa.length}\n\n`;
+            pesan += `✅ Hadir: ${cH}\n`;
+            pesan += `🤒 Sakit: ${sakitList.length}\n${sakitList.length ? sakitList.join('\n') + '\n' : ''}`;
+            pesan += `📩 Izin: ${izinList.length}\n${izinList.length ? izinList.join('\n') + '\n' : ''}`;
+            pesan += `❌ Alfa: ${alfaList.length}\n${alfaList.length ? alfaList.join('\n') + '\n' : ''}`;
             if (belumList.length) {
-                pesan += `⏳ Belum Absen: ${belumList.length}
-${belumList.join('
-')}
-`;
+                pesan += `⏳ Belum Absen: ${belumList.length}\n${belumList.join('\n')}\n`;
             }
 
             window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank');
@@ -1719,27 +1700,47 @@ ${belumList.join('
     const btnOpenLogin = document.getElementById('btnOpenLogin');
     const btnCloseLogin = document.getElementById('btnCloseLogin');
 
-    if (btnOpenLogin && loginOverlay) {
-        btnOpenLogin.addEventListener('click', () => {
+    const bukaModalLogin = () => {
+        if (loginOverlay) {
             loginOverlay.classList.remove('hidden');
+            loginOverlay.style.display = 'flex';
+        }
+    };
+
+    const tutupModalLogin = () => {
+        if (loginOverlay) {
+            loginOverlay.classList.add('hidden');
+            loginOverlay.style.display = '';
+        }
+    };
+
+    if (btnOpenLogin) {
+        btnOpenLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            bukaModalLogin();
         });
     }
 
-    if (btnCloseLogin && loginOverlay) {
-        btnCloseLogin.addEventListener('click', () => {
-            loginOverlay.classList.add('hidden');
+    if (btnCloseLogin) {
+        btnCloseLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            tutupModalLogin();
         });
+    }
+
+    if (loginOverlay) {
         loginOverlay.addEventListener('click', (e) => {
             if (e.target === loginOverlay) {
-                loginOverlay.classList.add('hidden');
+                tutupModalLogin();
             }
         });
     }
 
     const btnLandingLogin = document.getElementById('btnLandingLogin');
-    if (btnLandingLogin && loginOverlay) {
-        btnLandingLogin.addEventListener('click', () => {
-            loginOverlay.classList.remove('hidden');
+    if (btnLandingLogin) {
+        btnLandingLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            bukaModalLogin();
         });
     }
 
@@ -1759,7 +1760,7 @@ ${belumList.join('
         const boxAlat = document.getElementById('formInventarisBox');
 
         if (sesi) {
-            if (loginOverlay) loginOverlay.classList.add('hidden');
+            tutupModalLogin();
             if (btnOpenLogin) btnOpenLogin.style.display = 'none';
             if (btnLogout && btnLogout.parentElement) btnLogout.parentElement.style.display = 'block';
             if (labelUserAktif) labelUserAktif.textContent = sesi.nama;
@@ -1791,7 +1792,7 @@ ${belumList.join('
 
             bukaHalaman('home');
         } else {
-            if (loginOverlay) loginOverlay.classList.add('hidden');
+            tutupModalLogin();
             if (btnOpenLogin) btnOpenLogin.style.display = 'inline-flex';
             if (btnLogout && btnLogout.parentElement) btnLogout.parentElement.style.display = 'none';
             if (labelUserAktif) labelUserAktif.textContent = 'Guest';
@@ -2869,6 +2870,34 @@ ${belumList.join('
             const icon = this.querySelector('.faq-icon');
             if (icon) icon.textContent = isOpen ? '−' : '+';
         });
+    });
+
+    // Delegasi cadangan untuk tombol landing agar tetap merespons di semua browser
+    document.addEventListener('click', function(e) {
+        const landingBtn = e.target.closest('#btnLandingLogin');
+        if (landingBtn) {
+            e.preventDefault();
+            bukaModalLogin();
+            return;
+        }
+
+        const spotTab = e.target.closest('.spotlight-tab');
+        if (spotTab) {
+            document.querySelectorAll('.spotlight-tab').forEach(t => t.classList.remove('active'));
+            spotTab.classList.add('active');
+            renderSpotlight(spotTab.getAttribute('data-topic'));
+            return;
+        }
+
+        const faqBtn = e.target.closest('.faq-question');
+        if (faqBtn) {
+            const item = faqBtn.closest('.faq-item');
+            if (item) {
+                const isOpen = item.classList.toggle('open');
+                const icon = faqBtn.querySelector('.faq-icon');
+                if (icon) icon.textContent = isOpen ? '−' : '+';
+            }
+        }
     });
 
 });

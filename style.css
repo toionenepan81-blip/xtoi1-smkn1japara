@@ -183,6 +183,9 @@ code, .clock-time, .pomodoro-display {
 }
 
 .hero-buttons {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
     display: flex;
     gap: 0.85rem;
     justify-content: center;
@@ -190,6 +193,9 @@ code, .clock-time, .pomodoro-display {
 }
 
 .btn-primary, .btn-secondary, .btn-success-action {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
     padding: 0.82rem 1.65rem;
     border-radius: var(--radius-md);
     text-decoration: none;
@@ -297,11 +303,11 @@ code, .clock-time, .pomodoro-display {
 .page-view {
     display: none;
     min-height: 85vh;
-    animation: pageSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .page-view.active {
     display: block;
+    animation: pageSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .page-top {
@@ -309,8 +315,9 @@ code, .clock-time, .pomodoro-display {
 }
 
 @keyframes pageSlideIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    0% { opacity: 0; transform: translateY(10px); }
+    99% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 1; transform: none; }
 }
 
 /* ================= CARDS & STRUKTUR ================= */
@@ -712,6 +719,8 @@ code, .clock-time, .pomodoro-display {
 
 /* ================= GALERI ================= */
 .galeri-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 1.25rem;
@@ -797,7 +806,7 @@ footer p {
 }
 
 .login-overlay.hidden {
-    display: none;
+    display: none !important;
 }
 
 .login-box {
@@ -1006,6 +1015,8 @@ body.role-guest .guest-hide {
 }
 
 .public-section {
+    position: relative;
+    z-index: 2;
     width: 100%;
     max-width: 920px;
     margin-top: 3.5rem;
@@ -1058,6 +1069,7 @@ body.role-guest .guest-hide {
 
 .toast-notif {
     visibility: hidden;
+    pointer-events: none;
     min-width: 260px;
     max-width: 90%;
     background: rgba(15, 23, 42, 0.96);
@@ -1154,14 +1166,14 @@ body.role-guest .guest-hide {
     inset: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none;
+    pointer-events: none !important;
     z-index: 0;
     opacity: 0.45;
 }
 
 .hero > *:not(.circuit-bg) {
     position: relative;
-    z-index: 1;
+    z-index: 2;
 }
 
 .live-clock-box {
@@ -1732,6 +1744,8 @@ body.role-guest .guest-hide {
 
 /* ================= LANDING SPOTLIGHT & FAQ ================= */
 .landing-spotlight-box {
+    position: relative;
+    z-index: 2;
     background: var(--card-bg);
     backdrop-filter: blur(14px);
     border: 1px solid var(--border-glow);
@@ -1742,6 +1756,8 @@ body.role-guest .guest-hide {
 }
 
 .spotlight-tabs {
+    position: relative;
+    z-index: 2;
     display: flex;
     gap: 0.55rem;
     flex-wrap: wrap;
@@ -1749,6 +1765,9 @@ body.role-guest .guest-hide {
 }
 
 .spotlight-tab {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
     padding: 0.5rem 1rem;
     border-radius: 999px;
     border: 1px solid var(--border-glass);
@@ -1801,6 +1820,8 @@ body.role-guest .guest-hide {
 }
 
 .landing-faq-list {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -1808,6 +1829,8 @@ body.role-guest .guest-hide {
 }
 
 .faq-item {
+    position: relative;
+    z-index: 2;
     background: var(--card-bg);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border-glass);
@@ -1821,6 +1844,9 @@ body.role-guest .guest-hide {
 }
 
 .faq-question {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
     width: 100%;
     background: transparent;
     border: none;
@@ -1859,7 +1885,6 @@ body.role-guest .guest-hide {
 .faq-item.open .faq-answer {
     display: block;
 }
-
 
 /* ================= GPS LOKASI SEKOLAH (ABSENSI) ================= */
 .gps-lokasi-box {
