@@ -1,3 +1,41 @@
+// --- MULAI KODE DEBUG CONSOLE DI LAYAR HP ---
+(function() {
+    const debugDiv = document.createElement('div');
+    debugDiv.style.cssText = 'position:fixed; bottom:0; left:0; width:100%; height:160px; background:rgba(0,0,0,0.92); color:#00ff00; font-family:monospace; font-size:11px; overflow-y:auto; z-index:999999; padding:8px; border-top:2px solid #ff0000; pointer-events:auto;';
+    debugDiv.innerHTML = '<div style="color:#ffff00; font-weight:bold;">📱 CONSOLE DEBUG AKTIF (Klik untuk tutup)</div>';
+    document.body.appendChild(debugDiv);
+
+    let isOpen = true;
+    debugDiv.addEventListener('click', () => {
+        isOpen = !isOpen;
+        debugDiv.style.height = isOpen ? '160px' : '30px';
+    });
+
+    const originalLog = console.log;
+    const originalError = console.error;
+    
+    console.log = function(...args) {
+        originalLog.apply(console, args);
+        if(isOpen) {
+            debugDiv.innerHTML += '<div>📝 ' + args.join(' ') + '</div>';
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+        }
+    };
+    
+    console.error = function(...args) {
+        originalError.apply(console, args);
+        if(isOpen) {
+            debugDiv.innerHTML += '<div style="color:#ff4444;">❌ ERROR: ' + args.join(' ') + '</div>';
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+        }
+    };
+
+    window.onerror = function(msg, url, line) {
+        console.error(msg + ' (Baris: ' + line + ')');
+        return true;
+    };
+})();
+// --- SELESAI KODE DEBUG ---
 document.addEventListener('DOMContentLoaded', function() {
     window.PORTAL_XTE1_VERSION = 'v8.1';
     console.log('Portal X TE 1 v8.1 aktif');
