@@ -1247,7 +1247,7 @@ body.role-guest .guest-hide {
 
 /* ================= RESPONSIVE MOBILE NAV ================= */
 @media (max-width: 960px) {
-    .menu-toggle { display: block; }
+    body:not(.role-guest) .menu-toggle { display: block; }
     .nav-links {
         display: none;
         flex-direction: column;
