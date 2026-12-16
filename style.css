@@ -1928,3 +1928,16 @@ body.role-guest .guest-hide {
     font-weight: 700;
     color: var(--accent-cyan);
 }
+/* Pastikan canvas partikel tidak menghalangi klik */
+#circuitCanvasLanding,
+#circuitCanvasHome {
+    pointer-events: none !important;
+    z-index: 0 !important;
+}
+
+/* Pastikan konten hero selalu di atas canvas */
+.hero > *:not(.circuit-bg):not(canvas) {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
+}
