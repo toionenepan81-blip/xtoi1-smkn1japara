@@ -360,6 +360,43 @@
                 </div>
             </div>
 
+            <!-- Validasi Lokasi GPS Sekolah untuk Status Hadir (H) -->
+            <div id="gpsLokasiSekolahBox" class="gps-lokasi-box">
+                <div class="gps-lokasi-header">
+                    <div>
+                        <strong style="color: var(--accent-cyan); font-size: 0.92rem;">📍 Validasi Lokasi Sekolah (Status Hadir / H)</strong>
+                        <p id="statusLokasiSekolah" class="gps-status-text">Belum mengecek lokasi GPS. Status Hadir (H) memerlukan berada di area sekolah.</p>
+                        <small id="detailJarakSekolah" class="gps-meta-text">Target: SMKN 1 Japara • Radius: <span id="labelRadiusSekolah">150</span>m</small>
+                    </div>
+                    <button type="button" id="btnCekLokasiSekolah" class="btn-secondary" style="padding: 0.5rem 0.9rem; font-size: 0.8rem;">
+                        📡 Cek Lokasi GPS
+                    </button>
+                </div>
+
+                <!-- Pengaturan Koordinat & Radius Sekolah (Khusus Sekretaris / Pengurus) -->
+                <div id="pengaturanLokasiSekolah" class="admin-only gps-admin-panel" style="display: none;">
+                    <div class="gps-admin-title">⚙️ Atur Titik Koordinat & Radius Sekolah (Sekretaris)</div>
+                    <div class="mini-grid-2" style="margin-top: 0.5rem;">
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label for="inputLatSekolah" style="font-size: 0.76rem;">Latitude Sekolah</label>
+                            <input type="number" step="any" id="inputLatSekolah" placeholder="-6.8450">
+                        </div>
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label for="inputLngSekolah" style="font-size: 0.76rem;">Longitude Sekolah</label>
+                            <input type="number" step="any" id="inputLngSekolah" placeholder="108.5150">
+                        </div>
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label for="inputRadiusSekolah" style="font-size: 0.76rem;">Radius Maksimal (meter)</label>
+                            <input type="number" min="20" max="5000" step="10" id="inputRadiusSekolah" placeholder="150">
+                        </div>
+                        <div class="input-group" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.4rem;">
+                            <button type="button" id="btnPakaiPosisiSekarang" class="btn-secondary" style="padding: 0.5rem 0.75rem; font-size: 0.78rem;">📌 Pakai Lokasi Saya</button>
+                            <button type="button" id="btnSimpanLokasiSekolah" class="btn-primary" style="padding: 0.5rem 0.75rem; font-size: 0.78rem;">💾 Simpan Lokasi</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Ringkasan Kehadiran -->
             <div class="saldo-card" style="display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 10px;">
                 <div>

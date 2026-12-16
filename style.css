@@ -1859,3 +1859,47 @@ body.role-guest .guest-hide {
 .faq-item.open .faq-answer {
     display: block;
 }
+
+
+/* ================= GPS LOKASI SEKOLAH (ABSENSI) ================= */
+.gps-lokasi-box {
+    background: rgba(7, 11, 20, 0.78);
+    border: 1px solid var(--border-glow);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.25rem;
+}
+
+.gps-lokasi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.gps-status-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    line-height: 1.45;
+}
+
+.gps-meta-text {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-top: 0.25rem;
+}
+
+.gps-admin-panel {
+    margin-top: 0.9rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed rgba(148, 163, 184, 0.2);
+}
+
+.gps-admin-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+}

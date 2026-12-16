@@ -2932,7 +2932,234 @@ function scrollToTop() {
     window.scrollTo({
         top: 0,
         behavior: 'smooth'
-    });
+    
+    // =========================================================================
+    // 30. VALIDASI LOKASI GPS SEKOLAH UNTUK STATUS HADIR (H) DI ABSENSI
+    // =========================================================================
+    const LOKASI_SEKOLAH_KEY = 'lokasi_sekolah_xte1_v1';
+    const DEFAULT_LOKASI_SEKOLAH = {
+        lat: -6.8452,
+        lng: 108.5156,
+        radiusMeter: 150
+    };
+
+    let configLokasiSekolah = muatConfigLokasiSekolah();
+    let posisiPenggunaSaatIni = null; // { lat, lng, accuracy, jarakMeter, diDalamArea, timestamp }
+
+    function muatConfigLokasiSekolah() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(LOKASI_SEKOLAH_KEY) || 'null');
+            if (saved && typeof saved.lat === 'number' && typeof saved.lng === 'number' && typeof saved.radiusMeter === 'number') {
+                return saved;
+            }
+        } catch (e) {}
+        return { ...DEFAULT_LOKASI_SEKOLAH };
+    }
+
+    function simpanConfigLokasiSekolah(baru) {
+        configLokasiSekolah = {
+            lat: Number(baru.lat),
+            lng: Number(baru.lng),
+            radiusMeter: Math.max(20, Number(baru.radiusMeter) || 150)
+        };
+        localStorage.setItem(LOKASI_SEKOLAH_KEY, JSON.stringify(configLokasiSekolah));
+        if (posisiPenggunaSaatIni) {
+            const jarak = hitungJarakMeter(posisiPenggunaSaatIni.lat, posisiPenggunaSaatIni.lng, configLokasiSekolah.lat, configLokasiSekolah.lng);
+            posisiPenggunaSaatIni.jarakMeter = jarak;
+            posisiPenggunaSaatIni.diDalamArea = jarak <= configLokasiSekolah.radiusMeter;
+        }
+        renderInfoLokasiSekolah();
+        renderAbsensi();
+    }
+
+    function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
+
+    function renderInfoLokasiSekolah() {
+        const statusEl = document.getElementById('statusLokasiSekolah');
+        const detailEl = document.getElementById('detailJarakSekolah');
+        const panelAdminEl = document.getElementById('pengaturanLokasiSekolah');
+        const inputLat = document.getElementById('inputLatSekolah');
+        const inputLng = document.getElementById('inputLngSekolah');
+        const inputRad = document.getElementById('inputRadiusSekolah');
+
+        if (panelAdminEl) {
+            panelAdminEl.style.display = isSekretaris ? 'block' : 'none';
+        }
+        if (inputLat && document.activeElement !== inputLat) inputLat.value = configLokasiSekolah.lat;
+        if (inputLng && document.activeElement !== inputLng) inputLng.value = configLokasiSekolah.lng;
+        if (inputRad && document.activeElement !== inputRad) inputRad.value = configLokasiSekolah.radiusMeter;
+
+        if (!statusEl || !detailEl) return;
+
+        if (!posisiPenggunaSaatIni) {
+            statusEl.textContent = '📍 Lokasi belum diverifikasi. Klik "Cek Lokasi GPS" sebelum menandai status Hadir (H).';
+            statusEl.style.color = '#fbbf24';
+            detailEl.innerHTML = `Koordinat Sekolah: ${configLokasiSekolah.lat.toFixed(5)}, ${configLokasiSekolah.lng.toFixed(5)} • Radius: <strong>${configLokasiSekolah.radiusMeter}m</strong>`;
+            return;
+        }
+
+        const jarakBulat = Math.round(posisiPenggunaSaatIni.jarakMeter);
+        const akurasiBulat = Math.round(posisiPenggunaSaatIni.accuracy || 0);
+
+        if (posisiPenggunaSaatIni.diDalamArea) {
+            statusEl.textContent = `✅ Terverifikasi di area sekolah (${jarakBulat}m dari titik sekolah). Status Hadir (H) diizinkan.`;
+            statusEl.style.color = '#34d399';
+        } else {
+            statusEl.textContent = `❌ Di luar area sekolah (${jarakBulat}m dari titik sekolah, batas ${configLokasiSekolah.radiusMeter}m). Status Hadir (H) dikunci; pilih S, I, atau A.`;
+            statusEl.style.color = '#fda4af';
+        }
+        detailEl.innerHTML = `Akurasi GPS: ±${akurasiBulat}m • Target: ${configLokasiSekolah.lat.toFixed(5)}, ${configLokasiSekolah.lng.toFixed(5)} • Radius: <strong>${configLokasiSekolah.radiusMeter}m</strong>`;
+    }
+
+    function cekLokasiGpsSekolah(tampilkanPesan = true) {
+        return new Promise((resolve) => {
+            if (!navigator.geolocation) {
+                if (tampilkanPesan) alert('Browser atau perangkat ini tidak mendukung GPS / Geolocation.');
+                resolve(null);
+                return;
+            }
+
+            const btnCek = document.getElementById('btnCekLokasiSekolah');
+            if (btnCek) {
+                btnCek.disabled = true;
+                btnCek.textContent = '⏳ Mendeteksi...';
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const accuracy = pos.coords.accuracy || 0;
+                    const jarakMeter = hitungJarakMeter(lat, lng, configLokasiSekolah.lat, configLokasiSekolah.lng);
+                    const diDalamArea = jarakMeter <= configLokasiSekolah.radiusMeter;
+
+                    posisiPenggunaSaatIni = {
+                        lat,
+                        lng,
+                        accuracy,
+                        jarakMeter,
+                        diDalamArea,
+                        timestamp: Date.now()
+                    };
+
+                    renderInfoLokasiSekolah();
+                    renderAbsensi();
+
+                    if (btnCek) {
+                        btnCek.disabled = false;
+                        btnCek.textContent = '📡 Cek Lokasi GPS';
+                    }
+
+                    if (tampilkanPesan) {
+                        if (diDalamArea) {
+                            tampilkanToast(`✅ Berada di area sekolah (${Math.round(jarakMeter)}m)`);
+                        } else {
+                            alert(`⚠️ Lokasi Anda berjarak sekitar ${Math.round(jarakMeter)}m dari titik sekolah (batas ${configLokasiSekolah.radiusMeter}m). Status Hadir (H) tidak dapat dipilih dari luar area sekolah.`);
+                        }
+                    }
+                    resolve(posisiPenggunaSaatIni);
+                },
+                (err) => {
+                    if (btnCek) {
+                        btnCek.disabled = false;
+                        btnCek.textContent = '📡 Cek Lokasi GPS';
+                    }
+                    let pesanErr = 'Gagal mengambil lokasi GPS.';
+                    if (err && err.code === 1) pesanErr = 'Izin lokasi GPS ditolak. Aktifkan izin lokasi browser untuk menandai Hadir (H).';
+                    else if (err && err.code === 2) pesanErr = 'Sinyal GPS tidak tersedia. Coba di area terbuka atau periksa layanan lokasi.';
+                    else if (err && err.code === 3) pesanErr = 'Waktu deteksi GPS habis. Silakan coba lagi.';
+
+                    if (tampilkanPesan) alert(`⚠️ ${pesanErr}`);
+                    resolve(null);
+                },
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+            );
+        });
+    }
+
+    const btnCekLokasiSekolah = document.getElementById('btnCekLokasiSekolah');
+    if (btnCekLokasiSekolah) {
+        btnCekLokasiSekolah.addEventListener('click', () => cekLokasiGpsSekolah(true));
+    }
+
+    const btnPakaiPosisiSekarang = document.getElementById('btnPakaiPosisiSekarang');
+    if (btnPakaiPosisiSekarang) {
+        btnPakaiPosisiSekarang.addEventListener('click', async () => {
+            if (!isSekretaris) return alert('Hanya sekretaris / pengurus yang dapat mengatur koordinat sekolah!');
+            const pos = await cekLokasiGpsSekolah(false);
+            if (!pos) return;
+            const inputLat = document.getElementById('inputLatSekolah');
+            const inputLng = document.getElementById('inputLngSekolah');
+            if (inputLat) inputLat.value = pos.lat.toFixed(6);
+            if (inputLng) inputLng.value = pos.lng.toFixed(6);
+            tampilkanToast('📌 Koordinat posisi saat ini diisikan ke form');
+        });
+    }
+
+    const btnSimpanLokasiSekolah = document.getElementById('btnSimpanLokasiSekolah');
+    if (btnSimpanLokasiSekolah) {
+        btnSimpanLokasiSekolah.addEventListener('click', () => {
+            if (!isSekretaris) return alert('Hanya sekretaris / pengurus yang dapat menyimpan lokasi sekolah!');
+            const latVal = parseFloat(document.getElementById('inputLatSekolah')?.value);
+            const lngVal = parseFloat(document.getElementById('inputLngSekolah')?.value);
+            const radVal = parseFloat(document.getElementById('inputRadiusSekolah')?.value);
+
+            if (isNaN(latVal) || latVal < -90 || latVal > 90 || isNaN(lngVal) || lngVal < -180 || lngVal > 180) {
+                return alert('Masukkan nilai Latitude (-90 s.d. 90) dan Longitude (-180 s.d. 180) yang valid!');
+            }
+            if (isNaN(radVal) || radVal < 20) {
+                return alert('Radius sekolah minimal 20 meter!');
+            }
+
+            simpanConfigLokasiSekolah({ lat: latVal, lng: lngVal, radiusMeter: radVal });
+            alert('✅ Koordinat dan radius lokasi sekolah berhasil disimpan!');
+        });
+    }
+
+    // Hook renderAbsensi so status 'H' requires verified school GPS location
+    const _origRenderAbsensi = renderAbsensi;
+    renderAbsensi = function() {
+        _origRenderAbsensi();
+        renderInfoLokasiSekolah();
+
+        const bolehHadirLokasi = !!(posisiPenggunaSaatIni && posisiPenggunaSaatIni.diDalamArea);
+        document.querySelectorAll('#bodyAbsensi .btn-status[data-st="H"]').forEach(btn => {
+            if (!isSekretaris) return;
+            if (!bolehHadirLokasi) {
+                btn.disabled = true;
+                btn.style.opacity = '0.45';
+                btn.style.cursor = 'not-allowed';
+                btn.title = 'Status Hadir (H) hanya bisa dipilih saat berada di lokasi sekolah (klik Cek Lokasi GPS)';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+                btn.title = 'Tandai Hadir (Terverifikasi di lokasi sekolah)';
+            }
+        });
+    };
+
+    const _origCekStatusSekretaris = cekStatusSekretaris;
+    cekStatusSekretaris = function() {
+        _origCekStatusSekretaris();
+        renderInfoLokasiSekolah();
+    };
+
+    renderInfoLokasiSekolah();
+    renderAbsensi();
+
+});
 }
 
 function tampilkanToast(pesan, durasi = 3000) {
