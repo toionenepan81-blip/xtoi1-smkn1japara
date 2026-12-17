@@ -1358,18 +1358,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // 12. FITUR ABSENSI HARIAN ONLINE + PROTEKSI PENGURUS (FIREBASE)
     const nowObj = new Date();
-    const kodeTanggalHariIni = nowObj.getFullYear() + '-' +
-        String(nowObj.getMonth() + 1).padStart(2, '0') + '-' +
-        String(nowObj.getDate()).padStart(2, '0');
+    const buatKodeTanggal = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    let kodeTanggalHariIni = buatKodeTanggal(nowObj);
 
     const tanggalAbsenEl = document.getElementById('tanggalAbsenHariIni');
     const opsiTanggal = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-    const teksTanggalHariIni = nowObj.toLocaleDateString('id-ID', opsiTanggal);
+    let teksTanggalHariIni = nowObj.toLocaleDateString('id-ID', opsiTanggal);
     if (tanggalAbsenEl) tanggalAbsenEl.textContent = teksTanggalHariIni;
 
     let dataAbsen = {};
     daftarSiswa.forEach(s => {
-        dataAbsen[s[0]] = 'H';
+        dataAbsen[s[0]] = '';
     });
 
     let dataMandiri = {};
@@ -1561,18 +1560,19 @@ document.addEventListener('DOMContentLoaded', function() {
         const tbody = document.getElementById('bodyAbsensi');
         if (!tbody) return;
 
-        let cH = 0, cS = 0, cI = 0, cA = 0;
+        let cH = 0, cS = 0, cI = 0, cA = 0, cB = 0;
         tbody.innerHTML = '';
 
         daftarSiswa.forEach(s => {
             const no = s[0];
             const nama = s[2];
-            const status = dataAbsen[no] || 'H';
+            const status = dataAbsen[no] || '';
 
             if (status === 'H') cH++;
             else if (status === 'S') cS++;
             else if (status === 'I') cI++;
             else if (status === 'A') cA++;
+            else cB++;
 
             const kunciAttr = isSekretaris ? '' : 'disabled style="opacity: 0.65; cursor: not-allowed;"';
 
@@ -1600,6 +1600,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (elS) elS.textContent = cS;
         if (elI) elI.textContent = cI;
         if (elA) elA.textContent = cA;
+        const elB = document.getElementById('countBelum');
+        if (elB) elB.textContent = cB;
 
         if (isSekretaris) {
             document.querySelectorAll('.btn-status').forEach(btn => {
@@ -1618,8 +1620,8 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnResetAbsen) {
         btnResetAbsen.addEventListener('click', function() {
             if (!isSekretaris) return alert('Aktifkan Mode Sekretaris terlebih dahulu!');
-            konfirmasiModern('Reset semua status kehadiran hari ini menjadi Hadir (H)?', async () => {
-                daftarSiswa.forEach(s => { dataAbsen[s[0]] = 'H'; });
+            konfirmasiModern('Kosongkan semua pilihan absensi hari ini (kembali ke belum memilih)?', async () => {
+                daftarSiswa.forEach(s => { dataAbsen[s[0]] = ''; });
                 renderAbsensi();
                 await simpanAbsensiOnline();
             });
@@ -1629,7 +1631,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnKirimWaAbsen = document.getElementById('btnKirimWaAbsen');
     if (btnKirimWaAbsen) {
         btnKirimWaAbsen.addEventListener('click', function() {
-            let sakitList = [], izinList = [], alfaList = [];
+            let sakitList = [], izinList = [], alfaList = [], belumList = [];
             let cH = 0;
 
             daftarSiswa.forEach(s => {
@@ -1638,6 +1640,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 else if (st === 'S') sakitList.push(`- ${s[2]}`);
                 else if (st === 'I') izinList.push(`- ${s[2]}`);
                 else if (st === 'A') alfaList.push(`- ${s[2]}`);
+                else belumList.push(`- ${s[2]}`);
             });
 
             let pesan = `*LAPORAN ABSENSI KELAS X TE 1*\n`;
@@ -1646,6 +1649,7 @@ document.addEventListener('DOMContentLoaded', function() {
             pesan += `✅ Hadir: ${cH}\n`;
             pesan += `🤒 Sakit: ${sakitList.length}\n${sakitList.length ? sakitList.join('\n') + '\n' : ''}`;
             pesan += `📩 Izin: ${izinList.length}\n${izinList.length ? izinList.join('\n') + '\n' : ''}`;
+            pesan += `⏳ Belum absen: ${belumList.length}\n${belumList.length ? belumList.join('\n') + '\n' : ''}`;
             pesan += `❌ Alfa: ${alfaList.length}\n${alfaList.length ? alfaList.join('\n') + '\n' : ''}`;
 
             window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank');
@@ -1654,6 +1658,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
     cekStatusSekretaris();
     muatAbsensiOnline();
+
+    // Ganti hari: absensi kosong lagi (data tiap tanggal tersimpan terpisah di Firebase)
+    function cekGantiHari() {
+        const kode = buatKodeTanggal(new Date());
+        if (kode === kodeTanggalHariIni) return;
+        kodeTanggalHariIni = kode;
+        teksTanggalHariIni = new Date().toLocaleDateString('id-ID', opsiTanggal);
+        if (tanggalAbsenEl) tanggalAbsenEl.textContent = teksTanggalHariIni;
+        daftarSiswa.forEach(x => { dataAbsen[x[0]] = ''; });
+        dataMandiri = {};
+        renderAbsensi();
+        renderPanelMandiri();
+        muatAbsensiOnline();
+        renderHariIni();
+    }
+    setInterval(cekGantiHari, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) cekGantiHari(); });
 
     // 13. KALKULATOR KODE KAPASITOR (3 DIGIT)
     const btnHitungKapasitor = document.getElementById('btnHitungKapasitor');
