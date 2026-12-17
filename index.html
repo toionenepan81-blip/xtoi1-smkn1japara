@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>X TE 1 - SMKN 1 Japara</title>
-    <link rel="stylesheet" href="style.css?v=8.1">
+    <link rel="stylesheet" href="style.css?v=7.5">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0ea5e9">
+    <meta name="description" content="Portal resmi kelas X TE 1 SMKN 1 Japara: jadwal, absensi, kas, tugas, dan alat hitung elektronika.">
     <link rel="apple-touch-icon" href="icon-192.png">
     <!-- Library html2pdf.js yang valid -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 <!-- HALAMAN LOGIN -->
@@ -33,7 +34,7 @@
         <form id="formLoginSiswa" class="login-form active">
             <div class="input-group">
                 <label for="inputNisSiswa">Nomor Induk Siswa (NIS)</label>
-                <input type="text" id="inputNisSiswa" placeholder="Contoh: 262725254" required>
+                <input type="text" id="inputNisSiswa" inputmode="numeric" autocomplete="off" placeholder="Contoh: 262725254" required>
             </div>
             <button type="submit" class="btn-primary w-100">Masuk sebagai Siswa</button>
             <small class="login-hint">*Gunakan NIS masing-masing yang terdaftar di kelas</small>
@@ -43,11 +44,11 @@
         <form id="formLoginAdmin" class="login-form">
             <div class="input-group">
                 <label for="inputUserAdmin">Email Pengurus</label>
-                <input type="email" id="inputUserAdmin" placeholder="Contoh: admin@xte1.com" required>
+                <input type="email" id="inputUserAdmin" autocomplete="username" placeholder="Contoh: admin@xte1.com" required>
             </div>
             <div class="input-group">
                 <label for="inputPinAdmin">Password</label>
-                <input type="password" id="inputPinAdmin" placeholder="Masukkan password pengurus" required>
+                <input type="password" id="inputPinAdmin" autocomplete="current-password" placeholder="Masukkan password pengurus" required>
             </div>
             <button type="submit" class="btn-primary w-100">🔐 Masuk Pengurus</button>
             <small class="login-hint">Khusus pengurus kelas terdaftar (Ketua, Sekretaris, Bendahara).</small>
@@ -56,38 +57,30 @@
 </div>
 
 <nav class="navbar">
-<!-- NAVBAR PERBAIKAN -->
-    <nav class="navbar">
-        <div class="logo">
-            <i>⚡</i> <span>X TE 1</span>
-        </div>
-        
-        <!-- Tombol Menu Mobile -->
-        <div class="menu-toggle" id="mobileMenu">☰</div>
-
-        <!-- Link Navigasi (Sudah Diperbaiki menjadi Tag <a> yang Benar) -->
-        <ul class="nav-links" id="navLinks">
-            <li><a href="#" class="nav-item active" data-page="home">Beranda</a></li>
-            <li><a href="#" class="nav-item" data-page="absensi">Absensi</a></li>
-            <li><a href="#" class="nav-item" data-page="alat">Alat Hitung</a></li>
-            <li><a href="#" class="nav-item" data-page="kuis">Kuis & Game</a></li>
-            <li><a href="#" class="nav-item" data-page="struktur">Struktur</a></li>
-            <li><a href="#" class="nav-item" data-page="siswa">Daftar Siswa</a></li>
-            <li><a href="#" class="nav-item" data-page="jadwal">Jadwal</a></li>
-            <li><a href="#" class="nav-item" data-page="tugas">Tugas</a></li>
-            <li><a href="#" class="nav-item" data-page="kelompok">Kelompok</a></li>
-            <li><a href="#" class="nav-item" data-page="inventaris">Inventaris</a></li>
-            <li><a href="#" class="nav-item" data-page="kas">Kas Kelas</a></li>
-            <li><a href="#" class="nav-item" data-page="galeri">Galeri</a></li>
-            <li><a href="#" class="nav-item" data-page="saran">Saran</a></li>
-            
-            <!-- Tombol Login/Logout -->
-            <li class="nav-actions">
-                <a href="#" id="btnOpenLogin" class="btn-icon-login guest-hide" style="display:none;">👤 Login</a>
-                <a href="#" id="btnLogout" class="btn-icon-login" style="display:none;">🚪 Keluar (<span id="labelUserAktif">Guest</span>)</a>
-            </li>
-        </ul>
-    </nav>
+    <div class="logo" data-page="home" style="cursor: pointer;">⚡ X <span>TE 1</span></div>
+    <ul class="nav-links guest-hide" id="navLinks">
+        <li><a href="javascript:void(0)" class="nav-item active" data-page="home">Beranda</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="absensi">Absensi Harian</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="alat">Alat Hitung</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="kuis">Kuis & Game</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="struktur">Struktur</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="siswa">Daftar Siswa</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="jadwal">Jadwal</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="tugas">Tugas</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="kelompok">Kelompok Praktik</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="inventaris">Inventaris Alat</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="kas">Kas Kelas</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="galeri">Galeri</a></li>
+        <li><a href="javascript:void(0)" class="nav-item" data-page="saran">Saran</a></li>
+        <li><a href="javascript:void(0)" id="btnLogout" style="color: var(--danger); font-weight: 600;">🚪 Keluar (<span id="labelUserAktif">Guest</span>)</a></li>
+    </ul>
+    <div class="nav-actions">
+        <button type="button" id="btnOpenLogin" class="btn-icon-login" title="Masuk Akun">
+            👤 <span>Login</span>
+        </button>
+        <div class="menu-toggle guest-hide" id="mobileMenu">☰</div>
+    </div>
+</nav>
 
 <section id="page-landing" class="page-view active">
     <div class="hero landing-hero" style="position: relative; overflow: hidden;">
@@ -123,17 +116,17 @@
         <div class="public-section">
             <h2 class="public-subtitle">Pimpinan & <span>Wali Kelas</span></h2>
             <div class="struktur-grid" style="max-width: 800px; margin: 0 auto;">
-                <div class="card wali-kelas"><img src="wali.jpg" alt="Rukayah, S.Pd." class="foto-profil"><h3>Rukayah, S.Pd.</h3><p class="role">Wali Kelas X TE 1</p></div>
-                <div class="card"><img src="ketua.jpg" alt="Ramadan" class="foto-profil"><h3>Ramadan</h3><p class="role">Ketua Kelas</p></div>
-                <div class="card"><img src="wakil.jpg" alt="Yafi Zubair Aditya" class="foto-profil"><h3>Yafi Zubair Aditya</h3><p class="role">Wakil Ketua Kelas</p></div>
+                <div class="card wali-kelas"><img src="wali.jpg" loading="lazy" alt="Rukayah, S.Pd." class="foto-profil"><h3>Rukayah, S.Pd.</h3><p class="role">Wali Kelas X TE 1</p></div>
+                <div class="card"><img src="ketua.jpg" loading="lazy" alt="Ramadan" class="foto-profil"><h3>Ramadan</h3><p class="role">Ketua Kelas</p></div>
+                <div class="card"><img src="wakil.jpg" loading="lazy" alt="Yafi Zubair Aditya" class="foto-profil"><h3>Yafi Zubair Aditya</h3><p class="role">Wakil Ketua Kelas</p></div>
             </div>
         </div>
         <div class="public-section">
             <h2 class="public-subtitle">Dokumentasi & <span>Kegiatan</span></h2>
             <div class="galeri-grid" style="max-width: 900px; margin: 0 auto; text-align: left;">
-                <div class="galeri-item"><img src="IMG-20261206-WA0010.jpg" alt="Praktik Mikrokontroler"><div class="overlay">Praktik Menggunakan Mikrokontroler</div></div>
-                <div class="galeri-item"><img src="IMG-20261206-WA0008.jpg" alt="Mengoperasikan PLC"><div class="overlay">Mengoperasikan PLC</div></div>
-                <div class="galeri-item"><img src="IMG-20261125-WA0035.jpg" alt="Solidaritas X TE 1"><div class="overlay">Solidaritas X TE 1</div></div>
+                <div class="galeri-item"><img src="IMG-20261206-WA0010.jpg" loading="lazy" alt="Praktik Mikrokontroler"><div class="overlay">Praktik Menggunakan Mikrokontroler</div></div>
+                <div class="galeri-item"><img src="IMG-20261206-WA0008.jpg" loading="lazy" alt="Mengoperasikan PLC"><div class="overlay">Mengoperasikan PLC</div></div>
+                <div class="galeri-item"><img src="IMG-20261125-WA0035.jpg" loading="lazy" alt="Solidaritas X TE 1"><div class="overlay">Solidaritas X TE 1</div></div>
             </div>
         </div>
         <div class="public-section">
@@ -363,52 +356,33 @@
                         🔒 Mode Sekretaris
                     </button>
                     <button type="button" id="btnResetAbsen" class="btn-reset" style="display: none;">
-                        🔄 Reset Absensi
+                        🔄 Reset Hadir
                     </button>
                 </div>
             </div>
 
-            <!-- Validasi Lokasi GPS Sekolah untuk Status Hadir (H) -->
-            <div id="gpsLokasiSekolahBox" class="gps-lokasi-box">
-                <div class="gps-lokasi-header">
-                    <div>
-                        <strong style="color: var(--accent-cyan); font-size: 0.92rem;">📍 Validasi Lokasi Sekolah (Status Hadir / H)</strong>
-                        <p id="statusLokasiSekolah" class="gps-status-text">Belum mengecek lokasi GPS. Status Hadir (H) memerlukan berada di area sekolah.</p>
-                        <small id="detailJarakSekolah" class="gps-meta-text">Target: SMKN 1 Japara • Radius: <span id="labelRadiusSekolah">150</span>m</small>
-                    </div>
-                    <button type="button" id="btnCekLokasiSekolah" class="btn-secondary" style="padding: 0.5rem 0.9rem; font-size: 0.8rem;">
-                        📡 Cek Lokasi GPS
-                    </button>
+            <!-- Absen Mandiri Siswa -->
+            <div id="absenMandiriBox" class="saldo-card" style="display: none; text-align: center;">
+                <h3 style="color: var(--primary); font-size: 1.1rem;">🙋 Absen Mandiri</h3>
+                <div id="absenMandiriNama" style="font-weight: 600; margin: 0.3rem 0;"></div>
+                <small id="absenMandiriStatus">Kamu belum absen mandiri hari ini.</small>
+                <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-top: 0.9rem;">
+                    <button type="button" id="btnAbsenHadir" class="btn-primary">📍 Absen Hadir (cek lokasi)</button>
+                    <button type="button" id="btnAbsenSakit" class="btn-secondary">🤒 Sakit</button>
+                    <button type="button" id="btnAbsenIzin" class="btn-secondary">📩 Izin</button>
                 </div>
+                <small style="display: block; margin-top: 0.7rem;">Absen <strong>Hadir</strong> hanya bisa saat kamu berada di area sekolah dan GPS aktif. Kamu bisa mengubah statusmu sendiri selama hari ini.</small>
+            </div>
 
-                <!-- Pengaturan Koordinat & Radius Sekolah (Khusus Sekretaris / Pengurus) -->
-                <div id="pengaturanLokasiSekolah" class="admin-only gps-admin-panel" style="display: none;">
-                    <div class="gps-admin-title">⚙️ Atur Titik Koordinat & Radius Sekolah (Sekretaris)</div>
-                    <div class="mini-grid-2" style="margin-top: 0.5rem;">
-                        <div class="input-group" style="margin-bottom: 0;">
-                            <label for="inputLatSekolah" style="font-size: 0.76rem;">Latitude Sekolah</label>
-                            <input type="number" step="any" id="inputLatSekolah" placeholder="-6.8450">
-                        </div>
-                        <div class="input-group" style="margin-bottom: 0;">
-                            <label for="inputLngSekolah" style="font-size: 0.76rem;">Longitude Sekolah</label>
-                            <input type="number" step="any" id="inputLngSekolah" placeholder="108.5150">
-                        </div>
-                        <div class="input-group" style="margin-bottom: 0;">
-                            <label for="inputRadiusSekolah" style="font-size: 0.76rem;">Radius Maksimal (meter)</label>
-                            <input type="number" min="20" max="5000" step="10" id="inputRadiusSekolah" placeholder="150">
-                        </div>
-                        <div class="input-group" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.4rem;">
-                            <button type="button" id="btnPakaiPosisiSekarang" class="btn-secondary" style="padding: 0.5rem 0.75rem; font-size: 0.78rem;">📌 Pakai Lokasi Saya</button>
-                            <button type="button" id="btnSimpanLokasiSekolah" class="btn-primary" style="padding: 0.5rem 0.75rem; font-size: 0.78rem;">💾 Simpan Lokasi</button>
-                        </div>
-                    </div>
-                </div>
+            <div class="admin-only" style="display: none; margin-bottom: 1rem;">
+                <button type="button" id="btnCatatTitikSekolah" class="btn-secondary" style="font-size: 0.82rem; padding: 0.45rem 0.9rem;">📍 Setel Titik Sekolah (pakai lokasi saya)</button>
+                <small id="infoTitikSekolah" style="color: var(--text-muted); margin-left: 0.5rem;"></small>
             </div>
 
             <!-- Ringkasan Kehadiran -->
             <div class="saldo-card" style="display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; gap: 10px;">
                 <div>
-                    <span style="color: var(--success); font-weight: 700; font-size: 1.4rem;" id="countHadir">0</span>
+                    <span style="color: var(--success); font-weight: 700; font-size: 1.4rem;" id="countHadir">35</span>
                     <div style="font-size: 0.8rem; color: var(--text-muted);">Hadir</div>
                 </div>
                 <div>
@@ -422,10 +396,6 @@
                 <div>
                     <span style="color: var(--danger); font-weight: 700; font-size: 1.4rem;" id="countAlfa">0</span>
                     <div style="font-size: 0.8rem; color: var(--text-muted);">Alfa</div>
-                </div>
-                <div>
-                    <span style="color: var(--text-muted); font-weight: 700; font-size: 1.4rem;" id="countBelum">35</span>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);">Belum Absen</div>
                 </div>
             </div>
 
@@ -553,7 +523,7 @@
 
                 <div class="saldo-card" style="margin-bottom: 0; text-align: center;">
                     <span>Nilai Kapasitansi:</span>
-                    <h2 id="hasilKapasitorUtama" style="font-size: 1.6rem; color: var(--primary);">100 nF (0.1 µF)</h2>
+                    <h2 id="hasilKapasitorUtama" style="font-size: 1.6rem; color: var(--primary);">100 nF (0,1 µF)</h2>
                     <small id="hasilKapasitorDetail">100.000 pF | Toleransi: ±10% (K)</small>
                 </div>
             </div>
@@ -592,7 +562,7 @@
                     <h3>🔗 Kalkulator Rangkaian Seri & Paralel</h3>
                 </div>
                 <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
-                    Masukkan dua nilai komponen di bawah ini untuk menghitung nilai pengganti susunan seri maupun paralel secara otomatis.
+                    Isi nilai 2 komponen (misal: <code>1000</code> dan <code>1000</code>, atau <code>220</code> dan <code>330</code>) untuk menghitung total susunan seri &amp; paralel.
                 </p>
                 <div class="kas-form" style="margin-bottom: 1rem;">
                     <select id="jenisKomponenSP">
@@ -801,6 +771,8 @@
                     <h4 id="quizQuestion" style="font-size: 1.1rem; margin-bottom: 1.2rem; color: var(--text-light);">Memuat pertanyaan...</h4>
                     <div id="quizOptions" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem;"></div>
                 </div>
+                <div id="quizFeedback" style="min-height: 28px; font-weight: 600; margin-bottom: 0.8rem;"></div>
+                <button type="button" id="btnNextQuestion" class="btn-primary" style="display: none; width: 100%; margin-bottom: 0.8rem;">Soal Berikutnya ➡️</button>
                 
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-top: 0.8rem; flex-wrap: wrap;">
                     <span id="quizTimerBadge" class="student-pill">⏱️ Waktu: 20d</span>
@@ -810,9 +782,6 @@
                     <h4 class="riwayat-title" style="font-size: 0.92rem;">🏆 Papan Skor Terbaik Perangkat Ini</h4>
                     <ul id="quizLeaderboardList" class="leaderboard-list"></ul>
                 </div>
-
-                <div id="quizFeedback" style="min-height: 28px; font-weight: 600; margin-bottom: 1rem;"></div>
-                <button type="button" id="btnNextQuestion" class="btn-primary" style="display: none; width: 100%;">Soal Berikutnya ➡️</button>
             </div>
 
             <div class="info-box" style="text-align: center;">
@@ -853,69 +822,69 @@
         <h2 class="section-title">Struktur <span>Kelas</span></h2>
         <div class="struktur-grid">
             <div class="card wali-kelas">
-                <img src="wali.jpg" alt="Rukayah, S.Pd." class="foto-profil">
+                <img src="wali.jpg" loading="lazy" alt="Rukayah, S.Pd." class="foto-profil">
                 <h3>Rukayah, S.Pd.</h3>
                 <p class="role">Wali Kelas</p>
             </div>
             <div class="card">
-                <img src="ketua.jpg" alt="Ramadan" class="foto-profil">
+                <img src="ketua.jpg" loading="lazy" alt="Ramadan" class="foto-profil">
                 <h3>Ramadan</h3>
                 <p class="role">Ketua Kelas</p>
             </div>
             <div class="card">
-                <img src="wakil.jpg" alt="Yafi Zubair Aditya" class="foto-profil">
+                <img src="wakil.jpg" loading="lazy" alt="Yafi Zubair Aditya" class="foto-profil">
                 <h3>Yafi Zubair Aditya</h3>
                 <p class="role">Wakil Ketua Kelas</p>
             </div>
             <div class="card">
-                <img src="sekretaris1.jpg" alt="Rahmat Hidayat" class="foto-profil">
+                <img src="sekretaris1.jpg" loading="lazy" alt="Rahmat Hidayat" class="foto-profil">
                 <h3>Rahmat Hidayat</h3>
                 <p class="role">Sekretaris 1</p>
             </div>
             <div class="card">
-                <img src="sekretaris2.jpg" alt="Azkiya Sahrul Fitriyah" class="foto-profil">
+                <img src="sekretaris2.jpg" loading="lazy" alt="Azkiya Sahrul Fitriyah" class="foto-profil">
                 <h3>Azkiya Sahrul Fitriyah</h3>
                 <p class="role">Sekretaris 2</p>
             </div>
             <div class="card">
-                <img src="bendahara1.jpg" alt="Jessika Aulia Epina" class="foto-profil">
+                <img src="bendahara1.jpg" loading="lazy" alt="Jessika Aulia Epina" class="foto-profil">
                 <h3>Jessika Aulia Epina</h3>
                 <p class="role">Bendahara 1</p>
             </div>
             <div class="card">
-                <img src="bendahara2.jpg" alt="Adelia Putri Febriani" class="foto-profil">
+                <img src="bendahara2.jpg" loading="lazy" alt="Adelia Putri Febriani" class="foto-profil">
                 <h3>Adelia Putri Febriani</h3>
                 <p class="role">Bendahara 2</p>
             </div>
             <div class="card">
-                <img src="keamanan.jpg" alt="Nadien Sulistia" class="foto-profil">
+                <img src="keamanan.jpg" loading="lazy" alt="Nadien Sulistia" class="foto-profil">
                 <h3>Nadien Sulistia</h3>
                 <p class="role">Sekbid Keamanan</p>
             </div>
             <div class="card">
-                <img src="kebersihan.jpg" alt="Tubagus Jaya Raspati" class="foto-profil">
+                <img src="kebersihan.jpg" loading="lazy" alt="Tubagus Jaya Raspati" class="foto-profil">
                 <h3>Tubagus Jaya Raspati</h3>
                 <p class="role">Sekbid Kebersihan</p>
             </div>
             <div class="card">
-                <img src="kerohanian.jpg" alt="Kaysa Azhar Randi" class="foto-profil">
+                <img src="kerohanian.jpg" loading="lazy" alt="Kaysa Azhar Randi" class="foto-profil">
                 <h3>Kaysa Azhar Randi</h3>
                 <p class="role">Sekbid Kerohanian</p>
             </div>
             <div class="card">
-                <img src="olahraga.jpg" alt="Haikal Keanu Putra Irawan" class="foto-profil">
+                <img src="olahraga.jpg" loading="lazy" alt="Haikal Keanu Putra Irawan" class="foto-profil">
                 <h3>Haikal Keanu Putra Irawan</h3>
                 <p class="role">Sekbid Olahraga</p>
             </div>
             <div class="card">
-                <img src="humas.jpg" alt="Lintang Widiyansyah" class="foto-profil">
+                <img src="humas.jpg" loading="lazy" alt="Lintang Widiyansyah" class="foto-profil">
                 <h3>Lintang Widiyansyah</h3>
                 <p class="role">Sekbid Humas</p>
             </div>
             <div class="card">
                 <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 0.8rem;">
-                    <img src="perpus1.jpg" alt="David Dwi Bagaskara" class="foto-profil" style="margin: 0; width: 70px; height: 70px;">
-                    <img src="perpus2.jpg" alt="Abdul Roni Sihabudin" class="foto-profil" style="margin: 0; width: 70px; height: 70px;">
+                    <img src="perpus1.jpg" loading="lazy" alt="David Dwi Bagaskara" class="foto-profil" style="margin: 0; width: 70px; height: 70px;">
+                    <img src="perpus2.jpg" loading="lazy" alt="Abdul Roni Sihabudin" class="foto-profil" style="margin: 0; width: 70px; height: 70px;">
                 </div>
                 <h3>David Dwi Bagaskara & Abdul Roni Sihabudin</h3>
                 <p class="role">Sekbid Perpustakaan</p>
@@ -1210,9 +1179,9 @@
     <section class="section page-top">
         <h2 class="section-title">Galeri <span>Kegiatan</span></h2>
         <div class="galeri-grid">
-            <div class="galeri-item"><img src="IMG-20261206-WA0010.jpg" alt="Praktik"><div class="overlay">Praktik Menggunakan Mikrokontroler</div></div>
-            <div class="galeri-item"><img src="IMG-20261206-WA0008.jpg" alt="Bengkel"><div class="overlay">Mengoperasikan PLC</div></div>
-            <div class="galeri-item"><img src="IMG-20261125-WA0035.jpg" alt="Kelas"><div class="overlay">Solidaritas X TE 1</div></div>
+            <div class="galeri-item"><img src="IMG-20261206-WA0010.jpg" loading="lazy" alt="Praktik"><div class="overlay">Praktik Menggunakan Mikrokontroler</div></div>
+            <div class="galeri-item"><img src="IMG-20261206-WA0008.jpg" loading="lazy" alt="Bengkel"><div class="overlay">Mengoperasikan PLC</div></div>
+            <div class="galeri-item"><img src="IMG-20261125-WA0035.jpg" loading="lazy" alt="Kelas"><div class="overlay">Solidaritas X TE 1</div></div>
         </div>
     </section>
 </div>
@@ -1232,7 +1201,7 @@
                         <option value="Kegiatan Kelas">Kegiatan Kelas</option>
                         <option value="Lainnya">Lainnya</option>
                     </select>
-                    <input type="text" id="isiSaran" placeholder="Tulis saran atau kritik membangun (identitas aman)...">
+                    <input type="text" id="isiSaran" maxlength="300" placeholder="Tulis saran atau kritik membangun (identitas aman)...">
                     <div style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
                         <button type="button" id="btnKirimSaran" class="btn-primary" style="flex: 1;">📌 Posting di Papan</button>
                         <button type="button" id="btnKirimWaSaran" class="btn-secondary" style="flex: 1; background: transparent; border: 1px solid var(--primary); color: var(--primary); cursor: pointer;">📲 Kirim ke WA Ketua</button>
@@ -1314,6 +1283,6 @@
     </div>
 </div>
 
-<script src="script.js?v=8.1"></script>
+<script src="script.js?v=7.5"></script>
 </body>
 </html>

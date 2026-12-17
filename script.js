@@ -1,44 +1,6 @@
-// --- MULAI KODE DEBUG CONSOLE DI LAYAR HP ---
-(function() {
-    const debugDiv = document.createElement('div');
-    debugDiv.style.cssText = 'position:fixed; bottom:0; left:0; width:100%; height:160px; background:rgba(0,0,0,0.92); color:#00ff00; font-family:monospace; font-size:11px; overflow-y:auto; z-index:999999; padding:8px; border-top:2px solid #ff0000; pointer-events:auto;';
-    debugDiv.innerHTML = '<div style="color:#ffff00; font-weight:bold;">📱 CONSOLE DEBUG AKTIF (Klik untuk tutup)</div>';
-    document.body.appendChild(debugDiv);
-
-    let isOpen = true;
-    debugDiv.addEventListener('click', () => {
-        isOpen = !isOpen;
-        debugDiv.style.height = isOpen ? '160px' : '30px';
-    });
-
-    const originalLog = console.log;
-    const originalError = console.error;
-    
-    console.log = function(...args) {
-        originalLog.apply(console, args);
-        if(isOpen) {
-            debugDiv.innerHTML += '<div>📝 ' + args.join(' ') + '</div>';
-            debugDiv.scrollTop = debugDiv.scrollHeight;
-        }
-    };
-    
-    console.error = function(...args) {
-        originalError.apply(console, args);
-        if(isOpen) {
-            debugDiv.innerHTML += '<div style="color:#ff4444;">❌ ERROR: ' + args.join(' ') + '</div>';
-            debugDiv.scrollTop = debugDiv.scrollHeight;
-        }
-    };
-
-    window.onerror = function(msg, url, line) {
-        console.error(msg + ' (Baris: ' + line + ')');
-        return true;
-    };
-})();
-// --- SELESAI KODE DEBUG ---
 document.addEventListener('DOMContentLoaded', function() {
-    window.PORTAL_XTE1_VERSION = 'v8.1';
-    console.log('Portal X TE 1 v8.1 aktif');
+    window.PORTAL_XTE1_VERSION = 'v7.5';
+    console.log('Portal X TE 1 v7.5 aktif');
 
     // =========================================================================
     // KONFIGURASI DATABASE ONLINE (FIREBASE REALTIME DATABASE) & AUTHENTICATION
@@ -46,6 +8,28 @@ document.addEventListener('DOMContentLoaded', function() {
     const FIREBASE_DB_URL = 'https://web-xte1-default-rtdb.firebaseio.com';
     const FIREBASE_API_KEY = 'AIzaSyAXURScWjUXx_e_No5qjG9rSSOZGHshmKE';
     const WORKER_TELEGRAM_URL = 'https://we-xte1.kaysarandi14.workers.dev/';
+
+    // Helper: cegah XSS saat menyisipkan data ke innerHTML & baca JSON storage dengan aman
+    function escapeHtml(v) {
+        return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function bacaJSON(store, key, fallback) {
+        try {
+            const v = JSON.parse(store.getItem(key));
+            return (v === null || v === undefined) ? fallback : v;
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    // Tinggi navbar dipakai CSS agar konten tidak tertutup saat menu membungkus ke 2 baris
+    const navbarEl = document.querySelector('.navbar');
+    function setNavHeight() {
+        if (navbarEl) document.documentElement.style.setProperty('--nav-h', navbarEl.offsetHeight + 'px');
+    }
+    setNavHeight();
+    window.addEventListener('resize', setNavHeight);
+    if (window.ResizeObserver && navbarEl) new ResizeObserver(setNavHeight).observe(navbarEl);
 
     // =========================================================================
     // FUNGSI HELPER FIREBASE AUTHENTICATION & REALTIME DATABASE
@@ -70,17 +54,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const teks = String(pesan);
         const teksLower = teks.toLowerCase();
 
-        if (teksLower.includes('pengurus') || teksLower.includes('admin aktif') || teksLower.includes('sekretaris aktif')) {
-            const banner = document.getElementById('adminStatusBanner');
-            if (banner) banner.style.display = 'flex';
-        }
-
         if (!overlay) {
             console.log('Alert:', teks);
             return;
         }
 
-        if (teksLower.includes('berhasil') || teksLower.includes('aktif') || teksLower.includes('selamat') || teksLower.includes('sukses')) {
+        if ((teksLower.includes('berhasil') || teksLower.includes('selamat') || teksLower.includes('sukses') || /mode \w+ aktif/.test(teksLower)) && !teksLower.includes('gagal') && !teksLower.includes('⚠️')) {
             iconEl.innerText = '✅';
             titleEl.innerText = 'Akses Berhasil';
             titleEl.style.color = '#10b981';
@@ -259,7 +238,7 @@ document.addEventListener('DOMContentLoaded', function() {
         "262725287": {"nisn": "0114271645", "ttl": "KUNINGAN, 29 Juni 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "083893311988", "sekolahAsal": "SMP NEGERI 2 MANDIRANCAN", "tanggalDiterima": "13 Juli 2026", "ayah": "YUSUP", "ibu": "IIN MASINAH"},
         "262725288": {"nisn": "0111110196", "ttl": "Kuningan, 08 Januari 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "4", "noTelp": "085721208371", "sekolahAsal": "SMP NEGERI 1 CIGANDAMEKAR", "tanggalDiterima": "01 Juli 2026", "ayah": "Acim Diah Sunanta", "ibu": "SUPIYANAH"},
         "262725289": {"nisn": "0112770033", "ttl": "Cirebon, 25 Mei 2011", "jk": "Laki-Laki", "agama": "Islam", "anakKe": "2", "noTelp": "08814599249", "sekolahAsal": "SMPIT IBNU KHALDUN", "tanggalDiterima": "13 Juli 2026", "ayah": "YANTO ADITYA", "ibu": "YATI NURHAYATI"},
-    ];
+    };
 
     const bodySiswa = document.getElementById('bodySiswa');
     if (bodySiswa) {
@@ -307,6 +286,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (daftarMenu) daftarMenu.classList.remove('active');
         window.scrollTo(0, 0);
         circuitCanvases.forEach(c => c.resize());
+        document.dispatchEvent(new CustomEvent('halamanDibuka', { detail: nama }));
     }
 
     document.querySelectorAll('.nav-item, .nav-jump, .logo').forEach(el => {
@@ -322,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // =========================================================================
-    // FITUR BERANDA INTERAKTIF: percikan, canvas, jam, fakta,
+    // FITUR BERANDA INTERAKTIF (dari versi baru): percikan, canvas, jam, fakta,
     // pengumuman, lightbox, kuis & pemilih siswa acak
     // =========================================================================
 
@@ -345,6 +325,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Canvas Partikel Sirkuit
+    // Catatan: canvas di halaman yang sedang disembunyikan berukuran 0, jadi ukuran
+    // & partikel dihitung ulang setiap halaman dibuka (lihat bukaHalaman) dan saat resize.
     function initCircuitCanvas(canvasId) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
@@ -501,7 +483,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Papan Pengumuman Kelas (disimpan di perangkat ini via localStorage)
     const listPengumumanEl = document.getElementById('listPengumuman');
     const btnPostingPengumuman = document.getElementById('btnPostingPengumuman');
-    let dataPengumuman = JSON.parse(localStorage.getItem('pengumuman_xte1') || '[]');
+    let dataPengumuman = bacaJSON(localStorage, 'pengumuman_xte1', []);
 
     function renderPengumuman() {
         if (!listPengumumanEl) return;
@@ -520,8 +502,8 @@ document.addEventListener('DOMContentLoaded', function() {
         listPengumumanEl.innerHTML = dataPengumuman.map((item, idx) => `
             <li style="align-items: flex-start; gap: 8px;">
                 <div style="flex: 1;">
-                    <span style="color: #fbbf24; font-weight: 600; font-size: 0.82rem;">📌 ${item.waktu}</span>
-                    <div class="ket-kas" style="color: var(--text-light);">${item.teks}</div>
+                    <span style="color: #fbbf24; font-weight: 600; font-size: 0.82rem;">📌 ${escapeHtml(item.waktu)}</span>
+                    <div class="ket-kas" style="color: var(--text-light);">${escapeHtml(item.teks)}</div>
                 </div>
                 ${isAdmin ? `<button type="button" class="btn-hapus-pengumuman btn-hapus-item" data-idx="${idx}">✕</button>` : ''}
             </li>
@@ -611,6 +593,7 @@ document.addEventListener('DOMContentLoaded', function() {
     ];
 
     let skorKuis = 0;
+    let kunciSesiKuis = 'kuis-' + Date.now();
     let streakKuis = 0;
     let idxSoal = 0;
 
@@ -659,6 +642,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     streakKuis++;
                     fbEl.style.color = '#10b981';
                     fbEl.textContent = '✅ Tepat Sekali! +10 Poin';
+                    simpanSkorLeaderboard(skorKuis, kunciSesiKuis);
                     buatPercikanListrik(e.clientX, e.clientY);
                 } else {
                     btn.classList.add('wrong');
@@ -683,6 +667,7 @@ document.addEventListener('DOMContentLoaded', function() {
             muatSoalKuis();
         });
     }
+    muatSoalKuis();
 
     // Spin & Pick Siswa Acak
     const btnSpinSiswa = document.getElementById('btnSpinSiswa');
@@ -723,11 +708,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // 5. KAS KELAS + MODE ADMIN BENDAHARA (FIREBASE AUTH & REALTIME DB)
     let dataKas = [];
+    window.__dataKasXTE1 = () => dataKas;
 
     function cekStatusAdmin() {
         const btnToggle = document.getElementById('btnToggleAdmin');
         document.querySelectorAll('.admin-only').forEach(el => {
-            el.style.display = isAdmin ? (el.classList.contains('kas-form') ? 'flex' : 'inline-block') : 'none';
+            el.style.display = isAdmin ? ((el.classList.contains('kas-form') || el.id === 'adminCountdownBox') ? 'flex' : 'inline-block') : 'none';
         });
         if (btnToggle) {
             btnToggle.textContent = isAdmin ? '🔓 Keluar Admin' : '🔒 Login Pengurus';
@@ -735,37 +721,21 @@ document.addEventListener('DOMContentLoaded', function() {
         renderPengumuman();
     }
 
-    const btnToggleAdmin = document.getElementById('btnToggleAdmin');
-    if (btnToggleAdmin) {
-        btnToggleAdmin.addEventListener('click', async function() {
-            if (isAdmin) {
-                isAdmin = false;
-                sessionStorage.removeItem('admin_xte1');
-                tutupBannerAdmin();
-                cekStatusAdmin();
-                renderKas();
-            } else {
-                const email = prompt('Masukkan Email Pengurus:');
-                if (!email) return;
-                const pass = prompt('Masukkan Password Pengurus:');
-                if (!pass) return;
-
-                try {
-                    await loginFirebaseAuth(email.trim(), pass.trim());
-                    isAdmin = true;
-                    sessionStorage.setItem('admin_xte1', 'true');
-                    cekStatusAdmin();
-                    renderKas();
-                    renderTugas();
-                    renderPinjaman();
-                    renderSaran();
-                    alert('Mode Admin Aktif!');
-                } catch (err) {
-                    alert(err.message);
-                }
-            }
-        });
+    function toggleModePengurus() {
+        if (isAdmin) {
+            const tombolKeluar = document.getElementById('btnLogout');
+            if (tombolKeluar) tombolKeluar.click();
+            return;
+        }
+        const tabAdmin = document.querySelector('.login-tab[data-role="admin"]');
+        if (tabAdmin) tabAdmin.click();
+        const ov = document.getElementById('loginOverlay');
+        if (ov) ov.classList.remove('hidden');
     }
+    ['btnToggleAdmin', 'btnToggleSekretaris'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', toggleModePengurus);
+    });
 
     function formatRupiah(a = 0) {
         const prefix = a < 0 ? '-Rp ' : 'Rp ';
@@ -796,16 +766,16 @@ document.addEventListener('DOMContentLoaded', function() {
         listEl.innerHTML = dataKas.length ? '' : '<li class="kosong-info">Belum ada riwayat transaksi.</li>';
 
         dataKas.forEach((item) => {
-            saldo += item.jenis === 'masuk' ? item.nominal : -item.nominal;
+            saldo += item.jenis === 'masuk' ? (Number(item.nominal) || 0) : -(Number(item.nominal) || 0);
             const li = document.createElement('li');
-            const tombolHapus = isAdmin ? `<button type="button" class="btn-hapus-item" data-id="${item.id}">Hapus</button>` : '';
+            const tombolHapus = isAdmin ? `<button type="button" class="btn-hapus-item" data-id="${escapeHtml(item.id)}">Hapus</button>` : '';
             
             li.innerHTML = `
                 <div>
                     <span class="${item.jenis === 'masuk' ? 'plus' : 'minus'}">
-                        ${item.jenis === 'masuk' ? '+' : '-'} ${formatRupiah(item.nominal)}
+                        ${item.jenis === 'masuk' ? '+' : '-'} ${formatRupiah(Number(item.nominal) || 0)}
                     </span>
-                    <div class="ket-kas">${item.keterangan} <small style="opacity:0.7">${item.waktu ? '(' + item.waktu + ')' : ''}</small></div>
+                    <div class="ket-kas">${escapeHtml(item.keterangan)} <small style="opacity:0.7">${item.waktu ? '(' + escapeHtml(item.waktu) + ')' : ''}</small></div>
                 </div>
                 ${tombolHapus}
             `;
@@ -819,7 +789,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 : 'Belum ada transaksi';
         }
 
-        document.querySelectorAll('.btn-hapus-item').forEach(b => {
+        listEl.querySelectorAll('.btn-hapus-item').forEach(b => {
             b.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
@@ -948,10 +918,10 @@ document.addEventListener('DOMContentLoaded', function() {
             li.style.alignItems = 'flex-start';
 
             let driveHtml = '';
-            if (item.linkDrive) {
+            if (/^https?:\/\//i.test(item.linkDrive || '')) {
                 driveHtml = `
                     <div style="margin-top: 8px;">
-                        <a href="${item.linkDrive}" target="_blank" rel="noopener noreferrer"
+                        <a href="${escapeHtml(item.linkDrive)}" target="_blank" rel="noopener noreferrer"
                            style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 5px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; text-decoration: none; border: 1px solid var(--success);">
                            📂 Buka File di Google Drive
                         </a>
@@ -959,13 +929,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             }
 
-            const btnSelesai = isAdmin ? `<button type="button" class="btn-hapus-tugas btn-hapus-item" data-id="${item.id}">Selesai</button>` : '';
+            const btnSelesai = isAdmin ? `<button type="button" class="btn-hapus-tugas btn-hapus-item" data-id="${escapeHtml(item.id)}">Selesai</button>` : '';
 
             li.innerHTML = `
                 <div style="flex: 1; padding-right: 10px;">
-                    <span style="color: var(--primary); font-weight: 600;">${item.mapel}</span>
-                    <div class="ket-kas" style="color: var(--text-light); margin-top: 4px;">${item.deskripsi}</div>
-                    <small style="color: #fbbf24; display: block; margin-top: 4px;">⏰ Deadline: ${item.deadline}</small>
+                    <span style="color: var(--primary); font-weight: 600;">${escapeHtml(item.mapel)}</span>
+                    <div class="ket-kas" style="color: var(--text-light); margin-top: 4px;">${escapeHtml(item.deskripsi)}</div>
+                    <small style="color: #fbbf24; display: block; margin-top: 4px;">⏰ Deadline: ${escapeHtml(item.deadline)}</small>
                     ${driveHtml}
                 </div>
                 ${btnSelesai}
@@ -973,7 +943,7 @@ document.addEventListener('DOMContentLoaded', function() {
             listEl.appendChild(li);
         });
 
-        document.querySelectorAll('.btn-hapus-tugas').forEach(b => {
+        listEl.querySelectorAll('.btn-hapus-tugas').forEach(b => {
             b.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
@@ -1275,7 +1245,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             const p = v * i;
-            const fmt = (n = 0) => parseFloat(n.toFixed(3));
+            const fmt = (n = 0) => Number(n.toPrecision(6));
 
             document.getElementById('hasilOhm').textContent = `V = ${fmt(v)} V  |  I = ${fmt(i)} A  |  R = ${fmt(r)} Ω`;
             document.getElementById('hasilDaya').textContent = `Daya Listrik (P): ${fmt(p)} Watt`;
@@ -1328,19 +1298,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
         dataPinjaman.forEach((item) => {
             const li = document.createElement('li');
-            const btnKembali = isAdmin ? `<button type="button" class="btn-kembali-alat btn-reset" data-id="${item.id}">Kembalikan</button>` : '';
+            const btnKembali = isAdmin ? `<button type="button" class="btn-kembali-alat btn-reset" data-id="${escapeHtml(item.id)}">Kembalikan</button>` : '';
             li.innerHTML = `
                 <div>
-                    <span style="color: var(--primary); font-weight: 600;">${item.alat}</span>
-                    <div class="ket-kas" style="color: var(--text-light);">Peminjam: <strong>${item.peminjam}</strong></div>
-                    <small style="color: var(--text-muted);">🕒 Dipinjam: ${item.waktu}</small>
+                    <span style="color: var(--primary); font-weight: 600;">${escapeHtml(item.alat)}</span>
+                    <div class="ket-kas" style="color: var(--text-light);">Peminjam: <strong>${escapeHtml(item.peminjam)}</strong></div>
+                    <small style="color: var(--text-muted);">🕒 Dipinjam: ${escapeHtml(item.waktu)}</small>
                 </div>
                 ${btnKembali}
             `;
             listEl.appendChild(li);
         });
 
-        document.querySelectorAll('.btn-kembali-alat').forEach(btn => {
+        listEl.querySelectorAll('.btn-kembali-alat').forEach(btn => {
             btn.addEventListener('click', function() {
                 if (!isAdmin) return;
                 const itemId = this.getAttribute('data-id');
@@ -1386,79 +1356,192 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     muatPinjamanOnline();
 
-    // 12. FITUR ABSENSI HARIAN ONLINE + RESET HARIAN & AUTO-HADIR GPS (FIREBASE)
-    function getKodeTanggalLokal(dateObj = new Date()) {
-        return dateObj.getFullYear() + '-' +
-            String(dateObj.getMonth() + 1).padStart(2, '0') + '-' +
-            String(dateObj.getDate()).padStart(2, '0');
-    }
+    // 12. FITUR ABSENSI HARIAN ONLINE + PROTEKSI PENGURUS (FIREBASE)
+    const nowObj = new Date();
+    const kodeTanggalHariIni = nowObj.getFullYear() + '-' +
+        String(nowObj.getMonth() + 1).padStart(2, '0') + '-' +
+        String(nowObj.getDate()).padStart(2, '0');
 
-    let kodeTanggalHariIni = getKodeTanggalLokal();
-    let teksTanggalHariIni = '';
-
-    function perbaruiLabelTanggalAbsen() {
-        const now = new Date();
-        kodeTanggalHariIni = getKodeTanggalLokal(now);
-        const opsiTanggal = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-        teksTanggalHariIni = now.toLocaleDateString('id-ID', opsiTanggal);
-        const tanggalAbsenEl = document.getElementById('tanggalAbsenHariIni');
-        if (tanggalAbsenEl) tanggalAbsenEl.textContent = teksTanggalHariIni;
-    }
-    perbaruiLabelTanggalAbsen();
+    const tanggalAbsenEl = document.getElementById('tanggalAbsenHariIni');
+    const opsiTanggal = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+    const teksTanggalHariIni = nowObj.toLocaleDateString('id-ID', opsiTanggal);
+    if (tanggalAbsenEl) tanggalAbsenEl.textContent = teksTanggalHariIni;
 
     let dataAbsen = {};
-    function resetDataAbsenKosong() {
-        dataAbsen = {};
-        daftarSiswa.forEach(s => {
-            dataAbsen[s[0]] = '';
-        });
+    daftarSiswa.forEach(s => {
+        dataAbsen[s[0]] = 'H';
+    });
+
+    let dataMandiri = {};
+    const LOKASI_SEKOLAH = { lat: null, lng: null, radius: 150 }; // diisi pengurus lewat tombol "Setel Titik Sekolah" (disimpan di Firebase: config/lokasi_sekolah)
+    const AKURASI_MAKS = 100; // meter; GPS yang terlalu kasar ditolak
+    const labelStatusAbsen = { H: 'Hadir', S: 'Sakit', I: 'Izin' };
+
+    async function muatLokasiSekolah() {
+        try {
+            const c = await fbGet('config/lokasi_sekolah');
+            if (c && typeof c.lat === 'number' && typeof c.lng === 'number') {
+                LOKASI_SEKOLAH.lat = c.lat;
+                LOKASI_SEKOLAH.lng = c.lng;
+                if (typeof c.radius === 'number' && c.radius > 0) LOKASI_SEKOLAH.radius = c.radius;
+            }
+        } catch (e) { console.warn('Lokasi sekolah belum tersedia:', e.message); }
+        const info = document.getElementById('infoTitikSekolah');
+        if (info) info.textContent = LOKASI_SEKOLAH.lat === null ? 'Titik sekolah belum diatur.' : `Titik sekolah aktif (radius ${LOKASI_SEKOLAH.radius} m).`;
     }
-    resetDataAbsenKosong();
 
     async function muatAbsensiOnline() {
-        perbaruiLabelTanggalAbsen();
-        resetDataAbsenKosong();
+        let diperbarui = 0;
         try {
             const raw = await fbGet('absensi/' + kodeTanggalHariIni);
             if (raw && typeof raw === 'object') {
                 const sumberData = (raw.data && typeof raw.data === 'object') ? raw.data : raw;
+                diperbarui = Number(raw.diperbarui) || 0;
                 daftarSiswa.forEach(s => {
-                    const st = sumberData[s[0]];
-                    if (st === 'H' || st === 'S' || st === 'I' || st === 'A') {
-                        dataAbsen[s[0]] = st;
-                    } else {
-                        dataAbsen[s[0]] = '';
-                    }
+                    if (sumberData[s[0]]) dataAbsen[s[0]] = sumberData[s[0]];
                 });
             }
-            renderAbsensi();
         } catch (e) {
             console.error('Gagal muat absensi online:', e);
+        }
+        try {
+            const m = await fbGet('absensi_mandiri/' + kodeTanggalHariIni);
+            dataMandiri = (m && typeof m === 'object') ? m : {};
+        } catch (e) {
+            dataMandiri = {};
+        }
+        // Absen mandiri yang lebih baru dari simpanan sekretaris ikut tampil
+        daftarSiswa.forEach(s => {
+            const r = dataMandiri[s[0]];
+            if (r && labelStatusAbsen[r.status] && (Number(r.ms) || 0) > diperbarui) dataAbsen[s[0]] = r.status;
+        });
+        renderAbsensi();
+        renderPanelMandiri();
+    }
+
+    // ===== ABSEN MANDIRI SISWA (dibatasi lokasi sekolah) =====
+    function siswaSesi() {
+        const sesi = bacaJSON(sessionStorage, 'user_login_xte1', null);
+        if (!sesi || sesi.role !== 'siswa') return null;
+        return daftarSiswa.find(x => x[1] === sesi.nis) || null;
+    }
+
+    function penandaMandiri(no) {
+        const r = dataMandiri[no];
+        return r ? ` <small style="color: var(--primary);">• mandiri ${escapeHtml(r.jam || '')}</small>` : '';
+    }
+
+    function renderPanelMandiri() {
+        const box = document.getElementById('absenMandiriBox');
+        if (!box) return;
+        const sw = siswaSesi();
+        box.style.display = sw ? 'block' : 'none';
+        if (!sw) return;
+        const r = dataMandiri[sw[0]];
+        document.getElementById('absenMandiriNama').textContent = `${sw[0]}. ${sw[2]}`;
+        document.getElementById('absenMandiriStatus').textContent = r && labelStatusAbsen[r.status]
+            ? `Status kamu hari ini: ${labelStatusAbsen[r.status]} (${r.jam || '-'})`
+            : 'Kamu belum absen mandiri hari ini.';
+    }
+
+    function jarakMeter(lat1, lng1, lat2, lng2) {
+        const R = 6371000, rad = d => d * Math.PI / 180;
+        const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function ambilLokasi() {
+        return new Promise((resolve, reject) => {
+            if (!navigator.geolocation) return reject(new Error('Perangkat/browser tidak mendukung lokasi.'));
+            navigator.geolocation.getCurrentPosition(resolve, err => {
+                const pesan = { 1: 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini lalu coba lagi.', 2: 'Lokasi tidak tersedia. Nyalakan GPS lalu coba lagi.', 3: 'Waktu pencarian lokasi habis. Coba lagi di tempat terbuka.' };
+                reject(new Error(pesan[err.code] || 'Gagal membaca lokasi.'));
+            }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+        });
+    }
+
+    let sedangAbsenMandiri = false;
+    async function kirimAbsenMandiri(status) {
+        if (sedangAbsenMandiri) return;
+        const sw = siswaSesi();
+        if (!sw) return alert('⚠️ Login sebagai siswa terlebih dahulu!');
+        const hari = new Date().getDay();
+        if (hari === 0 || hari === 6) return alert('⚠️ Absen mandiri hanya tersedia pada hari sekolah (Senin–Jumat).');
+
+        sedangAbsenMandiri = true;
+        const tombol = ['btnAbsenHadir', 'btnAbsenSakit', 'btnAbsenIzin'].map(id => document.getElementById(id));
+        tombol.forEach(b => { if (b) b.disabled = true; });
+        try {
+            const rec = { status };
+            if (status === 'H') {
+                if (LOKASI_SEKOLAH.lat === null) throw new Error('Titik lokasi sekolah belum diatur oleh pengurus.');
+                tampilkanToast('📡 Mengecek lokasi kamu...');
+                const pos = await ambilLokasi();
+                const akurasi = Math.round(pos.coords.accuracy);
+                if (akurasi > AKURASI_MAKS) throw new Error(`Sinyal GPS kurang akurat (±${akurasi} m). Coba lagi di tempat terbuka.`);
+                const jarak = Math.round(jarakMeter(pos.coords.latitude, pos.coords.longitude, LOKASI_SEKOLAH.lat, LOKASI_SEKOLAH.lng));
+                if (jarak > LOKASI_SEKOLAH.radius) throw new Error(`Kamu berada ±${jarak} m dari sekolah. Absen Hadir hanya bisa di area sekolah (radius ${LOKASI_SEKOLAH.radius} m).`);
+                rec.jarak = jarak;
+                rec.akurasi = akurasi;
+            }
+            const now = new Date();
+            rec.ms = Date.now();
+            rec.jam = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            await fbPut('absensi_mandiri/' + kodeTanggalHariIni + '/' + sw[0], rec, false);
+            dataMandiri[sw[0]] = rec;
+            dataAbsen[sw[0]] = status;
             renderAbsensi();
+            renderPanelMandiri();
+            alert(`Absensi berhasil dicatat: ${labelStatusAbsen[status]} (${rec.jam}).`);
+        } catch (err) {
+            alert('Gagal mencatat absensi: ' + err.message);
+        } finally {
+            sedangAbsenMandiri = false;
+            tombol.forEach(b => { if (b) b.disabled = false; });
         }
     }
 
-    async function simpanAbsensiOnline(tampilkanNotif = true) {
+    [['btnAbsenHadir', 'H'], ['btnAbsenSakit', 'S'], ['btnAbsenIzin', 'I']].forEach(([id, st]) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => kirimAbsenMandiri(st));
+    });
+
+    const btnCatatTitikSekolah = document.getElementById('btnCatatTitikSekolah');
+    if (btnCatatTitikSekolah) {
+        btnCatatTitikSekolah.addEventListener('click', async () => {
+            if (!isAdmin) return alert('⚠️ Hanya pengurus yang dapat mengatur titik sekolah!');
+            btnCatatTitikSekolah.disabled = true;
+            try {
+                const pos = await ambilLokasi();
+                const data = { lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)), radius: LOKASI_SEKOLAH.radius };
+                await fbPut('config/lokasi_sekolah', data, true);
+                LOKASI_SEKOLAH.lat = data.lat;
+                LOKASI_SEKOLAH.lng = data.lng;
+                muatLokasiSekolah();
+                alert(`Titik sekolah berhasil disimpan (${data.lat}, ${data.lng}), akurasi GPS ±${Math.round(pos.coords.accuracy)} m. Lakukan saat berdiri di tengah area sekolah.`);
+            } catch (err) {
+                alert('Gagal menyimpan titik sekolah: ' + err.message);
+            } finally {
+                btnCatatTitikSekolah.disabled = false;
+            }
+        });
+    }
+    muatLokasiSekolah();
+
+    async function simpanAbsensiOnline() {
         try {
             await fbPut('absensi/' + kodeTanggalHariIni, {
                 tanggal: kodeTanggalHariIni,
+                diperbarui: Date.now(),
                 data: dataAbsen
             }, true);
-            if (tampilkanNotif) tampilkanToast('Absensi tersimpan');
+            tampilkanToast('Absensi tersimpan');
         } catch (e) {
             console.error('Gagal menyimpan absensi ke Firebase:', e);
             alert('Gagal menyimpan absensi online: ' + e.message);
         }
     }
-
-    // Cek pergantian hari otomatis setiap 30 detik agar absensi reset ke kosong setiap hari baru
-    setInterval(() => {
-        const tanggalSekarang = getKodeTanggalLokal(new Date());
-        if (tanggalSekarang !== kodeTanggalHariIni) {
-            muatAbsensiOnline();
-            tampilkanToast('📅 Hari baru! Daftar absensi telah direset.');
-        }
-    }, 30000);
 
     function cekStatusSekretaris() {
         const btnToggle = document.getElementById('btnToggleSekretaris');
@@ -1474,61 +1557,29 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    const btnToggleSekretaris = document.getElementById('btnToggleSekretaris');
-    if (btnToggleSekretaris) {
-        btnToggleSekretaris.addEventListener('click', async function() {
-            if (isSekretaris) {
-                isSekretaris = false;
-                sessionStorage.removeItem('sekretaris_xte1');
-                cekStatusSekretaris();
-                renderAbsensi();
-            } else {
-                const email = prompt('Masukkan Email Sekretaris/Pengurus:');
-                if (!email) return;
-                const pass = prompt('Masukkan Password:');
-                if (!pass) return;
-
-                try {
-                    await loginFirebaseAuth(email.trim(), pass.trim());
-                    isSekretaris = true;
-                    isAdmin = true;
-                    sessionStorage.setItem('sekretaris_xte1', 'true');
-                    sessionStorage.setItem('admin_xte1', 'true');
-                    cekStatusSekretaris();
-                    cekStatusAdmin();
-                    renderAbsensi();
-                    alert('Mode Sekretaris Aktif!');
-                } catch (err) {
-                    alert(err.message);
-                }
-            }
-        });
-    }
-
     function renderAbsensi() {
         const tbody = document.getElementById('bodyAbsensi');
         if (!tbody) return;
 
-        let cH = 0, cS = 0, cI = 0, cA = 0, cBelum = 0;
+        let cH = 0, cS = 0, cI = 0, cA = 0;
         tbody.innerHTML = '';
 
         daftarSiswa.forEach(s => {
             const no = s[0];
             const nama = s[2];
-            const status = dataAbsen[no] || '';
+            const status = dataAbsen[no] || 'H';
 
             if (status === 'H') cH++;
             else if (status === 'S') cS++;
             else if (status === 'I') cI++;
             else if (status === 'A') cA++;
-            else cBelum++;
 
             const kunciAttr = isSekretaris ? '' : 'disabled style="opacity: 0.65; cursor: not-allowed;"';
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${no}</td>
-                <td>${nama}</td>
+                <td>${nama}${penandaMandiri(no)}</td>
                 <td>
                     <div class="absen-group">
                         <button type="button" class="btn-status ${status === 'H' ? 'active-H' : ''}" data-no="${no}" data-st="H" ${kunciAttr}>H</button>
@@ -1545,19 +1596,17 @@ document.addEventListener('DOMContentLoaded', function() {
         const elS = document.getElementById('countSakit');
         const elI = document.getElementById('countIzin');
         const elA = document.getElementById('countAlfa');
-        const elBelum = document.getElementById('countBelum');
         if (elH) elH.textContent = cH;
         if (elS) elS.textContent = cS;
         if (elI) elI.textContent = cI;
         if (elA) elA.textContent = cA;
-        if (elBelum) elBelum.textContent = cBelum;
 
         if (isSekretaris) {
             document.querySelectorAll('.btn-status').forEach(btn => {
                 btn.addEventListener('click', async function() {
                     const noSiswa = this.getAttribute('data-no');
                     const statusBaru = this.getAttribute('data-st');
-                    dataAbsen[noSiswa] = (dataAbsen[noSiswa] === statusBaru) ? '' : statusBaru;
+                    dataAbsen[noSiswa] = statusBaru;
                     renderAbsensi();
                     await simpanAbsensiOnline();
                 });
@@ -1569,8 +1618,8 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnResetAbsen) {
         btnResetAbsen.addEventListener('click', function() {
             if (!isSekretaris) return alert('Aktifkan Mode Sekretaris terlebih dahulu!');
-            konfirmasiModern('Reset semua pilihan absensi hari ini menjadi kosong (belum dipilih)?', async () => {
-                resetDataAbsenKosong();
+            konfirmasiModern('Reset semua status kehadiran hari ini menjadi Hadir (H)?', async () => {
+                daftarSiswa.forEach(s => { dataAbsen[s[0]] = 'H'; });
                 renderAbsensi();
                 await simpanAbsensiOnline();
             });
@@ -1580,7 +1629,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnKirimWaAbsen = document.getElementById('btnKirimWaAbsen');
     if (btnKirimWaAbsen) {
         btnKirimWaAbsen.addEventListener('click', function() {
-            let sakitList = [], izinList = [], alfaList = [], belumList = [];
+            let sakitList = [], izinList = [], alfaList = [];
             let cH = 0;
 
             daftarSiswa.forEach(s => {
@@ -1589,7 +1638,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 else if (st === 'S') sakitList.push(`- ${s[2]}`);
                 else if (st === 'I') izinList.push(`- ${s[2]}`);
                 else if (st === 'A') alfaList.push(`- ${s[2]}`);
-                else belumList.push(`- ${s[2]}`);
             });
 
             let pesan = `*LAPORAN ABSENSI KELAS X TE 1*\n`;
@@ -1599,32 +1647,10 @@ document.addEventListener('DOMContentLoaded', function() {
             pesan += `🤒 Sakit: ${sakitList.length}\n${sakitList.length ? sakitList.join('\n') + '\n' : ''}`;
             pesan += `📩 Izin: ${izinList.length}\n${izinList.length ? izinList.join('\n') + '\n' : ''}`;
             pesan += `❌ Alfa: ${alfaList.length}\n${alfaList.length ? alfaList.join('\n') + '\n' : ''}`;
-            if (belumList.length) {
-                pesan += `⏳ Belum Absen: ${belumList.length}\n${belumList.join('\n')}\n`;
-            }
 
             window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank');
         });
     }
-
-    window.absensiXte1 = {
-        getDataAbsen: () => dataAbsen,
-        setStatusSiswaOtomatisHadir: async function(nisSiswa) {
-            const siswa = daftarSiswa.find(s => String(s[1]) === String(nisSiswa));
-            if (!siswa) return { ok: false, reason: 'not_found' };
-            const noAbsen = siswa[0];
-            if (dataAbsen[noAbsen] === 'H') {
-                return { ok: true, already: true, nama: siswa[2], no: noAbsen };
-            }
-            dataAbsen[noAbsen] = 'H';
-            renderAbsensi();
-            await fbPut('absensi/' + kodeTanggalHariIni, {
-                tanggal: kodeTanggalHariIni,
-                data: dataAbsen
-            }, false);
-            return { ok: true, already: false, nama: siswa[2], no: noAbsen };
-        }
-    };
 
     cekStatusSekretaris();
     muatAbsensiOnline();
@@ -1646,7 +1672,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const digit2 = parseInt(kode[1]);
         const pengali = parseInt(kode[2]);
 
-        const nilaiPf = (digit1 * 10 + digit2) * Math.pow(10, pengali);
+        const faktorPengali = pengali === 8 ? 0.01 : (pengali === 9 ? 0.1 : Math.pow(10, pengali));
+        const nilaiPf = (digit1 * 10 + digit2) * faktorPengali;
         const nilaiNf = nilaiPf / 1000;
         const nilaiUf = nilaiPf / 1000000;
 
@@ -1738,47 +1765,27 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnOpenLogin = document.getElementById('btnOpenLogin');
     const btnCloseLogin = document.getElementById('btnCloseLogin');
 
-    const bukaModalLogin = () => {
-        if (loginOverlay) {
+    if (btnOpenLogin && loginOverlay) {
+        btnOpenLogin.addEventListener('click', () => {
             loginOverlay.classList.remove('hidden');
-            loginOverlay.style.display = 'flex';
-        }
-    };
+        });
+    }
 
-    const tutupModalLogin = () => {
-        if (loginOverlay) {
+    if (btnCloseLogin && loginOverlay) {
+        btnCloseLogin.addEventListener('click', () => {
             loginOverlay.classList.add('hidden');
-            loginOverlay.style.display = '';
-        }
-    };
-
-    if (btnOpenLogin) {
-        btnOpenLogin.addEventListener('click', (e) => {
-            e.preventDefault();
-            bukaModalLogin();
         });
-    }
-
-    if (btnCloseLogin) {
-        btnCloseLogin.addEventListener('click', (e) => {
-            e.preventDefault();
-            tutupModalLogin();
-        });
-    }
-
-    if (loginOverlay) {
         loginOverlay.addEventListener('click', (e) => {
             if (e.target === loginOverlay) {
-                tutupModalLogin();
+                loginOverlay.classList.add('hidden');
             }
         });
     }
 
     const btnLandingLogin = document.getElementById('btnLandingLogin');
-    if (btnLandingLogin) {
-        btnLandingLogin.addEventListener('click', (e) => {
-            e.preventDefault();
-            bukaModalLogin();
+    if (btnLandingLogin && loginOverlay) {
+        btnLandingLogin.addEventListener('click', () => {
+            loginOverlay.classList.remove('hidden');
         });
     }
 
@@ -1793,12 +1800,16 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     function terapkanSesiLogin() {
-        const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
+        let sesi = bacaJSON(sessionStorage, 'user_login_xte1', null);
+        if (sesi && sesi.role === 'admin' && !getAuthToken()) {
+            sessionStorage.removeItem('user_login_xte1');
+            sesi = null;
+        }
         const boxTugas = document.getElementById('formTugasBox');
         const boxAlat = document.getElementById('formInventarisBox');
 
         if (sesi) {
-            tutupModalLogin();
+            if (loginOverlay) loginOverlay.classList.add('hidden');
             if (btnOpenLogin) btnOpenLogin.style.display = 'none';
             if (btnLogout && btnLogout.parentElement) btnLogout.parentElement.style.display = 'block';
             if (labelUserAktif) labelUserAktif.textContent = sesi.nama;
@@ -1830,7 +1841,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             bukaHalaman('home');
         } else {
-            tutupModalLogin();
+            if (loginOverlay) loginOverlay.classList.add('hidden');
             if (btnOpenLogin) btnOpenLogin.style.display = 'inline-flex';
             if (btnLogout && btnLogout.parentElement) btnLogout.parentElement.style.display = 'none';
             if (labelUserAktif) labelUserAktif.textContent = 'Guest';
@@ -1866,7 +1877,9 @@ document.addEventListener('DOMContentLoaded', function() {
             const siswaCocok = daftarSiswa.find(s => s[1] === nisInput);
 
             if (siswaCocok) {
-                const namaPendek = siswaCocok[2].split(' ')[0];
+                const kata = siswaCocok[2].split(' ');
+                const namaPendek = (/^(MUHAMAD|MUHAMMAD|ABDUL)$/i.test(kata[0]) && kata[1] ? kata[0] + ' ' + kata[1] : kata[0])
+                    .toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
                 sessionStorage.setItem('user_login_xte1', JSON.stringify({
                     role: 'siswa',
                     nis: siswaCocok[1],
@@ -1901,6 +1914,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('inputPinAdmin').value = '';
                 terapkanSesiLogin();
                 alert('Login Pengurus Berhasil! Semua akses admin aktif.');
+                tampilkanBannerAdmin();
             } catch (err) {
                 alert(err.message);
             } finally {
@@ -1922,6 +1936,8 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
+
+    terapkanSesiLogin();
 
     // 16. REGISTRASI SERVICE WORKER & TOMBOL INSTALL APLIKASI (PWA)
     if ('serviceWorker' in navigator) {
@@ -1988,7 +2004,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const cardEl = document.getElementById('studentBadgeCard');
         if (!sectionEl || !cardEl) return;
 
-        const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
+        const sesi = bacaJSON(sessionStorage, 'user_login_xte1', null);
         if (!sesi || sesi.role !== 'siswa' || !sesi.nis) {
             sectionEl.style.display = 'none';
             cardEl.innerHTML = '';
@@ -2004,11 +2020,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const [noAbsen, nisSiswa, namaLengkap, gender] = dataLengkap;
         const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
         const hariIni = namaHari[new Date().getDay()];
-        const piketHari = jadwalPiket[hariIni] || [];
-        const kenaPiketHariIni = piketHari.some(p =>
-            namaLengkap.toLowerCase().includes(p.split(' (')[0].toLowerCase()) ||
-            p.toLowerCase().includes(namaLengkap.toLowerCase())
-        );
+        const kenaPiketHariIni = (jadwalPiket[hariIni] || []).some(p => piketMilikSiswa(p, namaLengkap));
 
         sectionEl.style.display = 'block';
         cardEl.innerHTML = `
@@ -2041,8 +2053,9 @@ document.addEventListener('DOMContentLoaded', function() {
     terapkanSesiLogin = function() {
         _origTerapkanSesiLogin();
         renderStudentBadge();
+        renderPanelMandiri();
     };
-    terapkanSesiLogin();
+    renderStudentBadge();
 
     // =========================================================================
     // 18. POLLING CEPAT WARGA X TE 1 (BERANDA)
@@ -2061,7 +2074,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const POLL_VOTED_KEY = 'poll_xte1_voted_v1';
 
     function muatDataPoll() {
-        const saved = JSON.parse(localStorage.getItem(POLL_STORAGE_KEY) || '{}');
+        const saved = bacaJSON(localStorage, POLL_STORAGE_KEY, {});
         const counts = {};
         pollConfig.options.forEach(opt => {
             counts[opt.id] = Number(saved[opt.id] || 0);
@@ -2101,7 +2114,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             `;
             btn.addEventListener('click', (e) => {
+                const sebelumnya = localStorage.getItem(POLL_VOTED_KEY) || '';
+                if (sebelumnya === opt.id) return tampilkanToast('Kamu sudah memilih opsi ini.');
                 const terbaru = muatDataPoll();
+                if (sebelumnya && terbaru[sebelumnya] > 0) terbaru[sebelumnya]--;
                 terbaru[opt.id] = (terbaru[opt.id] || 0) + 1;
                 localStorage.setItem(POLL_STORAGE_KEY, JSON.stringify(terbaru));
                 localStorage.setItem(POLL_VOTED_KEY, opt.id);
@@ -2165,16 +2181,21 @@ document.addEventListener('DOMContentLoaded', function() {
     let sisaWaktuSoal = 20;
 
     function muatLeaderboard() {
-        return JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '[]');
+        return bacaJSON(localStorage, LEADERBOARD_KEY, []);
     }
 
-    function simpanSkorLeaderboard(poin) {
+    function simpanSkorLeaderboard(poin, kunci) {
         if (poin <= 0) return;
-        const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
+        const sesi = bacaJSON(sessionStorage, 'user_login_xte1', null);
         const namaPemain = sesi && sesi.nama ? sesi.nama : 'Warga X TE 1';
         const tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
         const list = muatLeaderboard();
-        list.push({ nama: namaPemain, skor: poin, tanggal });
+        const ada = kunci ? list.find(x => x.kunci === kunci) : null;
+        if (ada) {
+            ada.skor = Math.max(ada.skor, poin);
+        } else {
+            list.push({ nama: namaPemain, skor: poin, tanggal, kunci: kunci || '' });
+        }
         list.sort((x, y) => y.skor - x.skor);
         localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list.slice(0, 5)));
         renderLeaderboard();
@@ -2191,7 +2212,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const medali = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
         ul.innerHTML = list.map((item, idx) => `
             <li>
-                <span>${medali[idx] || '⚡'} <strong>${item.nama}</strong> <small style="color:var(--text-muted);">(${item.tanggal})</small></span>
+                <span>${medali[idx] || '⚡'} <strong>${escapeHtml(item.nama)}</strong> <small style="color:var(--text-muted);">(${item.tanggal})</small></span>
                 <strong style="color:var(--success);">${item.skor} Poin</strong>
             </li>
         `).join('');
@@ -2220,6 +2241,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (sisaWaktuSoal <= 0) {
                 hentikanTimerKuis();
                 streakKuis = 0;
+                kuisMenunggu = false;
+                const benarBtn = document.querySelectorAll('#quizOptions button')[bankSoalKuis[idxSoal % bankSoalKuis.length].benar];
+                if (benarBtn) benarBtn.classList.add('correct');
                 const streakEl = document.getElementById('quizStreak');
                 if (streakEl) streakEl.textContent = `${streakKuis} 🔥`;
                 const fbEl = document.getElementById('quizFeedback');
@@ -2234,20 +2258,24 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 1000);
     }
 
+    let kuisMenunggu = false;
     const _origMuatSoalKuis = muatSoalKuis;
     muatSoalKuis = function() {
         _origMuatSoalKuis();
-        mulaiTimerKuis();
+        kuisMenunggu = true;
+        const halKuis = document.getElementById('page-kuis');
+        if (halKuis && halKuis.classList.contains('active')) mulaiTimerKuis(); else hentikanTimerKuis();
     };
+    document.addEventListener('halamanDibuka', (e) => {
+        if (e.detail === 'kuis' && kuisMenunggu) mulaiTimerKuis(); else hentikanTimerKuis();
+    });
 
     const optContainerHook = document.getElementById('quizOptions');
     if (optContainerHook) {
         optContainerHook.addEventListener('click', (e) => {
             if (e.target && e.target.matches('button.quiz-opt-btn')) {
                 hentikanTimerKuis();
-                if (skorKuis > 0) {
-                    simpanSkorLeaderboard(skorKuis);
-                }
+                kuisMenunggu = false;
             }
         }, true);
     }
@@ -2256,6 +2284,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnResetLeaderboard) {
         btnResetLeaderboard.addEventListener('click', () => {
             localStorage.removeItem(LEADERBOARD_KEY);
+            skorKuis = 0;
+            streakKuis = 0;
+            kunciSesiKuis = 'kuis-' + Date.now();
+            document.getElementById('quizScore').textContent = '0';
+            document.getElementById('quizStreak').textContent = '0 🔥';
             renderLeaderboard();
             tampilkanToast('Papan skor direset');
         });
@@ -2284,14 +2317,14 @@ document.addEventListener('DOMContentLoaded', function() {
         "ABDUL RONI SIHABUDIN": { jabatan: "Sekbid Perpustakaan", foto: "perpus2.jpg" }
     };
 
+    function normNama(t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+    function piketMilikSiswa(entry, namaLengkap) {
+        const m = String(entry).match(/\(([^)]*)\)\s*$/);
+        return normNama(m ? m[1] : entry) === normNama(namaLengkap);
+    }
     function cariHariPiketSiswa(namaLengkap) {
-        const namaLower = namaLengkap.toLowerCase();
         for (const [hari, anggota] of Object.entries(jadwalPiket)) {
-            const cocok = anggota.some(entry => {
-                const namaDalamKurung = entry.includes('(') ? entry.split('(')[1].replace(')', '').trim().toLowerCase() : entry.toLowerCase();
-                return namaDalamKurung === namaLower || namaLower.includes(namaDalamKurung);
-            });
-            if (cocok) return hari;
+            if (anggota.some(entry => piketMilikSiswa(entry, namaLengkap))) return hari;
         }
         return '-';
     }
@@ -2312,7 +2345,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .join('');
 
         if (opsi.foto) {
-            avatarWrap.innerHTML = `<img src="${opsi.foto}" alt="${opsi.nama}" class="idcard-avatar">`;
+            avatarWrap.innerHTML = `<img src="${escapeHtml(opsi.foto)}" alt="${escapeHtml(opsi.nama)}" class="idcard-avatar">`;
             const imgEl = avatarWrap.querySelector('img');
             if (imgEl) {
                 imgEl.addEventListener('error', function() {
@@ -2329,7 +2362,7 @@ document.addEventListener('DOMContentLoaded', function() {
         detailsEl.innerHTML = opsi.rows.map(r => `
             <div class="idcard-info-row">
                 <span>${r.label}</span>
-                <strong>${r.value}</strong>
+                <strong>${escapeHtml(r.value)}</strong>
             </div>
         `).join('');
 
@@ -2379,7 +2412,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Klik kartu / nama di halaman Struktur Kelas
     document.querySelectorAll('#page-struktur .card').forEach(card => {
-        card.addEventListener('click', function() {
+        card.addEventListener('click', function(ev) {
             const h3 = this.querySelector('h3');
             const roleEl = this.querySelector('.role');
             const imgEl = this.querySelector('img.foto-profil');
@@ -2405,10 +2438,15 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // Kasus kartu gabungan (misal: "David Dwi Bagaskara & Abdul Roni Sihabudin")
-            const namaPertama = teksNama.split('&')[0].trim().toUpperCase();
+            const daftarNama = teksNama.split('&').map(n => n.trim());
+            const daftarImg = Array.from(this.querySelectorAll('img.foto-profil'));
+            let idxPilih = daftarImg.indexOf(ev.target);
+            if (idxPilih < 0 || idxPilih >= daftarNama.length) idxPilih = 0;
+            const namaPertama = daftarNama[idxPilih].toUpperCase();
+            const fotoPilih = daftarImg[idxPilih] ? daftarImg[idxPilih].getAttribute('src') : fotoSrc;
             const siswaCocok = daftarSiswa.find(s => s[2].toUpperCase() === namaPertama);
             if (siswaCocok) {
-                bukaIdCardSiswaByNis(siswaCocok[1], fotoSrc);
+                bukaIdCardSiswaByNis(siswaCocok[1], fotoPilih);
             } else {
                 tampilkanIdCard({
                     nama: teksNama,
@@ -2521,6 +2559,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let speedTimer = null;
     let speedSisa = 30;
     let speedSkor = 0;
+    let speedMulai = 0;
 
     function buatSoalSpeedResistor() {
         const vis = document.getElementById('speedResistorVisual');
@@ -2584,6 +2623,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (speedTimer) clearInterval(speedTimer);
             speedSisa = 30;
             speedSkor = 0;
+            speedMulai = Date.now();
             document.getElementById('speedTimerText').textContent = '30d';
             document.getElementById('speedScoreText').textContent = '0';
             btnStartSpeedGame.textContent = '⏱️ Sedang Berlangsung...';
@@ -2600,7 +2640,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     btnStartSpeedGame.textContent = '🔄 Main Lagi (30 Detik)';
                     document.getElementById('speedOptionsGrid').innerHTML =
                         `<div style="grid-column:1/-1; color:var(--primary); font-weight:700; padding:0.8rem;">🏁 Waktu Habis! Skor Akhir Kamu: ${speedSkor} Poin</div>`;
-                    if (speedSkor > 0) simpanSkorLeaderboard(speedSkor);
+                    const visSpeed = document.getElementById('speedResistorVisual');
+                    if (visSpeed) visSpeed.innerHTML = '';
+                    if (speedSkor > 0) simpanSkorLeaderboard(speedSkor, 'speed-' + speedMulai);
                 }
             }, 1000);
         });
@@ -2611,7 +2653,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // =========================================================================
     const AGENDA_STORAGE_KEY = 'agenda_countdown_xte1';
     function muatAgendaTarget() {
-        const saved = JSON.parse(localStorage.getItem(AGENDA_STORAGE_KEY) || 'null');
+        const saved = bacaJSON(localStorage, AGENDA_STORAGE_KEY, null);
         if (saved && saved.waktu) return saved;
         const defaultDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
         return { nama: 'Evaluasi Praktik Bengkel Elektronika', waktu: defaultDate.toISOString() };
@@ -2697,7 +2739,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (searchInput) {
         searchInput.addEventListener('input', terapkanFilterSiswa);
-        searchInput.addEventListener('keyup', terapkanFilterSiswa);
     }
 
 
@@ -2813,6 +2854,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     clearInterval(pomodoroInterval);
                     pomodoroInterval = null;
+                    pomodoroDetik = 25 * 60;
+                    updateTampilanPomodoro();
                     alert('🍅 Waktu fokus 25 menit selesai! Saatnya istirahat sebentar.');
                 }
             }, 1000);
@@ -2910,34 +2953,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Delegasi cadangan untuk tombol landing agar tetap merespons di semua browser
-    document.addEventListener('click', function(e) {
-        const landingBtn = e.target.closest('#btnLandingLogin');
-        if (landingBtn) {
-            e.preventDefault();
-            bukaModalLogin();
-            return;
-        }
-
-        const spotTab = e.target.closest('.spotlight-tab');
-        if (spotTab) {
-            document.querySelectorAll('.spotlight-tab').forEach(t => t.classList.remove('active'));
-            spotTab.classList.add('active');
-            renderSpotlight(spotTab.getAttribute('data-topic'));
-            return;
-        }
-
-        const faqBtn = e.target.closest('.faq-question');
-        if (faqBtn) {
-            const item = faqBtn.closest('.faq-item');
-            if (item) {
-                const isOpen = item.classList.toggle('open');
-                const icon = faqBtn.querySelector('.faq-icon');
-                if (icon) icon.textContent = isOpen ? '−' : '+';
-            }
-        }
-    });
-
 });
 
 function buatLaporanPDF() {
@@ -2962,7 +2977,7 @@ function buatLaporanPDF() {
     document.getElementById('outNama').innerText = nama;
     document.getElementById('outTtdNama').innerText = nama;
     document.getElementById('outNis').innerText = nis || '-';
-    document.getElementById('outTanggal').innerText = tanggal || '-';
+    document.getElementById('outTanggal').innerText = tanggal ? new Date(tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
     document.getElementById('outJudul').innerText = judul;
     document.getElementById('outAlat').innerText = alat || '-';
     document.getElementById('outKesimpulan').innerText = kesimpulan || '-';
@@ -2971,18 +2986,18 @@ function buatLaporanPDF() {
     tbody.innerHTML = '';
     const barisData = dataRaw.split('\n');
 
-    barisData.forEach((baris, index) => {
-        if (baris.trim() !== '') {
-            const kolom = baris.split('|');
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="text-align: center;">${index + 1}</td>
-                <td>${(kolom[0] || '-').trim()}</td>
-                <td>${(kolom[1] || '-').trim()}</td>
-                <td>${(kolom[2] || '-').trim()}</td>
-            `;
-            tbody.appendChild(tr);
-        }
+    let nomor = 0;
+    barisData.forEach(baris => {
+        if (baris.trim() === '') return;
+        const kolom = baris.split('|');
+        const tr = document.createElement('tr');
+        [String(++nomor), (kolom[0] || '-').trim(), (kolom[1] || '-').trim(), (kolom[2] || '-').trim()].forEach((teks, i) => {
+            const td = document.createElement('td');
+            if (i === 0) td.style.textAlign = 'center';
+            td.textContent = teks;
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
     });
 
     const elemen = document.getElementById('template-pdf');
@@ -2998,36 +3013,27 @@ function buatLaporanPDF() {
 }
 
 function eksporKasKeCSV() {
-    const daftarRiwayat = document.getElementById('riwayatKas');
-    const totalSaldoEl = document.getElementById('totalSaldo');
-
-    if (!daftarRiwayat) {
-        alert('⚠️ Elemen riwayat kas tidak ditemukan!');
-        return;
-    }
-
-    const itemList = daftarRiwayat.querySelectorAll('li:not(.kosong-info)');
-    if (itemList.length === 0) {
+    const sumber = typeof window.__dataKasXTE1 === 'function' ? window.__dataKasXTE1() : [];
+    const data = sumber.slice().reverse(); // urut dari transaksi terlama
+    if (!data.length) {
         alert('⚠️ Riwayat transaksi kas masih kosong untuk diekspor.');
         return;
     }
 
-    let isiCSV = ['"No";"Detail Transaksi"'];
-    itemList.forEach((item, index) => {
-        let teksItem = item.innerText
-            .replace(/🗑️|Hapus|×/g, '')
-            .replace(/(\r\n|\n|\r)/gm, ' - ')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .replace(/"/g, '""');
-        isiCSV.push(`"${index + 1}";"${teksItem}"`);
+    const q = (v) => {
+        let t = String(v ?? '').replace(/"/g, '""');
+        if (/^[=+\-@]/.test(t)) t = "'" + t; // cegah formula injection di Excel
+        return `"${t}"`;
+    };
+
+    let saldo = 0;
+    const baris = ['No;Waktu;Jenis;Nominal;Keterangan;Saldo'];
+    data.forEach((it, i) => {
+        const nom = Number(it.nominal) || 0;
+        saldo += it.jenis === 'masuk' ? nom : -nom;
+        baris.push([i + 1, q(it.waktu || ''), it.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran', nom, q(it.keterangan), saldo].join(';'));
     });
-
-    const saldoSekarang = totalSaldoEl ? totalSaldoEl.innerText.trim() : 'Rp 0';
-    isiCSV.push('""');
-    isiCSV.push(`"Total Saldo Saat Ini";"${saldoSekarang}"`);
-
-    const hasilTeks = isiCSV.join('\n');
+    const hasilTeks = baris.join('\n');
 
     try {
         const blob = new Blob(['\uFEFF' + hasilTeks], { type: 'text/csv;charset=utf-8;' });
@@ -3074,386 +3080,6 @@ function scrollToTop() {
     });
 }
 
-// =========================================================================
-// 30. VALIDASI LOKASI GPS SEKOLAH & OTOMATIS HADIR (H) SAAT SISWA DI SEKOLAH
-// =========================================================================
-document.addEventListener('DOMContentLoaded', function() {
-    const LOKASI_SEKOLAH_KEY = 'lokasi_sekolah_xte1_v1';
-    const DEFAULT_LOKASI_SEKOLAH = {
-        lat: -6.8452,
-        lng: 108.5156,
-        radiusMeter: 150
-    };
-
-    let configLokasiSekolah = muatConfigLokasiSekolahLocal();
-    let posisiPenggunaSaatIni = null; // { lat, lng, accuracy, jarakMeter, diDalamArea, timestamp }
-
-    function muatConfigLokasiSekolahLocal() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(LOKASI_SEKOLAH_KEY) || 'null');
-            if (saved && typeof saved.lat === 'number' && typeof saved.lng === 'number' && typeof saved.radiusMeter === 'number') {
-                return saved;
-            }
-        } catch (e) {}
-        return { ...DEFAULT_LOKASI_SEKOLAH };
-    }
-
-    async function muatConfigLokasiSekolahOnline() {
-        try {
-            const res = await fetch('https://web-xte1-default-rtdb.firebaseio.com/pengaturan/lokasi_sekolah.json');
-            if (res.ok) {
-                const data = await res.json();
-                if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
-                    configLokasiSekolah = {
-                        lat: Number(data.lat),
-                        lng: Number(data.lng),
-                        radiusMeter: Math.max(20, Number(data.radiusMeter) || 150)
-                    };
-                    localStorage.setItem(LOKASI_SEKOLAH_KEY, JSON.stringify(configLokasiSekolah));
-                    perbaruiJarakPosisiSaatIni();
-                    renderInfoLokasiSekolah();
-                    kunciTombolHadirBerdasarkanLokasi();
-                    await prosesAutoHadirSiswaJikaDiSekolah(false);
-                }
-            }
-        } catch (e) {
-            console.warn('Menggunakan konfigurasi lokasi sekolah lokal:', e);
-        }
-    }
-
-    async function simpanConfigLokasiSekolah(baru) {
-        configLokasiSekolah = {
-            lat: Number(baru.lat),
-            lng: Number(baru.lng),
-            radiusMeter: Math.max(20, Number(baru.radiusMeter) || 150)
-        };
-        localStorage.setItem(LOKASI_SEKOLAH_KEY, JSON.stringify(configLokasiSekolah));
-
-        const token = sessionStorage.getItem('fb_id_token') || '';
-        if (token) {
-            try {
-                await fetch(`https://web-xte1-default-rtdb.firebaseio.com/pengaturan/lokasi_sekolah.json?auth=${encodeURIComponent(token)}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(configLokasiSekolah)
-                });
-            } catch (e) {
-                console.warn('Gagal menyinkronkan lokasi sekolah ke Firebase:', e);
-            }
-        }
-
-        perbaruiJarakPosisiSaatIni();
-        renderInfoLokasiSekolah();
-        kunciTombolHadirBerdasarkanLokasi();
-        await prosesAutoHadirSiswaJikaDiSekolah(false);
-    }
-
-    function perbaruiJarakPosisiSaatIni() {
-        if (!posisiPenggunaSaatIni) return;
-        const jarak = hitungJarakMeter(
-            posisiPenggunaSaatIni.lat,
-            posisiPenggunaSaatIni.lng,
-            configLokasiSekolah.lat,
-            configLokasiSekolah.lng
-        );
-        posisiPenggunaSaatIni.jarakMeter = jarak;
-        posisiPenggunaSaatIni.diDalamArea = jarak <= configLokasiSekolah.radiusMeter;
-    }
-
-    function hitungJarakMeter(lat1, lon1, lat2, lon2) {
-        const R = 6371000;
-        const toRad = (deg) => (deg * Math.PI) / 180;
-        const dLat = toRad(lat2 - lat1);
-        const dLon = toRad(lon2 - lon1);
-        const a =
-            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return R * c;
-    }
-
-    function cekStatusSekretarisAktif() {
-        return sessionStorage.getItem('sekretaris_xte1') === 'true' && !!(sessionStorage.getItem('fb_id_token') || '');
-    }
-
-    function getSesiSiswaAktif() {
-        try {
-            const sesi = JSON.parse(sessionStorage.getItem('user_login_xte1') || 'null');
-            if (sesi && sesi.role === 'siswa' && sesi.nis) return sesi;
-        } catch (e) {}
-        return null;
-    }
-
-    // Jika siswa login & berada di area sekolah, status absensinya otomatis diubah menjadi Hadir (H)
-    async function prosesAutoHadirSiswaJikaDiSekolah(tampilkanInfoSudahHadir = false) {
-        if (!posisiPenggunaSaatIni || !posisiPenggunaSaatIni.diDalamArea) return false;
-        const sesiSiswa = getSesiSiswaAktif();
-        if (!sesiSiswa || !window.absensiXte1) return false;
-
-        try {
-            const hasil = await window.absensiXte1.setStatusSiswaOtomatisHadir(sesiSiswa.nis);
-            if (hasil && hasil.ok) {
-                if (!hasil.already) {
-                    tampilkanToast(`✅ Kehadiran otomatis tercatat: ${hasil.nama} (Hadir)`);
-                } else if (tampilkanInfoSudahHadir) {
-                    tampilkanToast(`✅ ${hasil.nama} sudah tercatat Hadir (H) hari ini.`);
-                }
-                return true;
-            }
-        } catch (err) {
-            console.error('Gagal mencatat hadir otomatis:', err);
-        }
-        return false;
-    }
-
-    function renderInfoLokasiSekolah() {
-        const statusEl = document.getElementById('statusLokasiSekolah');
-        const detailEl = document.getElementById('detailJarakSekolah');
-        const panelAdminEl = document.getElementById('pengaturanLokasiSekolah');
-        const inputLat = document.getElementById('inputLatSekolah');
-        const inputLng = document.getElementById('inputLngSekolah');
-        const inputRad = document.getElementById('inputRadiusSekolah');
-
-        if (panelAdminEl) {
-            panelAdminEl.style.display = cekStatusSekretarisAktif() ? 'block' : 'none';
-        }
-        if (inputLat && document.activeElement !== inputLat) inputLat.value = configLokasiSekolah.lat;
-        if (inputLng && document.activeElement !== inputLng) inputLng.value = configLokasiSekolah.lng;
-        if (inputRad && document.activeElement !== inputRad) inputRad.value = configLokasiSekolah.radiusMeter;
-
-        if (!statusEl || !detailEl) return;
-
-        const sesiSiswa = getSesiSiswaAktif();
-
-        if (!posisiPenggunaSaatIni) {
-            statusEl.textContent = sesiSiswa
-                ? '📍 Klik "Cek Lokasi GPS" untuk verifikasi kehadiran otomatis saat berada di sekolah.'
-                : '📍 Lokasi belum diverifikasi. Klik "Cek Lokasi GPS" sebelum menandai status Hadir (H).';
-            statusEl.style.color = '#fbbf24';
-            detailEl.innerHTML = `Koordinat Sekolah: ${configLokasiSekolah.lat.toFixed(6)}, ${configLokasiSekolah.lng.toFixed(6)} • Radius: <strong>${configLokasiSekolah.radiusMeter}m</strong>`;
-            return;
-        }
-
-        const jarakBulat = Math.round(posisiPenggunaSaatIni.jarakMeter);
-        const akurasiBulat = Math.round(posisiPenggunaSaatIni.accuracy || 0);
-
-        if (posisiPenggunaSaatIni.diDalamArea) {
-            statusEl.textContent = sesiSiswa
-                ? `✅ Terverifikasi di area sekolah (${jarakBulat}m). Status kehadiran Anda otomatis Hadir (H).`
-                : `✅ Terverifikasi di area sekolah (${jarakBulat}m dari titik sekolah). Status Hadir (H) diizinkan.`;
-            statusEl.style.color = '#34d399';
-        } else {
-            statusEl.textContent = `❌ Di luar area sekolah (${jarakBulat}m dari titik sekolah, batas ${configLokasiSekolah.radiusMeter}m). Status Hadir (H) dikunci.`;
-            statusEl.style.color = '#fda4af';
-        }
-        detailEl.innerHTML = `Akurasi GPS: ±${akurasiBulat}m • Target: ${configLokasiSekolah.lat.toFixed(6)}, ${configLokasiSekolah.lng.toFixed(6)} • Radius: <strong>${configLokasiSekolah.radiusMeter}m</strong>`;
-    }
-
-    function kunciTombolHadirBerdasarkanLokasi() {
-        const aktifSekretaris = cekStatusSekretarisAktif();
-        const bolehHadirLokasi = !!(posisiPenggunaSaatIni && posisiPenggunaSaatIni.diDalamArea);
-
-        document.querySelectorAll('#bodyAbsensi .btn-status[data-st="H"]').forEach(btn => {
-            if (!aktifSekretaris) return;
-            if (!bolehHadirLokasi) {
-                btn.disabled = true;
-                btn.style.opacity = '0.45';
-                btn.style.cursor = 'not-allowed';
-                btn.title = 'Status Hadir (H) hanya bisa dipilih saat berada di lokasi sekolah (klik Cek Lokasi GPS)';
-            } else {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-                btn.style.cursor = 'pointer';
-                btn.title = 'Tandai Hadir (Terverifikasi di lokasi sekolah)';
-            }
-        });
-    }
-
-    function cekLokasiGpsSekolah(tampilkanPesan = true) {
-        return new Promise((resolve) => {
-            if (!navigator.geolocation) {
-                if (tampilkanPesan) alert('Browser atau perangkat ini tidak mendukung GPS / Geolocation.');
-                resolve(null);
-                return;
-            }
-
-            const btnCek = document.getElementById('btnCekLokasiSekolah');
-            const btnPakai = document.getElementById('btnPakaiPosisiSekarang');
-            if (btnCek) {
-                btnCek.disabled = true;
-                btnCek.textContent = '⏳ Mendeteksi...';
-            }
-            if (btnPakai) {
-                btnPakai.disabled = true;
-                btnPakai.textContent = '⏳ Mengambil GPS...';
-            }
-
-            navigator.geolocation.getCurrentPosition(
-                async (pos) => {
-                    const lat = pos.coords.latitude;
-                    const lng = pos.coords.longitude;
-                    const accuracy = pos.coords.accuracy || 0;
-                    const jarakMeter = hitungJarakMeter(lat, lng, configLokasiSekolah.lat, configLokasiSekolah.lng);
-                    const diDalamArea = jarakMeter <= configLokasiSekolah.radiusMeter;
-
-                    posisiPenggunaSaatIni = {
-                        lat,
-                        lng,
-                        accuracy,
-                        jarakMeter,
-                        diDalamArea,
-                        timestamp: Date.now()
-                    };
-
-                    renderInfoLokasiSekolah();
-                    kunciTombolHadirBerdasarkanLokasi();
-
-                    const terabsenOtomatis = await prosesAutoHadirSiswaJikaDiSekolah(tampilkanPesan);
-
-                    if (btnCek) {
-                        btnCek.disabled = false;
-                        btnCek.textContent = '📡 Cek Lokasi GPS';
-                    }
-                    if (btnPakai) {
-                        btnPakai.disabled = false;
-                        btnPakai.textContent = '📌 Pakai Lokasi Saya';
-                    }
-
-                    if (tampilkanPesan) {
-                        if (diDalamArea) {
-                            if (!terabsenOtomatis) {
-                                tampilkanToast(`✅ Berada di area sekolah (${Math.round(jarakMeter)}m)`);
-                            }
-                        } else {
-                            alert(`⚠️ Lokasi Anda berjarak sekitar ${Math.round(jarakMeter)}m dari titik sekolah (batas ${configLokasiSekolah.radiusMeter}m). Status Hadir (H) hanya berlaku di area sekolah.`);
-                        }
-                    }
-                    resolve(posisiPenggunaSaatIni);
-                },
-                (err) => {
-                    if (btnCek) {
-                        btnCek.disabled = false;
-                        btnCek.textContent = '📡 Cek Lokasi GPS';
-                    }
-                    if (btnPakai) {
-                        btnPakai.disabled = false;
-                        btnPakai.textContent = '📌 Pakai Lokasi Saya';
-                    }
-
-                    let pesanErr = 'Gagal mengambil lokasi GPS.';
-                    if (err && err.code === 1) pesanErr = 'Izin lokasi GPS ditolak. Aktifkan izin lokasi browser lalu coba lagi.';
-                    else if (err && err.code === 2) pesanErr = 'Sinyal GPS tidak tersedia. Pastikan GPS / Lokasi HP aktif.';
-                    else if (err && err.code === 3) pesanErr = 'Waktu deteksi GPS habis. Silakan coba lagi.';
-
-                    if (tampilkanPesan) alert(`⚠️ ${pesanErr}`);
-                    resolve(null);
-                },
-                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-            );
-        });
-    }
-
-    const btnCekLokasiSekolah = document.getElementById('btnCekLokasiSekolah');
-    if (btnCekLokasiSekolah) {
-        btnCekLokasiSekolah.addEventListener('click', () => cekLokasiGpsSekolah(true));
-    }
-
-    const btnPakaiPosisiSekarang = document.getElementById('btnPakaiPosisiSekarang');
-    if (btnPakaiPosisiSekarang) {
-        btnPakaiPosisiSekarang.addEventListener('click', async () => {
-            if (!cekStatusSekretarisAktif()) {
-                return alert('Hanya sekretaris / pengurus yang dapat mengatur koordinat sekolah!');
-            }
-            const pos = await cekLokasiGpsSekolah(false);
-            if (!pos) return;
-
-            const inputLat = document.getElementById('inputLatSekolah');
-            const inputLng = document.getElementById('inputLngSekolah');
-            if (inputLat) inputLat.value = pos.lat.toFixed(6);
-            if (inputLng) inputLng.value = pos.lng.toFixed(6);
-
-            tampilkanToast(`📌 Lokasi terdeteksi (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}). Klik "Simpan Lokasi" untuk menerapkan.`);
-        });
-    }
-
-    const btnSimpanLokasiSekolah = document.getElementById('btnSimpanLokasiSekolah');
-    if (btnSimpanLokasiSekolah) {
-        btnSimpanLokasiSekolah.addEventListener('click', async () => {
-            if (!cekStatusSekretarisAktif()) {
-                return alert('Hanya sekretaris / pengurus yang dapat menyimpan lokasi sekolah!');
-            }
-            const latVal = parseFloat(document.getElementById('inputLatSekolah')?.value);
-            const lngVal = parseFloat(document.getElementById('inputLngSekolah')?.value);
-            const radVal = parseFloat(document.getElementById('inputRadiusSekolah')?.value);
-
-            if (isNaN(latVal) || latVal < -90 || latVal > 90 || isNaN(lngVal) || lngVal < -180 || lngVal > 180) {
-                return alert('Masukkan nilai Latitude (-90 s.d. 90) dan Longitude (-180 s.d. 180) yang valid!');
-            }
-            if (isNaN(radVal) || radVal < 20) {
-                return alert('Radius sekolah minimal 20 meter!');
-            }
-
-            btnSimpanLokasiSekolah.disabled = true;
-            btnSimpanLokasiSekolah.textContent = '⏳ Menyimpan...';
-            try {
-                await simpanConfigLokasiSekolah({ lat: latVal, lng: lngVal, radiusMeter: radVal });
-                alert('✅ Koordinat dan radius lokasi sekolah berhasil disimpan!');
-            } finally {
-                btnSimpanLokasiSekolah.disabled = false;
-                btnSimpanLokasiSekolah.textContent = '💾 Simpan Lokasi';
-            }
-        });
-    }
-
-    // Otomatis cek GPS saat siswa berhasil login atau membuka menu Absensi
-    const formLoginSiswaEl = document.getElementById('formLoginSiswa');
-    if (formLoginSiswaEl) {
-        formLoginSiswaEl.addEventListener('submit', () => {
-            setTimeout(() => {
-                if (getSesiSiswaAktif()) {
-                    cekLokasiGpsSekolah(false);
-                }
-            }, 400);
-        });
-    }
-
-    document.querySelectorAll('[data-page="absensi"]').forEach(navEl => {
-        navEl.addEventListener('click', () => {
-            if (getSesiSiswaAktif()) {
-                cekLokasiGpsSekolah(false);
-            }
-        });
-    });
-
-    const bodyAbsensiEl = document.getElementById('bodyAbsensi');
-    if (bodyAbsensiEl) {
-        const observerAbsensi = new MutationObserver(() => {
-            renderInfoLokasiSekolah();
-            kunciTombolHadirBerdasarkanLokasi();
-        });
-        observerAbsensi.observe(bodyAbsensiEl, { childList: true });
-    }
-
-    const btnToggleSek = document.getElementById('btnToggleSekretaris');
-    if (btnToggleSek) {
-        btnToggleSek.addEventListener('click', () => {
-            setTimeout(() => {
-                renderInfoLokasiSekolah();
-                kunciTombolHadirBerdasarkanLokasi();
-            }, 300);
-        });
-    }
-
-    renderInfoLokasiSekolah();
-    kunciTombolHadirBerdasarkanLokasi();
-    muatConfigLokasiSekolahOnline().then(() => {
-        if (getSesiSiswaAktif()) {
-            cekLokasiGpsSekolah(false);
-        }
-    });
-});
-
 function tampilkanToast(pesan, durasi = 3000) {
     const toast = document.getElementById('toastNotif');
     if (!toast) return;
@@ -3461,9 +3087,15 @@ function tampilkanToast(pesan, durasi = 3000) {
     toast.innerText = pesan;
     toast.classList.add('show');
 
-    setTimeout(() => {
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
         toast.classList.remove('show');
     }, durasi);
+}
+
+function tampilkanBannerAdmin() {
+    const banner = document.getElementById('adminStatusBanner');
+    if (banner) banner.style.display = 'flex';
 }
 
 function tutupBannerAdmin() {
